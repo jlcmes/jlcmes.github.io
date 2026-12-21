@@ -58,6 +58,18 @@ ICONOS_PROYECTO = {
     "traducir": '<path d="M3 4.5h9.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8l-3 2.5v-2.5H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z"/><path d="M5.6 10.5l1.6-4 1.6 4M6.2 9.2h2"/><path d="M16 9.5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2v2.5l-3-2.5h-4.5a1 1 0 0 1-1-1v-1.5"/><path d="M15.5 16v-4l3 4v-4"/><path d="M15.4 10.9h3.2"/>',
     # ojo dentro de un escudo
     "ojo": '<path d="M12 2.5l8 3v6c0 4.7-3.4 8.6-8 10-4.6-1.4-8-5.3-8-10v-6z"/><path d="M7 11.5s1.8-3 5-3 5 3 5 3-1.8 3-5 3-5-3-5-3z"/><circle cx="12" cy="11.5" r="1.3" fill="currentColor"/>',
+    # birrete
+    "birrete": '<path d="M2 9l10-4.5L22 9l-10 4.5z"/><path d="M6 11v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11"/><path d="M22 9v5"/>',
+    # pizarra con fórmula
+    "pizarra": '<rect x="3" y="3.5" width="18" height="12" rx="1"/><path d="M8 20.5l2-5M16 20.5l-2-5"/><path d="M6.5 8l2 2.5M8.5 8l-2 2.5M11 9.2h2.5M15 7.5v4M13.5 9.5h3"/>',
+    # globo terráqueo
+    "globo": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>',
+    # código < />
+    "codigo": '<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8h19"/><path d="M9.5 11.5L7 14l2.5 2.5M14.5 11.5L17 14l-2.5 2.5M12.8 11l-1.6 6"/>',
+    # servidor / red
+    "red": '<rect x="4" y="3" width="16" height="6" rx="1.2"/><rect x="4" y="11" width="16" height="6" rx="1.2"/><circle cx="7.5" cy="6" r=".8" fill="currentColor"/><circle cx="7.5" cy="14" r=".8" fill="currentColor"/><path d="M12 17v4M8 21h8"/>',
+    # paleta de diseño
+    "diseno": '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5h2.2A4.4 4.4 0 0 0 21 10.8C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.3" r="1" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1" fill="currentColor"/>',
     # cabeza de robot
     "robot": '<rect x="4.5" y="7" width="15" height="11" rx="2.5"/><path d="M12 7V4"/><circle cx="12" cy="3.2" r="1"/><circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><path d="M9.5 15.5h5"/><path d="M4.5 11H2.5v3h2M19.5 11h2v3h-2"/>',
 }
@@ -197,24 +209,6 @@ def pagina_web(lang):
   </div>
 </section>
 """)
-    # trayectoria
-    out.append(f"""<section id="trayectoria" class="envoltorio bloque">
-  <h2>{t('h_trayectoria', lang)}</h2>
-  <ol class="linea">""")
-    for x in EXPERIENCIA:
-        out.append(f"""
-    <li>
-      <span class="fechas">{e(x['fechas'][lang])}</span>
-      <div>
-        <h3>{e(x['puesto'][lang])}</h3>
-        <p class="donde">{donde(x, lang)}</p>
-      </div>
-    </li>""")
-    out.append(f"""
-  </ol>
-  <p><a class="boton secundario" href="{p}{ruta(lang, 'cv.html')}">{t('btn_cv', lang)}</a></p>
-</section>
-""")
     # anteriores
     out.append(f"""<section id="anteriores" class="envoltorio bloque">
   <h2>{t('h_anteriores', lang)}</h2>
@@ -233,8 +227,27 @@ def pagina_web(lang):
     out.append("""
   </ul>
 </section>
+""")
+    # trayectoria
+    out.append(f"""<section id="trayectoria" class="envoltorio bloque">
+  <h2>{t('h_trayectoria', lang)}</h2>
+  <ol class="linea">""")
+    for x in EXPERIENCIA:
+        out.append(f"""
+    <li>
+      <span class="fechas">{e(x['fechas'][lang])}</span>
+      <div class="cabeza-proyecto">{icono_proyecto(x['icono'])}<div>
+        <h3>{e(x['puesto'][lang])}</h3>
+        <p class="donde">{donde(x, lang)}</p>
+      </div></div>
+    </li>""")
+    out.append(f"""
+  </ol>
+  <p><a class="boton secundario" href="{p}{ruta(lang, 'cv.html')}">{t('btn_cv', lang)}</a></p>
+</section>
 </main>
 """)
+
     out.append(f"""<footer id="contacto" class="pie">
   <div class="envoltorio">
     <h2>{t('h_contacto', lang)}</h2>

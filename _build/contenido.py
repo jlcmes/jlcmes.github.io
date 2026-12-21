@@ -52,7 +52,7 @@ T = {
         "fr": "Logiciels libres pensés pour la classe. Tout le code est sur GitHub.",
     },
     "h_trayectoria": {"es": "Trayectoria", "en": "Experience", "fr": "Parcours"},
-    "h_anteriores": {"es": "Proyectos anteriores", "en": "Earlier projects", "fr": "Projets antérieurs"},
+    "h_anteriores": {"es": "Proyectos anteriores", "en": "Legacy projects", "fr": "Projets antérieurs"},
     "sub_anteriores": {
         "es": "De mi etapa como desarrollador y como profesor en Estados Unidos.",
         "en": "From my years as a developer and as a teacher in the United States.",
@@ -94,6 +94,7 @@ PERFIL = {
 # fechas, puesto, entidad, lugar, puntos
 EXPERIENCIA = [
     {
+        "icono": "birrete",
         "fechas": {"es": "2025 – actualidad", "en": "2025 – present", "fr": "2025 – aujourd'hui"},
         "puesto": {"es": "Profesor de Informática", "en": "Computer Science Teacher", "fr": "Professeur d'informatique"},
         "entidad": {"es": "IES Severo Ochoa · Generalitat Valenciana", "en": "IES Severo Ochoa · Valencian Regional Government", "fr": "IES Severo Ochoa · Generalitat valencienne"},
@@ -115,6 +116,7 @@ EXPERIENCIA = [
     },
 
     {
+        "icono": "pizarra",
         "fechas": {"es": "2022 – 2024", "en": "2022 – 2024", "fr": "2022 – 2024"},
         "puesto": {"es": "Profesor de Informática", "en": "Computer Science Teacher", "fr": "Professeur d'informatique"},
         "entidad": {"es": "Junta de Comunidades de Castilla-La Mancha", "en": "Castilla-La Mancha Regional Government", "fr": "Gouvernement de Castille-La Manche"},
@@ -126,6 +128,7 @@ EXPERIENCIA = [
         },
     },
     {
+        "icono": "globo",
         "fechas": {"es": "2015 – 2022", "en": "2015 – 2022", "fr": "2015 – 2022"},
         "puesto": {
             "es": "Profesor visitante bilingüe de Matemáticas, Ingeniería y Computación",
@@ -153,6 +156,7 @@ EXPERIENCIA = [
         },
     },
     {
+        "icono": "codigo",
         "fechas": {"es": "2013 – 2014", "en": "2013 – 2014", "fr": "2013 – 2014"},
         "puesto": {"es": "Analista y desarrollador web y móvil", "en": "Web and Mobile Developer and Analyst", "fr": "Analyste et développeur web et mobile"},
         "entidad": {"es": "2bi Smart I.T. (Logic Computers S.L.)", "en": "2bi Smart I.T. (Logic Computers S.L.)", "fr": "2bi Smart I.T. (Logic Computers S.L.)"},
@@ -176,6 +180,7 @@ EXPERIENCIA = [
         },
     },
     {
+        "icono": "red",
         "fechas": {"es": "2008 – 2012", "en": "2008 – 2012", "fr": "2008 – 2012"},
         "puesto": {"es": "Profesor Técnico de Formación Profesional (Informática)", "en": "Vocational IT Teacher", "fr": "Professeur technique de formation professionnelle (informatique)"},
         "entidad": {"es": "Junta de Comunidades de Castilla-La Mancha", "en": "Castilla-La Mancha Regional Government", "fr": "Gouvernement de Castille-La Manche"},
@@ -187,6 +192,7 @@ EXPERIENCIA = [
         },
     },
     {
+        "icono": "diseno",
         "fechas": {"es": "2004 – 2008", "en": "2004 – 2008", "fr": "2004 – 2008"},
         "puesto": {"es": "Primeros empleos", "en": "Early career", "fr": "Premiers emplois"},
         "entidad": {"es": "UNIMEDIA (Grupo LoUISE, UCLM), Génesis XXI, ISIT Technologies, BBVA", "en": "UNIMEDIA (LoUISE group, UCLM), Génesis XXI, ISIT Technologies, BBVA", "fr": "UNIMEDIA (groupe LoUISE, UCLM), Génesis XXI, ISIT Technologies, BBVA"},
