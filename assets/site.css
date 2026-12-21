@@ -48,6 +48,8 @@ p { margin: 0 0 1em; }
 
 /* portada */
 .hero { padding-top: clamp(3.5rem, 10vw, 7rem); padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+.foto { display: block; width: 160px; height: 160px; border-radius: 50%; object-fit: cover; margin-bottom: 1.75rem;
+  border: 4px solid var(--papel-2); box-shadow: 0 0 0 1px var(--linea); }
 .rol { font: 600 .8rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--acento); margin-bottom: 1rem; }
 .hero h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); letter-spacing: -.02em; max-width: 20ch; }
 .entradilla { font-size: clamp(1.1rem, 2.2vw, 1.3rem); color: var(--tinta-2); max-width: 40em; margin-top: 1.5rem; }
@@ -108,6 +110,8 @@ p { margin: 0 0 1em; }
 .hoja a { color: #0e6b5c; }
 .cv-cabecera { display: flex; justify-content: space-between; gap: 2rem; align-items: flex-end;
   padding-bottom: 1.25rem; border-bottom: 2px solid #1d1b18; margin-bottom: 1.5rem; }
+.foto-cv { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; align-self: center; }
+.cv-nombre { flex: 1; }
 .cv-cabecera h1 { font-size: 2.2rem; letter-spacing: -.01em; }
 .cv-cabecera .rol { margin: .5rem 0 0; color: #0e6b5c; }
 .cv-datos { list-style: none; padding: 0; margin: 0; text-align: right; font-size: .85rem; color: #57524a; line-height: 1.6; }
@@ -130,6 +134,7 @@ p { margin: 0 0 1em; }
 @media (max-width: 640px) {
   .hoja { margin: 0; padding: 1.75rem 1.25rem; border-radius: 0; box-shadow: none; }
   .cv-cabecera { flex-direction: column; align-items: flex-start; }
+  .foto-cv { align-self: flex-start; }
   .cv-datos { text-align: left; }
   .entrada, .dos-col { grid-template-columns: 1fr; gap: .25rem; }
   .dos-col { gap: 1rem; }
@@ -142,6 +147,7 @@ p { margin: 0 0 1em; }
   .hoja { margin: 0; padding: 0; box-shadow: none; max-width: none; font-size: 9.6pt; }
   .hoja a { color: inherit; text-decoration: none; }
   .cv-cabecera h1 { font-size: 22pt; }
+  .foto-cv { width: 26mm; height: 26mm; }
   .entrada { grid-template-columns: 27mm 1fr; }
   .dos-col { grid-template-columns: 1.4fr 1fr; }
 }

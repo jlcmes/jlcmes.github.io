@@ -118,6 +118,7 @@ def pagina_web(lang):
 
 <main id="principal">
 <section id="inicio" class="hero envoltorio">
+  <img class="foto" src="{p}assets/foto.jpg" width="160" height="160" alt="{e(NOMBRE)}">
   <p class="rol">{e(t('rol', lang))}</p>
   <h1>{e(NOMBRE)}</h1>
   <p class="entradilla">{e(t('hero', lang))}</p>
@@ -221,7 +222,8 @@ def pagina_cv(lang, para_pdf=False):
 """)
     out.append(f"""<main class="hoja">
   <header class="cv-cabecera">
-    <div>
+    <img class="foto-cv" src="{p}assets/foto.jpg" width="96" height="96" alt="">
+    <div class="cv-nombre">
       <h1>{e(NOMBRE)}</h1>
       <p class="rol">{e(t('rol', lang))}</p>
     </div>
@@ -320,7 +322,7 @@ def generar_pdf(lang):
         return
     tmp = os.path.join(RAIZ, f"_cv_pdf_{lang}.html")
     with open(tmp, "w", encoding="utf-8") as fh:
-        fh.write(pagina_cv(lang, para_pdf=True).replace('href="assets/', f'href="{RAIZ}/assets/').replace('href="../assets/', f'href="{RAIZ}/assets/'))
+        fh.write(pagina_cv(lang, para_pdf=True).replace('href="assets/', f'href="{RAIZ}/assets/').replace('href="../assets/', f'href="{RAIZ}/assets/').replace('src="assets/', f'src="{RAIZ}/assets/').replace('src="../assets/', f'src="{RAIZ}/assets/'))
     salida = os.path.join(RAIZ, "archivo", pdf_nombre(lang))
     subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
                     f"--print-to-pdf={salida}", "file://" + tmp], check=True,
