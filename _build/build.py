@@ -200,7 +200,7 @@ def pagina_web(lang):
                 enl.append(f'<a href="{url}">{e(loc(texto, lang))} {ICONOS["flecha"]}</a>')
         out.append(f"""
     <article class="tarjeta">
-      <div class="cabeza-proyecto">{icono_proyecto(pr['icono'])}<h3>{e(loc(pr['nombre'], lang))}</h3></div>
+      <a class="cabeza-proyecto enlace-proyecto" href="{next(u for tx, u in pr['enlaces'] if tx == 'codigo')}">{icono_proyecto(pr['icono'])}<h3>{e(loc(pr['nombre'], lang))}</h3></a>
       <ul class="etiquetas">{etiquetas}</ul>
       <p>{e(pr['texto'][lang])}</p>
       <p class="enlaces">{''.join(enl)}</p>
@@ -216,15 +216,18 @@ def pagina_web(lang):
   <ul class="lista-anteriores">""")
     for a in ANTERIORES:
         nombre = e(loc(a["nombre"], lang))
+        cab = f"{icono_proyecto(a['icono'])}<div><span class=\"anio\">{a['anio']}</span><h3>{nombre}</h3></div>"
         if a["url"]:
             url = a["url"] if a["url"].startswith("http") else p + a["url"]
-            nombre = f'<a href="{url}">{nombre}</a>'
+            cabeza = f'<a class="cabeza-proyecto enlace-proyecto" href="{url}">{cab}</a>'
+        else:
+            cabeza = f'<div class="cabeza-proyecto">{cab}</div>'
         extra = ""
         if a.get("extra"):
             extra = f'\n      <p class="mas"><a href="{a["extra"][1]}">{e(loc(a["extra"][0], lang))} {ICONOS["flecha"]}</a></p>'
         out.append(f"""
     <li>
-      <div class="cabeza-proyecto">{icono_proyecto(a['icono'])}<div><span class="anio">{a['anio']}</span><h3>{nombre}</h3></div></div>
+      {cabeza}
       <p>{e(a['texto'][lang])}</p>{extra}
     </li>""")
     out.append("""
