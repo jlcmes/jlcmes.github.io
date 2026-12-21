@@ -141,6 +141,25 @@ p { margin: 0 0 1em; }
 .pasos { padding-left: 1.4rem; }
 .pasos li { margin-bottom: .6rem; }
 .menu-fijo a { display: inline !important; }
+.pagina .rol a { color: inherit; }
+.pagina .etiquetas { margin-top: 1.25rem; }
+code { font-family: var(--mono); font-size: .9em; background: var(--papel-2); padding: .1em .35em; border-radius: 4px; }
+pre { font: .82rem/1.6 var(--mono); background: var(--papel-2); border: 1px solid var(--linea); border-radius: 8px;
+  padding: .9rem 1rem; overflow-x: auto; margin: .75rem 0; }
+.galeria a { display: contents; }
+.galeria { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin: 1rem 0; }
+.galeria img { max-width: min(100%, 28rem); height: auto; border-radius: 10px; border: 1px solid var(--linea); }
+.pasos .captura { margin: 1rem 0; }
+.historial { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; }
+.historial dt { color: var(--acento); font-weight: 600; font-size: .9rem; }
+.historial dd { margin: 0; color: var(--tinta-2); }
+.tabla-scroll { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--linea); border-radius: 10px; }
+.tabla { border-collapse: collapse; width: 100%; font-size: .85rem; min-width: 46rem; }
+.tabla th, .tabla td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.tabla thead th { background: var(--papel-2); color: var(--acento); font-weight: 600; }
+.tabla tbody th { font-weight: 600; }
+.tabla tr:last-child > * { border-bottom: 0; }
+@media (max-width: 640px) { .historial { grid-template-columns: 1fr; gap: .15rem; } .historial dd { margin-bottom: .6rem; } }
 @media (max-width: 760px) { .dos-bloques { grid-template-columns: 1fr; gap: 0; } }
 
 /* aparición de bloques al hacer scroll, solo CSS (navegadores con animation-timeline) */

@@ -70,6 +70,7 @@ T = {
         "en": "Static site hosted on GitHub Pages. No cookies, no tracking.",
         "fr": "Site statique hébergé sur GitHub Pages. Sans cookies ni pistage.",
     },
+    "aviso_legal": {"es": "Aviso legal", "en": "Legal notice (Spanish)", "fr": "Mentions légales (espagnol)"},
     # CV
     "cv_titulo": {"es": "Currículum", "en": "Résumé", "fr": "Curriculum vitae"},
     "cv_perfil": {"es": "Perfil", "en": "Profile", "fr": "Profil"},

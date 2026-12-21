@@ -212,7 +212,7 @@ def pagina_web(lang):
     <h2>{t('h_contacto', lang)}</h2>
     <p>{e(t('contacto_txt', lang))}</p>
     {enlaces_contacto()}
-    <p class="nota">© 2026 {e(NOMBRE)} · {e(t('pie', lang))}</p>
+    <p class="nota">© 2026 {e(NOMBRE)} · {e(t('pie', lang))} · <a href="{p}avisolegal.html">{t('aviso_legal', lang)}</a></p>
   </div>
 </footer>
 </body>
@@ -375,7 +375,7 @@ def paginas_sueltas():
 <footer class="pie">
   <div class="envoltorio">
     {enlaces_contacto()}
-    <p class="nota">© 2026 {e(NOMBRE)} · {e(t('pie', 'es'))}</p>
+    <p class="nota">© 2026 {e(NOMBRE)} · {e(t('pie', 'es'))} · <a href="avisolegal.html">Aviso legal</a></p>
   </div>
 </footer>
 </body>

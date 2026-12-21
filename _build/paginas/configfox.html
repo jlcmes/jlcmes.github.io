@@ -1,0 +1,32 @@
+<!--
+titulo: Configurar cuentas de correo en Foxmail · José Luis Cebrián Márquez
+descripcion: Cómo configurar cuentas de Hotmail, Gmail, Yahoo y ONO en el cliente de correo Foxmail.
+-->
+<section class="envoltorio pagina">
+  <p class="rol"><a href="tutoriales.html">Tutoriales</a> · Foxmail</p>
+  <h1>Configurar cuentas de correo en Foxmail</h1>
+  <p class="entradilla">Cómo configurar distintas cuentas de correo en Foxmail para aprovechar todo el programa.</p>
+
+  <div class="aviso"><strong>Guía de 2008.</strong> Los servidores de correo han cambiado desde entonces: por ejemplo, Gmail exige hoy contraseñas de aplicación u OAuth y Hotmail ya no usa el proxy de Foxmail. Consulta los datos actuales en la ayuda de tu proveedor.</div>
+
+  <h2>Dónde se configura una cuenta</h2>
+  <p>Para crear una cuenta nueva, en la barra de menús de Foxmail elige <em>Buzón → Nueva cuenta</em>: un asistente te guía paso a paso.</p>
+  <p>Para cambiar una cuenta que ya existe, haz clic con el botón derecho en su nombre, en la lista de cuentas de la izquierda, y elige <em>Propiedades</em>. En el apartado <em>Configuración</em> están los datos del servidor.</p>
+
+  <h2>Configuraciones más habituales</h2>
+  <p>Sustituye «usuario» por tu nombre de usuario.</p>
+  <div class="tabla-scroll">
+  <table class="tabla">
+    <thead>
+      <tr><th>Cuenta</th><th>Servidor SMTP</th><th>Servidor POP3</th><th>Autenticación SMTP</th><th>Usuario</th><th>Proxy Fox-Hotmail</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Hotmail<br><small>(Foxmail la configura solo)</small></th><td>localhost</td><td>localhost</td><td>Activada, la misma que POP3</td><td>usuario@hotmail.com</td><td>Activado</td></tr>
+      <tr><th>Gmail</th><td>smtp.gmail.com</td><td>pop.gmail.com</td><td>Activada, la misma que POP3</td><td>usuario@gmail.com</td><td>Desactivado</td></tr>
+      <tr><th>Yahoo España<sup>*</sup></th><td>smtp.correo.yahoo.es</td><td>pop.correo.yahoo.es</td><td>Desactivada</td><td>usuario</td><td>Desactivado</td></tr>
+      <tr><th>ONO (Onobox)</th><td>smtp.ono.com</td><td>pop3.ono.com</td><td>Desactivada</td><td>usuario</td><td>Desactivado</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="sub"><sup>*</sup> En Yahoo había que activar antes el acceso POP3 desde la web, en <em>Opciones → Correo → Acceso POP3 desde otros programas y reenvío</em>.</p>
+</section>
