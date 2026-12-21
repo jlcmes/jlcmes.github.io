@@ -42,6 +42,22 @@ def pdf_nombre(lang):
     return f"CV_Jose_Luis_Cebrian_Marquez_{lang.upper()}.pdf"
 
 
+# Iconos de los proyectos (24x24, trazo con currentColor)
+ICONOS_PROYECTO = {
+    # hoja de respuestas con burbujas, una marcada
+    "burbujas": '<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="9" cy="7.5" r="1.4"/><circle cx="12.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="16" cy="7.5" r="1.4"/><circle cx="9" cy="12" r="1.4" fill="currentColor"/><circle cx="12.5" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/><path d="M8.5 17.2l1.8 1.8 3.4-3.6"/>',
+    # documento con una línea tachada (dato oculto) y un antifaz
+    "anonimizador": '<path d="M6 2.5h8l4 4V13"/><path d="M6 2.5v19h4"/><path d="M14 2.5v4h4"/><path d="M9 8.5h5"/><rect x="9" y="11" width="6" height="2" rx=".5" fill="currentColor"/><path d="M12 18.2c0-1.5 1.2-2.2 2.6-2.2.8 0 1.4.4 1.9.4s1.1-.4 1.9-.4c1.4 0 2.6.7 2.6 2.2 0 1.6-1.2 2.8-2.6 2.8-.9 0-1.4-.8-1.9-.8s-1 .8-1.9.8c-1.4 0-2.6-1.2-2.6-2.8z"/>',
+    # cabeza de robot
+    "robot": '<rect x="4.5" y="7" width="15" height="11" rx="2.5"/><path d="M12 7V4"/><circle cx="12" cy="3.2" r="1"/><circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><path d="M9.5 15.5h5"/><path d="M4.5 11H2.5v3h2M19.5 11h2v3h-2"/>',
+}
+
+
+def icono_proyecto(nombre):
+    return ('<span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + ICONOS_PROYECTO[nombre] + '</svg></span>')
+
+
 ICONOS = {
     "github": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>',
     "linkedin": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15Zm4.94 12.24V6.17H2.54v7.22h2.4ZM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.32 1.25h.02Zm4.9 8.21V9.36c0-.22.02-.43.08-.58.17-.43.57-.88 1.24-.88.87 0 1.22.66 1.22 1.64v3.85h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.2v.02h-.01l.01-.02V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4Z"/></svg>',
@@ -162,7 +178,7 @@ def pagina_web(lang):
                 enl.append(f'<a href="{url}">{e(loc(texto, lang))} {ICONOS["flecha"]}</a>')
         out.append(f"""
     <article class="tarjeta">
-      <span class="num">0{i}</span>
+      {icono_proyecto(pr['icono'])}
       <h3>{e(loc(pr['nombre'], lang))}</h3>
       <ul class="etiquetas">{etiquetas}</ul>
       <p>{e(pr['texto'][lang])}</p>

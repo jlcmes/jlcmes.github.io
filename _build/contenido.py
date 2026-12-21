@@ -266,6 +266,7 @@ IDIOMAS_CV = {
 DESTACADOS = [
     {
         "nombre": "Corrector Hoja de Burbujas",
+        "icono": "burbujas",
         "etiquetas": ["JavaScript", "OMR", "Python"],
         "texto": {
             "es": "Hojas de respuestas para exámenes tipo test y un corrector que las lee con la cámara del móvil y devuelve las notas en un Excel. Gratis, sin registro y sin enviar nada a internet: hasta 80 preguntas y 4 modelos de examen. También tiene versión de escritorio para Windows y LliureX.",
@@ -279,6 +280,7 @@ DESTACADOS = [
     },
     {
         "nombre": "Anonimizador de Aules",
+        "icono": "anonimizador",
         "etiquetas": ["Python", "RGPD", "IA"],
         "texto": {
             "es": "Anonimiza las entregas de Aules (el Moodle de la Conselleria) antes de pedir ayuda a una IA para corregir, y después devuelve los nombres a las notas. Todo ocurre en el ordenador del docente: ni las entregas ni la lista de alumnos salen de él. Convierte Word, PDF, hojas de cálculo, presentaciones y código a Markdown. Versión 0.5, en pruebas.",
@@ -291,6 +293,7 @@ DESTACADOS = [
         ],
     },
     {
+        "icono": "robot",
         "nombre": {"es": "Robótica educativa · FRC Team 841", "en": "Educational robotics · FRC Team 841", "fr": "Robotique éducative · FRC Team 841"},
         "etiquetas": ["Java", "WPILib", "RobotC"],
         "texto": {
