@@ -387,3 +387,24 @@ PROYECTOS_CV = {
         ("libGDX-Net et CARDma", "extension multijoueur pour libGDX et jeu multiplateforme."),
     ],
 }
+
+# ---------------------------------------------------------------- carrusel
+# archivo (sin -800/-1600.jpg), encuadre (object-position) y pie de foto
+CARRUSEL = [
+    ("01-nasa-robotics", "30% 72%", {
+        "es": "Con el Robotics Alliance Project de la NASA",
+        "en": "With NASA's Robotics Alliance Project",
+        "fr": "Avec le Robotics Alliance Project de la NASA"}),
+    ("02-bay-area-science-festival", "40% 30%", {
+        "es": "Expositor en el Bay Area Science Festival",
+        "en": "Exhibitor at the Bay Area Science Festival",
+        "fr": "Exposant au Bay Area Science Festival"}),
+    ("03-team-841-pit", "50% 45%", {
+        "es": "Team 841 · The BioMechs, en el pit de competición",
+        "en": "Team 841 · The BioMechs in the competition pit",
+        "fr": "Team 841 · The BioMechs dans le stand de compétition"}),
+    ("04-team-841-competicion", "35% 66%", {
+        "es": "Ajustando el robot con el equipo en una competición FRC",
+        "en": "Tuning the robot with the team at an FRC event",
+        "fr": "Réglage du robot avec l'équipe lors d'une compétition FRC"}),
+]

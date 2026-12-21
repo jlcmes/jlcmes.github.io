@@ -46,8 +46,22 @@ p { margin: 0 0 1em; }
 .idiomas a { padding: .45rem .6rem; color: var(--tinta-2); text-decoration: none; }
 .idiomas a[aria-current] { background: var(--tinta); color: var(--papel); }
 
+/* carrusel: fundido automático solo con CSS, 6 s por foto */
+.carrusel { --t: 6s; position: relative; height: clamp(220px, 40vw, 440px); overflow: hidden; background: #111; }
+.carrusel figure { position: absolute; inset: 0; margin: 0; opacity: 0;
+  animation: fundido calc(var(--t) * var(--n)) infinite; animation-delay: calc(var(--t) * var(--i) - 1s); }
+.carrusel img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); display: block; }
+.carrusel figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.5rem 1.5rem .9rem;
+  padding-left: max(1.5rem, calc((100% - var(--ancho)) / 2 + 1.5rem));
+  color: #fff; font-size: .9rem; text-shadow: 0 1px 2px rgba(0,0,0,.5); background: linear-gradient(transparent, rgba(0,0,0,.6)); }
+@keyframes fundido { 0% { opacity: 0; } 4% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .carrusel figure { animation: none; }
+  .carrusel figure:first-child { opacity: 1; }
+}
+
 /* portada */
-.hero { padding-top: clamp(3.5rem, 10vw, 7rem); padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+.hero { padding-top: clamp(2.5rem, 6vw, 4.5rem); padding-bottom: clamp(2.5rem, 6vw, 4rem); }
 .identidad { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
 .identidad .rol { margin: 0; }
 .foto { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover;
