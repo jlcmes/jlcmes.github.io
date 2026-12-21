@@ -1,0 +1,342 @@
+# -*- coding: utf-8 -*-
+"""Genera la web (index.html, en/, fr/) y el CV (cv.html y PDF) desde contenido.py.
+
+Uso:
+    python3 _build/build.py          # HTML
+    python3 _build/build.py --pdf    # HTML + PDF del CV (necesita Google Chrome o Chromium)
+"""
+import html
+import os
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from contenido import *  # noqa: E402,F401,F403
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def e(s):
+    return html.escape(s, quote=True)
+
+
+def t(clave, lang):
+    return T[clave][lang]
+
+
+def loc(valor, lang):
+    return valor[lang] if isinstance(valor, dict) else valor
+
+
+def prefijo(lang):
+    """Ruta relativa a la raíz desde la página de cada idioma."""
+    return "" if lang == "es" else "../"
+
+
+def ruta(lang, pagina="index.html"):
+    return pagina if lang == "es" else f"{lang}/{pagina}"
+
+
+def pdf_nombre(lang):
+    return f"CV_Jose_Luis_Cebrian_Marquez_{lang.upper()}.pdf"
+
+
+ICONOS = {
+    "github": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>',
+    "linkedin": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15Zm4.94 12.24V6.17H2.54v7.22h2.4ZM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.32 1.25h.02Zm4.9 8.21V9.36c0-.22.02-.43.08-.58.17-.43.57-.88 1.24-.88.87 0 1.22.66 1.22 1.64v3.85h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.2v.02h-.01l.01-.02V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4Z"/></svg>',
+    "youtube": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M15.67 4.15a2 2 0 0 0-1.41-1.42C13.02 2.4 8 2.4 8 2.4s-5.02 0-6.26.33A2 2 0 0 0 .33 4.15 21 21 0 0 0 0 8a21 21 0 0 0 .33 3.85 2 2 0 0 0 1.41 1.42c1.24.33 6.26.33 6.26.33s5.02 0 6.26-.33a2 2 0 0 0 1.41-1.42A21 21 0 0 0 16 8a21 21 0 0 0-.33-3.85ZM6.4 10.4V5.6L10.56 8 6.4 10.4Z"/></svg>',
+    "mail": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 3h13A1.5 1.5 0 0 1 16 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 11.5v-7A1.5 1.5 0 0 1 1.5 3Zm.2 1.4v.24L8 8.6l6.3-3.96V4.4H1.7Zm12.6 1.88L8.37 10a.7.7 0 0 1-.74 0L1.7 6.28v5.32h12.6V6.28Z"/></svg>',
+    "flecha": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 3h8v8h-1.6V5.73l-7.2 7.2-1.13-1.13 7.2-7.2H5V3Z"/></svg>',
+}
+
+
+def selector_idioma(lang, pagina):
+    items = []
+    for l in IDIOMAS:
+        href = prefijo(lang) + ruta(l, pagina)
+        actual = ' aria-current="true"' if l == lang else ""
+        items.append(f'<a href="{href}" hreflang="{l}" lang="{l}"{actual} title="{NOMBRE_IDIOMA[l]}">{l.upper()}</a>')
+    return '<nav class="idiomas" aria-label="Idioma / Language / Langue">' + "".join(items) + "</nav>"
+
+
+def cabecera_html(lang, pagina, titulo, descripcion):
+    p = prefijo(lang)
+    def absoluta(l):
+        return f"{WEB}/{ruta(l, pagina)}".replace("index.html", "")
+    alternos = "\n".join(f'  <link rel="alternate" hreflang="{l}" href="{absoluta(l)}">' for l in IDIOMAS)
+    alternos += f'\n  <link rel="alternate" hreflang="x-default" href="{absoluta("es")}">'
+    canonical = absoluta(lang)
+    return f"""<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{e(titulo)}</title>
+  <meta name="description" content="{e(descripcion)}">
+  <meta name="author" content="{e(NOMBRE)}">
+  <link rel="canonical" href="{canonical}">
+{alternos}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{e(titulo)}">
+  <meta property="og:description" content="{e(descripcion)}">
+  <meta property="og:url" content="{canonical}">
+  <meta name="theme-color" content="#f6f3ee">
+  <link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{p}assets/site.css">
+</head>
+"""
+
+
+def enlaces_contacto(clase=""):
+    return f"""<ul class="contacto {clase}">
+      <li><a href="mailto:{EMAIL}">{ICONOS['mail']}<span>{EMAIL}</span></a></li>
+      <li><a href="{LINKEDIN}" rel="me">{ICONOS['linkedin']}<span>linkedin.com/in/jlcmes</span></a></li>
+      <li><a href="{GITHUB}" rel="me">{ICONOS['github']}<span>github.com/jlcmes</span></a></li>
+      <li><a href="{YOUTUBE}" rel="me">{ICONOS['youtube']}<span>youtube.com/@jlcmes</span></a></li>
+    </ul>"""
+
+
+# ------------------------------------------------------------------ web
+def pagina_web(lang):
+    p = prefijo(lang)
+    out = [cabecera_html(lang, "index.html", t("titulo_web", lang), t("descripcion", lang))]
+    out.append(f"""<body>
+<a class="saltar" href="#principal">↓</a>
+<header class="barra">
+  <div class="envoltorio barra-in">
+    <a class="marca" href="#inicio">JLCM</a>
+    <nav class="menu" aria-label="{e(t('nav_proyectos', lang))}">
+      <a href="#proyectos">{t('nav_proyectos', lang)}</a>
+      <a href="#trayectoria">{t('nav_trayectoria', lang)}</a>
+      <a href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
+      <a href="#contacto">{t('nav_contacto', lang)}</a>
+    </nav>
+    {selector_idioma(lang, 'index.html')}
+  </div>
+</header>
+
+<main id="principal">
+<section id="inicio" class="hero envoltorio">
+  <p class="rol">{e(t('rol', lang))}</p>
+  <h1>{e(NOMBRE)}</h1>
+  <p class="entradilla">{e(t('hero', lang))}</p>
+  <p class="acciones">
+    <a class="boton" href="{p}{ruta(lang, 'cv.html')}">{t('btn_cv', lang)}</a>
+    <a class="boton secundario" href="{GITHUB}">{ICONOS['github']} GitHub</a>
+  </p>
+</section>
+
+<section id="proyectos" class="envoltorio bloque">
+  <h2>{t('h_destacados', lang)}</h2>
+  <p class="sub">{e(t('sub_destacados', lang))}</p>
+  <div class="tarjetas">""")
+    for i, pr in enumerate(DESTACADOS, 1):
+        etiquetas = "".join(f"<li>{e(x)}</li>" for x in pr["etiquetas"])
+        enl = []
+        for texto, url in pr["enlaces"]:
+            if texto == "codigo":
+                enl.append(f'<a href="{url}">{ICONOS["github"]} {t("ver_codigo", lang)}</a>')
+            else:
+                enl.append(f'<a href="{url}">{e(loc(texto, lang))} {ICONOS["flecha"]}</a>')
+        out.append(f"""
+    <article class="tarjeta">
+      <span class="num">0{i}</span>
+      <h3>{e(loc(pr['nombre'], lang))}</h3>
+      <ul class="etiquetas">{etiquetas}</ul>
+      <p>{e(pr['texto'][lang])}</p>
+      <p class="enlaces">{''.join(enl)}</p>
+    </article>""")
+    out.append("""
+  </div>
+</section>
+""")
+    # trayectoria
+    out.append(f"""<section id="trayectoria" class="envoltorio bloque">
+  <h2>{t('h_trayectoria', lang)}</h2>
+  <ol class="linea">""")
+    for x in EXPERIENCIA:
+        out.append(f"""
+    <li>
+      <span class="fechas">{e(x['fechas'][lang])}</span>
+      <div>
+        <h3>{e(x['puesto'][lang])}</h3>
+        <p class="donde">{donde(x, lang)}</p>
+      </div>
+    </li>""")
+    out.append(f"""
+  </ol>
+  <p><a class="boton secundario" href="{p}{ruta(lang, 'cv.html')}">{t('btn_cv', lang)}</a></p>
+</section>
+""")
+    # anteriores
+    out.append(f"""<section id="anteriores" class="envoltorio bloque">
+  <h2>{t('h_anteriores', lang)}</h2>
+  <p class="sub">{e(t('sub_anteriores', lang))}</p>
+  <ul class="lista-anteriores">""")
+    for a in ANTERIORES:
+        nombre = e(loc(a["nombre"], lang))
+        if a["url"]:
+            url = a["url"] if a["url"].startswith("http") else p + a["url"]
+            nombre = f'<a href="{url}">{nombre}</a>'
+        out.append(f"""
+    <li><span class="anio">{a['anio']}</span><div><h3>{nombre}</h3><p>{e(a['texto'][lang])}</p></div></li>""")
+    out.append("""
+  </ul>
+</section>
+</main>
+""")
+    out.append(f"""<footer id="contacto" class="pie">
+  <div class="envoltorio">
+    <h2>{t('h_contacto', lang)}</h2>
+    <p>{e(t('contacto_txt', lang))}</p>
+    {enlaces_contacto()}
+    <p class="nota">© 2026 {e(NOMBRE)} · {e(t('pie', lang))}</p>
+  </div>
+</footer>
+</body>
+</html>
+""")
+    return "".join(out)
+
+
+# ------------------------------------------------------------------ CV
+def pagina_cv(lang, para_pdf=False):
+    p = prefijo(lang)
+    titulo = f"{t('cv_titulo', lang)} · {NOMBRE}"
+    out = [cabecera_html(lang, "cv.html", titulo, t("descripcion", lang))]
+    clase = "cv pdf" if para_pdf else "cv"
+    out.append(f'<body class="{clase}">\n')
+    if not para_pdf:
+        out.append(f"""<header class="barra no-imprimir">
+  <div class="envoltorio barra-in">
+    <a class="marca" href="{p}{ruta(lang)}">JLCM</a>
+    <nav class="menu">
+      <a href="{p}{ruta(lang)}">{t('btn_volver', lang)}</a>
+      <a href="{p}archivo/{pdf_nombre(lang)}" download>{t('btn_pdf', lang)}</a>
+    </nav>
+    {selector_idioma(lang, 'cv.html')}
+  </div>
+</header>
+""")
+    out.append(f"""<main class="hoja">
+  <header class="cv-cabecera">
+    <div>
+      <h1>{e(NOMBRE)}</h1>
+      <p class="rol">{e(t('rol', lang))}</p>
+    </div>
+    <ul class="cv-datos">
+      <li>{e(t('ubicacion', lang))}</li>
+      <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+      <li><a href="{LINKEDIN}">linkedin.com/in/jlcmes</a></li>
+      <li><a href="{GITHUB}">github.com/jlcmes</a> · <a href="{WEB}">jlcmes.github.io</a></li>
+    </ul>
+  </header>
+
+  <section>
+    <h2>{t('cv_perfil', lang)}</h2>
+    <p>{e(PERFIL[lang])}</p>
+  </section>
+
+  <section>
+    <h2>{t('cv_experiencia', lang)}</h2>""")
+    for x in EXPERIENCIA:
+        puntos = "".join(f"<li>{e(pt)}</li>" for pt in x["puntos"][lang])
+        out.append(f"""
+    <article class="entrada">
+      <p class="fechas">{e(x['fechas'][lang])}</p>
+      <div>
+        <h3>{e(x['puesto'][lang])}</h3>
+        <p class="donde">{donde(x, lang)}</p>
+        <ul>{puntos}</ul>
+      </div>
+    </article>""")
+    out.append(f"""
+  </section>
+
+  <section>
+    <h2>{t('cv_formacion', lang)}</h2>""")
+    for f in FORMACION:
+        centro = f'<p class="donde">{e(f["centro"][lang])}</p>' if f["centro"] else ""
+        nota = f'<p>{e(f["nota"][lang])}</p>' if f["nota"] else ""
+        out.append(f"""
+    <article class="entrada">
+      <p class="fechas">{e(f['fechas'])}</p>
+      <div><h3>{e(f['titulo'][lang])}</h3>{centro}{nota}</div>
+    </article>""")
+    out.append(f"""
+  </section>
+
+  <section>
+    <h2>{t('cv_proyectos', lang)}</h2>
+    <ul class="cv-proyectos">""")
+    for nombre, txt in PROYECTOS_CV[lang]:
+        out.append(f"\n      <li><strong>{e(nombre)}</strong>: {e(txt)}</li>")
+    out.append(f"""
+    </ul>
+  </section>
+
+  <div class="dos-col">
+  <section>
+    <h2>{t('cv_competencias', lang)}</h2>
+    <dl class="cv-dl">""")
+    for k, v in COMPETENCIAS[lang]:
+        out.append(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>")
+    out.append(f"""</dl>
+  </section>
+  <section>
+    <h2>{t('cv_idiomas', lang)}</h2>
+    <dl class="cv-dl">""")
+    for k, v in IDIOMAS_CV[lang]:
+        out.append(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>")
+    out.append(f"""</dl>
+  </section>
+  </div>
+  <p class="actualizado">{t('cv_actualizado', lang)}</p>
+</main>
+</body>
+</html>
+""")
+    return "".join(out)
+
+
+def donde(x, lang):
+    ent, lug = x["entidad"][lang], x["lugar"][lang]
+    return e(ent) if lug in ent else f"{e(ent)} · {e(lug)}"
+
+
+def escribir(rel, contenido):
+    destino = os.path.join(RAIZ, rel)
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    with open(destino, "w", encoding="utf-8") as fh:
+        fh.write(contenido)
+    print("  ", rel)
+
+
+def generar_pdf(lang):
+    chrome = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
+    if not chrome:
+        print("No encuentro Chrome/Chromium: no genero los PDF.")
+        return
+    tmp = os.path.join(RAIZ, f"_cv_pdf_{lang}.html")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(pagina_cv(lang, para_pdf=True).replace('href="assets/', f'href="{RAIZ}/assets/').replace('href="../assets/', f'href="{RAIZ}/assets/'))
+    salida = os.path.join(RAIZ, "archivo", pdf_nombre(lang))
+    subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
+                    f"--print-to-pdf={salida}", "file://" + tmp], check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.remove(tmp)
+    print("  ", os.path.relpath(salida, RAIZ))
+
+
+def main():
+    for lang in IDIOMAS:
+        escribir(ruta(lang), pagina_web(lang))
+        escribir(ruta(lang, "cv.html"), pagina_cv(lang))
+    if "--pdf" in sys.argv:
+        for lang in IDIOMAS:
+            generar_pdf(lang)
+
+
+if __name__ == "__main__":
+    main()
