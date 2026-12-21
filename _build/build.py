@@ -108,7 +108,6 @@ def carrusel(lang):
         carga = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
         figs.append(f"""    <figure style="--i:{i};--pos:{pos}">
       <img src="{base}-1600.jpg" srcset="{base}-800.jpg 800w, {base}-1600.jpg 1600w" sizes="100vw" alt="{e(pie[lang])}" {carga}>
-      <figcaption>{e(pie[lang])}</figcaption>
     </figure>""")
     return f"""<section class="carrusel" style="--n:{n}" aria-label="Fotos">
 {chr(10).join(figs)}
