@@ -262,9 +262,9 @@ COMPETENCIAS = {
 }
 
 IDIOMAS_CV = {
-    "es": [("Español", "nativo"), ("Inglés", "profesional: siete años de docencia en EE. UU."), ("Francés", "B2"), ("Valenciano", "uso en el ámbito docente")],
-    "en": [("Spanish", "native"), ("English", "professional: seven years teaching in the US"), ("French", "B2"), ("Valencian", "used at work")],
-    "fr": [("Espagnol", "langue maternelle"), ("Anglais", "professionnel : sept ans d'enseignement aux États-Unis"), ("Français", "B2"), ("Valencien", "usage professionnel")],
+    "es": [("Español", "nativo"), ("Inglés", "C1 · siete años de docencia en EE. UU."), ("Francés", "B2"), ("Valenciano", "uso en el ámbito docente")],
+    "en": [("Spanish", "native"), ("English", "C1 · seven years teaching in the US"), ("French", "B2"), ("Valencian", "used at work")],
+    "fr": [("Espagnol", "langue maternelle"), ("Anglais", "C1 · sept ans d'enseignement aux États-Unis"), ("Français", "B2"), ("Valencien", "usage professionnel")],
 }
 
 # ---------------------------------------------------------------- proyectos
