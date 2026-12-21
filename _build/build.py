@@ -48,6 +48,16 @@ ICONOS_PROYECTO = {
     "burbujas": '<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="9" cy="7.5" r="1.4"/><circle cx="12.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="16" cy="7.5" r="1.4"/><circle cx="9" cy="12" r="1.4" fill="currentColor"/><circle cx="12.5" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/><path d="M8.5 17.2l1.8 1.8 3.4-3.6"/>',
     # documento con una línea tachada (dato oculto) y un antifaz
     "anonimizador": '<path d="M6 2.5h8l4 4V13"/><path d="M6 2.5v19h4"/><path d="M14 2.5v4h4"/><path d="M9 8.5h5"/><rect x="9" y="11" width="6" height="2" rx=".5" fill="currentColor"/><path d="M12 18.2c0-1.5 1.2-2.2 2.6-2.2.8 0 1.4.4 1.9.4s1.1-.4 1.9-.4c1.4 0 2.6.7 2.6 2.2 0 1.6-1.2 2.8-2.6 2.8-.9 0-1.4-.8-1.9-.8s-1 .8-1.9.8c-1.4 0-2.6-1.2-2.6-2.8z"/>',
+    # libro abierto
+    "guia": '<path d="M12 6.5c-1.8-1.6-4.6-2.2-8-2v13c3.4-.2 6.2.4 8 2 1.8-1.6 4.6-2.2 8-2v-13c-3.4-.2-6.2.4-8 2z"/><path d="M12 6.5v13"/><path d="M6.5 9h3M6.5 12h3M14.5 9h3M14.5 12h3"/>',
+    # mando de juego
+    "juego": '<path d="M7 7.5h10a4.5 4.5 0 0 1 4.4 5.4l-.8 4a2.4 2.4 0 0 1-4.1 1.2L14.3 16H9.7l-2.2 2.1a2.4 2.4 0 0 1-4.1-1.2l-.8-4A4.5 4.5 0 0 1 7 7.5z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="15.5" cy="11" r=".9" fill="currentColor"/><circle cx="17.5" cy="13" r=".9" fill="currentColor"/>',
+    # pantalla con llave inglesa
+    "reparar": '<rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8.5 20.5h7M12 16.5v4"/><path d="M14.6 7.4a2.5 2.5 0 0 0-3.2 3.2l-3 3 1 1 3-3a2.5 2.5 0 0 0 3.2-3.2l-1.4 1.4-1.1-.3-.3-1.1z"/>',
+    # dos bocadillos: A y Ñ
+    "traducir": '<path d="M3 4.5h9.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8l-3 2.5v-2.5H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z"/><path d="M5.6 10.5l1.6-4 1.6 4M6.2 9.2h2"/><path d="M16 9.5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2v2.5l-3-2.5h-4.5a1 1 0 0 1-1-1v-1.5"/><path d="M15.5 16v-4l3 4v-4"/><path d="M15.4 10.9h3.2"/>',
+    # ojo dentro de un escudo
+    "ojo": '<path d="M12 2.5l8 3v6c0 4.7-3.4 8.6-8 10-4.6-1.4-8-5.3-8-10v-6z"/><path d="M7 11.5s1.8-3 5-3 5 3 5 3-1.8 3-5 3-5-3-5-3z"/><circle cx="12" cy="11.5" r="1.3" fill="currentColor"/>',
     # cabeza de robot
     "robot": '<rect x="4.5" y="7" width="15" height="11" rx="2.5"/><path d="M12 7V4"/><circle cx="12" cy="3.2" r="1"/><circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><path d="M9.5 15.5h5"/><path d="M4.5 11H2.5v3h2M19.5 11h2v3h-2"/>',
 }
@@ -178,8 +188,7 @@ def pagina_web(lang):
                 enl.append(f'<a href="{url}">{e(loc(texto, lang))} {ICONOS["flecha"]}</a>')
         out.append(f"""
     <article class="tarjeta">
-      {icono_proyecto(pr['icono'])}
-      <h3>{e(loc(pr['nombre'], lang))}</h3>
+      <div class="cabeza-proyecto">{icono_proyecto(pr['icono'])}<h3>{e(loc(pr['nombre'], lang))}</h3></div>
       <ul class="etiquetas">{etiquetas}</ul>
       <p>{e(pr['texto'][lang])}</p>
       <p class="enlaces">{''.join(enl)}</p>
@@ -217,7 +226,10 @@ def pagina_web(lang):
             url = a["url"] if a["url"].startswith("http") else p + a["url"]
             nombre = f'<a href="{url}">{nombre}</a>'
         out.append(f"""
-    <li><span class="anio">{a['anio']}</span><div><h3>{nombre}</h3><p>{e(a['texto'][lang])}</p></div></li>""")
+    <li>
+      <div class="cabeza-proyecto">{icono_proyecto(a['icono'])}<div><span class="anio">{a['anio']}</span><h3>{nombre}</h3></div></div>
+      <p>{e(a['texto'][lang])}</p>
+    </li>""")
     out.append("""
   </ul>
 </section>

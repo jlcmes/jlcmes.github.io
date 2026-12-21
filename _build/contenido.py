@@ -310,6 +310,7 @@ DESTACADOS = [
 
 ANTERIORES = [
     {
+        "icono": "guia",
         "nombre": {"es": "Guía no oficial para profesores visitantes en EE. UU.", "en": "Unofficial guide for visiting teachers in the US", "fr": "Guide non officiel pour les professeurs invités aux États-Unis"},
         "anio": "2018",
         "texto": {
@@ -320,6 +321,7 @@ ANTERIORES = [
         "url": "https://www.safecreative.org/work/1808108024619-guia-no-oficial-para-profesores-visitantes-en-ee-uu-formato-pdf-",
     },
     {
+        "icono": "juego",
         "nombre": {"es": "libGDX-Net y CARDma", "en": "libGDX-Net and CARDma", "fr": "libGDX-Net et CARDma"},
         "anio": "2013",
         "texto": {
@@ -330,6 +332,7 @@ ANTERIORES = [
         "url": "https://github.com/jlcmes/libGDX-Net",
     },
     {
+        "icono": "reparar",
         "nombre": {"es": "Repara tu PC (Android)", "en": "How to fix your PC (Android)", "fr": "Réparer son PC (Android)"},
         "anio": "2012",
         "texto": {
@@ -340,6 +343,7 @@ ANTERIORES = [
         "url": "https://how-to-fix-your-pc.es.aptoide.com/app",
     },
     {
+        "icono": "traducir",
         "nombre": {"es": "Traducciones de programas y videojuegos", "en": "Spanish translations of software and games", "fr": "Traductions de logiciels et de jeux vidéo"},
         "anio": "2000s",
         "texto": {
@@ -350,6 +354,7 @@ ANTERIORES = [
         "url": "traducciones.html",
     },
     {
+        "icono": "ojo",
         "nombre": {"es": "EyesShield", "en": "EyesShield", "fr": "EyesShield"},
         "anio": "2000s",
         "texto": {
