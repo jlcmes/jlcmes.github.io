@@ -339,7 +339,7 @@ ANTERIORES = [
             "en": "Two-step wizard to diagnose computer problems. Over 16,000 downloads.",
             "fr": "Assistant en deux étapes pour diagnostiquer les pannes d'ordinateur. Plus de 16 000 téléchargements.",
         },
-        "url": None,
+        "url": "https://how-to-fix-your-pc.es.aptoide.com/app",
     },
     {
         "nombre": {"es": "Traducciones de programas y videojuegos", "en": "Spanish translations of software and games", "fr": "Traductions de logiciels et de jeux vidéo"},
