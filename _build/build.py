@@ -83,6 +83,7 @@ def cabecera_html(lang, pagina, titulo, descripcion):
   <meta property="og:url" content="{canonical}">
   <meta name="theme-color" content="#f6f3ee">
   <link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{p}assets/fonts/JetBrainsMono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{p}assets/site.css">
 </head>
 """
@@ -122,7 +123,7 @@ def pagina_web(lang):
 <a class="saltar" href="#principal">↓</a>
 <header class="barra">
   <div class="envoltorio barra-in">
-    <a class="marca" href="#inicio">JLCM</a>
+    <a class="marca" href="#inicio">jlcmes</a>
     <nav class="menu" aria-label="{e(t('nav_proyectos', lang))}">
       <a href="#proyectos">{t('nav_proyectos', lang)}</a>
       <a href="#trayectoria">{t('nav_trayectoria', lang)}</a>
@@ -231,7 +232,7 @@ def pagina_cv(lang, para_pdf=False):
     if not para_pdf:
         out.append(f"""<header class="barra no-imprimir">
   <div class="envoltorio barra-in">
-    <a class="marca" href="{p}{ruta(lang)}">JLCM</a>
+    <a class="marca" href="{p}{ruta(lang)}">jlcmes</a>
     <nav class="menu">
       <a href="{p}{ruta(lang)}">{t('btn_volver', lang)}</a>
       <a href="{p}archivo/{pdf_nombre(lang)}" download>{t('btn_pdf', lang)}</a>

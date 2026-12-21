@@ -1,4 +1,9 @@
 /* jlcmes.github.io — hoja de estilos única (web + CV) */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-latin.woff2") format("woff2");
+  font-weight: 100 800; font-style: normal; font-display: swap;
+}
 :root {
   --papel: #f6f3ee;
   --papel-2: #ece7df;
@@ -7,9 +12,9 @@
   --linea: #d8d1c5;
   --acento: #0e6b5c;
   --acento-2: #0a5246;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --serif: var(--mono);
+  --sans: var(--mono);
   --ancho: 68rem;
 }
 @media (prefers-color-scheme: dark) {
@@ -22,12 +27,12 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--papel); color: var(--tinta);
-  font: 400 1.0625rem/1.6 var(--sans);
+  font: 400 1rem/1.65 var(--sans);
 }
 a { color: var(--acento); text-underline-offset: .18em; text-decoration-thickness: 1px; }
 a:hover { color: var(--acento-2); }
 svg { width: 1em; height: 1em; vertical-align: -.125em; flex: none; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 0; text-wrap: balance; }
 p { margin: 0 0 1em; }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 2px; }
 .envoltorio { max-width: var(--ancho); margin: 0 auto; padding: 0 1.5rem; }
@@ -38,7 +43,7 @@ p { margin: 0 0 1em; }
 .barra { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--papel) 88%, transparent);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--linea); }
 .barra-in { display: flex; align-items: center; gap: 1.5rem; min-height: 3.5rem; }
-.marca { font: 700 1rem/1 var(--mono); letter-spacing: .08em; color: var(--tinta); text-decoration: none; }
+.marca { font: 700 1.05rem/1 var(--mono); letter-spacing: 0; color: var(--tinta); text-decoration: none; }
 .menu { display: flex; gap: 1.25rem; margin-left: auto; font-size: .95rem; }
 .menu a { color: var(--tinta-2); text-decoration: none; }
 .menu a:hover { color: var(--tinta); }
@@ -67,8 +72,8 @@ p { margin: 0 0 1em; }
 .foto { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover;
   border: 2px solid var(--papel); box-shadow: 0 0 0 1px var(--linea); }
 .rol { font: 600 .8rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--acento); margin-bottom: 1rem; }
-.hero h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); letter-spacing: -.02em; max-width: 20ch; }
-.entradilla { font-size: clamp(1.1rem, 2.2vw, 1.3rem); color: var(--tinta-2); max-width: 40em; margin-top: 1.5rem; }
+.hero h1 { font-size: clamp(1.7rem, 5.3vw, 3.9rem); letter-spacing: -.03em; white-space: nowrap; }
+.entradilla { font-size: clamp(1rem, 1.9vw, 1.15rem); color: var(--tinta-2); max-width: 40em; margin-top: 1.5rem; }
 .acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 .boton { display: inline-flex; align-items: center; gap: .5em; padding: .75em 1.25em; border-radius: 999px;
   background: var(--tinta); color: var(--papel); text-decoration: none; font-weight: 600; font-size: .95rem; }
@@ -85,7 +90,7 @@ p { margin: 0 0 1em; }
 .tarjeta { position: relative; display: flex; flex-direction: column; background: var(--papel-2);
   border: 1px solid var(--linea); border-radius: 14px; padding: 1.75rem 1.5rem 1.25rem; }
 .tarjeta .num { font: 600 .75rem/1 var(--mono); color: var(--acento); }
-.tarjeta h3 { font-size: 1.45rem; margin: .75rem 0 .6rem; }
+.tarjeta h3 { font-size: 1.25rem; margin: .75rem 0 .6rem; }
 .tarjeta p { font-size: .98rem; color: var(--tinta-2); }
 .etiquetas { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .35rem; }
 .etiquetas li { font: 500 .72rem/1 var(--mono); padding: .35rem .55rem; border-radius: 999px; border: 1px solid var(--linea); color: var(--tinta-2); }
@@ -95,12 +100,12 @@ p { margin: 0 0 1em; }
 .linea { list-style: none; padding: 0; margin: 1.5rem 0 2rem; }
 .linea li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid var(--linea); }
 .linea .fechas, .anio, .entrada .fechas { font: 500 .85rem/1.6 var(--mono); color: var(--tinta-2); }
-.linea h3 { font-size: 1.2rem; }
+.linea h3 { font-size: 1.05rem; }
 .donde { color: var(--tinta-2); margin: .2rem 0 0; font-size: .95rem; }
 
 .lista-anteriores { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 0 2.5rem; }
 .lista-anteriores li { display: grid; grid-template-columns: 3.5rem 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--linea); }
-.lista-anteriores h3 { font-size: 1.08rem; margin-bottom: .25rem; }
+.lista-anteriores h3 { font-size: 1rem; margin-bottom: .25rem; }
 .lista-anteriores h3 a { color: var(--tinta); }
 .lista-anteriores p { color: var(--tinta-2); font-size: .95rem; margin: 0; }
 
@@ -114,9 +119,22 @@ p { margin: 0 0 1em; }
 .pie .nota { font-size: .82rem; margin: 0; }
 
 @media (max-width: 640px) {
+  .hero h1 { white-space: normal; font-size: 2.1rem; }
   .menu a[href^="#"] { display: none; }
   .barra-in { gap: .75rem; }
   .linea li { grid-template-columns: 1fr; gap: .25rem; }
+}
+
+/* aparición de bloques al hacer scroll, solo CSS (navegadores con animation-timeline) */
+@keyframes aparecer { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bloque > h2, .bloque > .sub, .bloque > p, .tarjeta, .linea li, .lista-anteriores li, .pie .envoltorio > * {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
 }
 
 /* ------------------------------------------------------------ CV */
@@ -128,7 +146,7 @@ p { margin: 0 0 1em; }
   padding-bottom: 1.25rem; border-bottom: 2px solid #1d1b18; margin-bottom: 1.5rem; }
 .foto-cv { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; align-self: center; }
 .cv-nombre { flex: 1; }
-.cv-cabecera h1 { font-size: 2.2rem; letter-spacing: -.01em; }
+.cv-cabecera h1 { font-size: 1.8rem; letter-spacing: -.03em; }
 .cv-cabecera .rol { margin: .5rem 0 0; color: #0e6b5c; }
 .cv-datos { list-style: none; padding: 0; margin: 0; text-align: right; font-size: .85rem; color: #57524a; line-height: 1.6; }
 .hoja section { margin-bottom: 1.25rem; }
@@ -156,13 +174,16 @@ p { margin: 0 0 1em; }
   .dos-col { gap: 1rem; }
 }
 
-@page { size: A4; margin: 13mm 14mm; }
+@page { size: A4; margin: 12mm 13mm; }
 @media print {
   .no-imprimir { display: none !important; }
   body, .cv { background: #fff !important; }
-  .hoja { margin: 0; padding: 0; box-shadow: none; max-width: none; font-size: 9.6pt; }
+  .hoja { margin: 0; padding: 0; box-shadow: none; max-width: none; font-size: 9.2pt; line-height: 1.42; }
+  .entrada h3 { font-size: 10pt; }
+  .hoja section { margin-bottom: 1rem; }
+  .entrada { margin-bottom: .6rem; }
   .hoja a { color: inherit; text-decoration: none; }
-  .cv-cabecera h1 { font-size: 22pt; }
+  .cv-cabecera h1 { font-size: 18pt; }
   .foto-cv { width: 26mm; height: 26mm; }
   .entrada { grid-template-columns: 27mm 1fr; }
   .dos-col { grid-template-columns: 1.4fr 1fr; }
