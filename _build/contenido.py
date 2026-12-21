@@ -120,7 +120,7 @@ EXPERIENCIA = [
         },
     },
     {
-        "fechas": {"es": "2022 – 2025", "en": "2022 – 2025", "fr": "2022 – 2025"},
+        "fechas": {"es": "2022 – 2024", "en": "2022 – 2024", "fr": "2022 – 2024"},
         "puesto": {"es": "Profesor de Informática", "en": "Computer Science Teacher", "fr": "Professeur d'informatique"},
         "entidad": {"es": "Junta de Comunidades de Castilla-La Mancha", "en": "Castilla-La Mancha Regional Government", "fr": "Gouvernement de Castille-La Manche"},
         "lugar": {"es": "Castilla-La Mancha", "en": "Spain", "fr": "Espagne"},
