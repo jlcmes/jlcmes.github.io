@@ -351,10 +351,44 @@ def generar_pdf(lang):
     print("  ", os.path.relpath(salida, RAIZ))
 
 
+def paginas_sueltas():
+    """Páginas en español de _build/paginas/*.html con la cabecera y el pie de la web."""
+    import glob, re
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "paginas", "*.html"))):
+        texto = open(f, encoding="utf-8").read()
+        meta = dict(re.findall(r"^(\w+): (.+)$", texto.split("-->")[0], re.M))
+        cuerpo = texto.split("-->", 1)[1].strip()
+        nombre = os.path.basename(f)
+        out = cabecera_html("es", nombre, meta["titulo"], meta["descripcion"])
+        out += f"""<body>
+<header class="barra">
+  <div class="envoltorio barra-in">
+    <a class="marca" href="index.html">jlcmes</a>
+    <nav class="menu menu-fijo">
+      <a href="index.html#anteriores">← {t('btn_volver', 'es')}</a>
+    </nav>
+  </div>
+</header>
+<main id="principal">
+{cuerpo}
+</main>
+<footer class="pie">
+  <div class="envoltorio">
+    {enlaces_contacto()}
+    <p class="nota">© 2026 {e(NOMBRE)} · {e(t('pie', 'es'))}</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+        escribir(nombre, out)
+
+
 def main():
     for lang in IDIOMAS:
         escribir(ruta(lang), pagina_web(lang))
         escribir(ruta(lang, "cv.html"), pagina_cv(lang))
+    paginas_sueltas()
     if "--pdf" in sys.argv:
         for lang in IDIOMAS:
             generar_pdf(lang)

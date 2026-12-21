@@ -122,11 +122,32 @@ p { margin: 0 0 1em; }
   .linea li { grid-template-columns: 1fr; gap: .25rem; }
 }
 
+/* páginas sueltas (traducciones, Eyes Shield) */
+.pagina { padding-top: clamp(2.5rem, 6vw, 4.5rem); padding-bottom: 3rem; }
+.pagina > h1 { font-size: clamp(1.9rem, 4.5vw, 3rem); }
+.pagina h2 { font-size: 1.3rem; margin: 2.25rem 0 .75rem; }
+.aviso { margin: 2rem 0; padding: 1rem 1.25rem; border-left: 3px solid var(--acento); background: var(--papel-2);
+  border-radius: 0 10px 10px 0; font-size: .92rem; color: var(--tinta-2); }
+.fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.25rem; margin: 2rem 0; }
+.ficha h2 { font-size: 1.2rem; margin: .75rem 0 1rem; }
+.ficha h2 a { color: var(--tinta); text-decoration: none; }
+.ficha h2 a:hover { color: var(--acento); }
+.ficha dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0 0 1rem; font-size: .88rem; }
+.ficha dt { color: var(--acento); font-weight: 600; }
+.ficha dd { margin: 0; color: var(--tinta-2); }
+.dos-bloques { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2.5rem; align-items: start; }
+.captura { margin: 2.25rem 0 0; }
+.captura img { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--linea); }
+.pasos { padding-left: 1.4rem; }
+.pasos li { margin-bottom: .6rem; }
+.menu-fijo a { display: inline !important; }
+@media (max-width: 760px) { .dos-bloques { grid-template-columns: 1fr; gap: 0; } }
+
 /* aparición de bloques al hacer scroll, solo CSS (navegadores con animation-timeline) */
 @keyframes aparecer { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .bloque > h2, .bloque > .sub, .bloque > p, .tarjeta, .linea li, .lista-anteriores li, .pie .envoltorio > * {
+    .bloque > h2, .bloque > .sub, .bloque > p, .tarjeta, .linea li, .pagina > h2, .pagina > p, .dos-bloques, .lista-anteriores li, .pie .envoltorio > * {
       animation: aparecer linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
