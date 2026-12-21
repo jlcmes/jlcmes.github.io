@@ -85,9 +85,9 @@ T = {
 
 # ---------------------------------------------------------------- perfil CV
 PERFIL = {
-    "es": "Profesor de Informática con plaza definitiva en la Comunitat Valenciana e ingeniero informático. Más de quince años de docencia en Formación Profesional, ESO y enseñanza bilingüe en Estados Unidos, donde además fui mentor de programación de un equipo de robótica FIRST (FRC). Experiencia previa como desarrollador web y móvil. Desarrollo herramientas de software libre para el profesorado y trabajo en la digitalización de procesos del centro.",
-    "en": "Tenured Computer Science teacher in the Valencian public school system and software engineer. Over fifteen years of teaching in vocational training, secondary education and bilingual programs in the United States, where I also mentored the programming team of a FIRST Robotics Competition (FRC) team. Previous experience as a web and mobile developer. I build free and open-source tools for teachers and lead the digitization of school processes.",
-    "fr": "Professeur titulaire d'informatique dans l'enseignement public de la Communauté valencienne et ingénieur informaticien. Plus de quinze ans d'enseignement en formation professionnelle, au secondaire et dans des programmes bilingues aux États-Unis, où j'ai également encadré l'équipe de programmation d'une équipe de robotique FIRST (FRC). Expérience antérieure de développeur web et mobile. Je développe des outils libres pour les enseignants et je participe à la numérisation des processus de l'établissement.",
+    "es": "Profesor de Informática e ingeniero informático. Más de quince años de docencia en Formación Profesional, ESO y enseñanza bilingüe en Estados Unidos, donde además fui mentor de programación de un equipo de robótica FIRST (FRC). Experiencia previa como desarrollador web y móvil. Desarrollo herramientas de software libre para el profesorado.",
+    "en": "Computer Science teacher and software engineer. Over fifteen years of teaching in vocational training, secondary education and bilingual programs in the United States, where I also mentored the programming team of a FIRST Robotics Competition (FRC) team. Previous experience as a web and mobile developer. I build free and open-source tools for teachers.",
+    "fr": "Professeur d'informatique et ingénieur informaticien. Plus de quinze ans d'enseignement en formation professionnelle, au secondaire et dans des programmes bilingues aux États-Unis, où j'ai également encadré l'équipe de programmation d'une équipe de robotique FIRST (FRC). Expérience antérieure de développeur web et mobile. Je développe des outils libres pour les enseignants.",
 }
 
 # ---------------------------------------------------------------- experiencia
@@ -95,31 +95,25 @@ PERFIL = {
 EXPERIENCIA = [
     {
         "fechas": {"es": "2025 – actualidad", "en": "2025 – present", "fr": "2025 – aujourd'hui"},
-        "puesto": {
-            "es": "Profesor de Enseñanza Secundaria, Sistemas y Aplicaciones Informáticas",
-            "en": "Secondary School Teacher, Computer Systems and Applications",
-            "fr": "Professeur de l'enseignement secondaire, Systèmes et applications informatiques",
-        },
+        "puesto": {"es": "Profesor de Informática", "en": "Computer Science Teacher", "fr": "Professeur d'informatique"},
         "entidad": {"es": "IES Severo Ochoa · Generalitat Valenciana", "en": "IES Severo Ochoa · Valencian Regional Government", "fr": "IES Severo Ochoa · Generalitat valencienne"},
         "lugar": {"es": "Elche", "en": "Elche, Spain", "fr": "Elche, Espagne"},
         "puntos": {
             "es": [
-                "Plaza definitiva. FP de grado medio (SMR) y superior (ASIR): Sistemas Operativos Monopuesto, Aplicaciones Ofimáticas, Montaje y Mantenimiento de Equipos, Fundamentos de Hardware y Proyecto Intermodular. Tutor de 1.º de ASIR.",
-                "ESO: Digitalización (4.º) y Programación, IA y Robótica (3.º), con mBot y mBlock.",
-                "Apoyo a jefatura de estudios: digitalización de procesos con Microsoft Forms, Excel y Power Automate (permisos, partes de convivencia, reserva de aulas y calendario de ausencias).",
+                "Docencia en ciclos formativos de Informática y en ESO.",
+                "Desarrollo de herramientas libres para el profesorado: corrección de exámenes tipo test con el móvil y anonimización de entregas para corregir con IA.",
             ],
             "en": [
-                "Tenured post. Vocational IT programs (Microcomputer Systems and Networks; Network Systems Administration): operating systems, office applications, hardware assembly and maintenance, hardware fundamentals and capstone project. Homeroom tutor for first-year ASIR.",
-                "Secondary education: Digital Skills (10th grade) and Programming, AI and Robotics (9th grade) with mBot and mBlock.",
-                "Support to the head of studies: digitized school processes with Microsoft Forms, Excel and Power Automate (staff leave, behavior referrals, room booking and absence calendar).",
+                "Teaching in vocational IT programs and secondary education.",
+                "Building free tools for teachers: grading multiple-choice exams with a phone and anonymizing submissions for AI-assisted grading.",
             ],
             "fr": [
-                "Poste titulaire. Formation professionnelle en informatique (SMR et ASIR) : systèmes d'exploitation, bureautique, montage et maintenance, fondamentaux du matériel et projet intermodulaire. Professeur principal de 1re année d'ASIR.",
-                "Secondaire : Numérique (4e ESO) et Programmation, IA et robotique (3e ESO) avec mBot et mBlock.",
-                "Appui à la direction des études : numérisation des processus avec Microsoft Forms, Excel et Power Automate (congés, incidents de discipline, réservation de salles et calendrier des absences).",
+                "Enseignement en formation professionnelle informatique et au secondaire.",
+                "Développement d'outils libres pour les enseignants : correction de QCM avec le téléphone et anonymisation des devoirs pour une correction assistée par IA.",
             ],
         },
     },
+
     {
         "fechas": {"es": "2022 – 2024", "en": "2022 – 2024", "fr": "2022 – 2024"},
         "puesto": {"es": "Profesor de Informática", "en": "Computer Science Teacher", "fr": "Professeur d'informatique"},
