@@ -118,8 +118,10 @@ def pagina_web(lang):
 
 <main id="principal">
 <section id="inicio" class="hero envoltorio">
-  <img class="foto" src="{p}assets/foto.jpg" width="160" height="160" alt="{e(NOMBRE)}">
-  <p class="rol">{e(t('rol', lang))}</p>
+  <div class="identidad">
+    <img class="foto" src="{p}assets/foto.jpg" width="64" height="64" alt="{e(NOMBRE)}">
+    <p class="rol">{e(t('rol', lang))}</p>
+  </div>
   <h1>{e(NOMBRE)}</h1>
   <p class="entradilla">{e(t('hero', lang))}</p>
   <p class="acciones">
