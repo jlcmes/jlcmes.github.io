@@ -298,23 +298,22 @@ DESTACADOS = [
             ("codigo", "https://github.com/jlcmes/AnonimizadorParaIA"),
         ],
     },
-    {
-        "icono": "robot",
-        "nombre": {"es": "Robótica educativa · FRC Team 841", "en": "Educational robotics · FRC Team 841", "fr": "Robotique éducative · FRC Team 841"},
-        "etiquetas": ["Java", "WPILib", "RobotC"],
-        "texto": {
-            "es": "Siete temporadas como mentor de programación del equipo FIRST Robotics Competition de Richmond High School (California): software de los robots de competición en Java y acompañamiento al equipo en los torneos. También publiqué una plantilla bilingüe para programar robots VEX en RobotC con comandos en español.",
-            "en": "Seven seasons as programming mentor for the FIRST Robotics Competition team at Richmond High School, California: competition robot software in Java and support for the team at tournaments. I also published a bilingual RobotC template for programming VEX robots with commands in Spanish.",
-            "fr": "Sept saisons comme mentor en programmation de l'équipe FIRST Robotics Competition de Richmond High School (Californie) : logiciel des robots de compétition en Java et accompagnement de l'équipe en tournoi. J'ai aussi publié un modèle bilingue pour programmer les robots VEX en RobotC avec des commandes en espagnol.",
-        },
-        "enlaces": [
-            ({"es": "Team 841 en GitHub", "en": "Team 841 on GitHub", "fr": "Team 841 sur GitHub"}, "https://github.com/Team841"),
-            ({"es": "RobotC bilingüe", "en": "Bilingual RobotC", "fr": "RobotC bilingue"}, "https://github.com/jlcmes/RobotC-VEX-Bilingual-Commands"),
-        ],
-    },
+
 ]
 
 ANTERIORES = [
+    {
+        "icono": "robot",
+        "nombre": {"es": "Robótica FRC · Team 841 The BioMechs", "en": "FRC robotics · Team 841 The BioMechs", "fr": "Robotique FRC · Team 841 The BioMechs"},
+        "anio": "2015 – 2022",
+        "texto": {
+            "es": "Mentor de programación del equipo FIRST Robotics Competition de Richmond High School (California): software de los robots en Java (WPILib) y competiciones con el equipo. También publiqué una plantilla bilingüe de RobotC para robots VEX.",
+            "en": "Programming mentor for the FIRST Robotics Competition team at Richmond High School, California: robot software in Java (WPILib) and competitions with the team. I also published a bilingual RobotC template for VEX robots.",
+            "fr": "Mentor en programmation de l'équipe FIRST Robotics Competition de Richmond High School (Californie) : logiciel des robots en Java (WPILib) et compétitions avec l'équipe. J'ai aussi publié un modèle RobotC bilingue pour les robots VEX.",
+        },
+        "url": "https://github.com/Team841",
+        "extra": ({"es": "RobotC bilingüe", "en": "Bilingual RobotC", "fr": "RobotC bilingue"}, "https://github.com/jlcmes/RobotC-VEX-Bilingual-Commands"),
+    },
     {
         "icono": "guia",
         "nombre": {"es": "Guía no oficial para profesores visitantes en EE. UU.", "en": "Unofficial guide for visiting teachers in the US", "fr": "Guide non officiel pour les professeurs invités aux États-Unis"},

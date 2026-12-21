@@ -113,6 +113,8 @@ p { margin: 0 0 1em; }
 .lista-anteriores h3 { font-size: 1rem; }
 .lista-anteriores h3 a { color: var(--tinta); }
 .lista-anteriores p { color: var(--tinta-2); font-size: .95rem; margin: 0; }
+.lista-anteriores .mas { margin-top: .5rem; }
+.lista-anteriores .mas a { font-weight: 600; font-size: .88rem; text-decoration: none; }
 
 .pie { background: var(--tinta); color: var(--papel); padding: 3.5rem 0 2rem; margin-top: 2rem; }
 .pie h2 { font-size: 2rem; margin-bottom: .75rem; }

@@ -219,10 +219,13 @@ def pagina_web(lang):
         if a["url"]:
             url = a["url"] if a["url"].startswith("http") else p + a["url"]
             nombre = f'<a href="{url}">{nombre}</a>'
+        extra = ""
+        if a.get("extra"):
+            extra = f'\n      <p class="mas"><a href="{a["extra"][1]}">{e(loc(a["extra"][0], lang))} {ICONOS["flecha"]}</a></p>'
         out.append(f"""
     <li>
       <div class="cabeza-proyecto">{icono_proyecto(a['icono'])}<div><span class="anio">{a['anio']}</span><h3>{nombre}</h3></div></div>
-      <p>{e(a['texto'][lang])}</p>
+      <p>{e(a['texto'][lang])}</p>{extra}
     </li>""")
     out.append("""
   </ul>
