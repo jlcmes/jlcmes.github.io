@@ -85,6 +85,7 @@ ICONOS = {
     "linkedin": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15Zm4.94 12.24V6.17H2.54v7.22h2.4ZM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.32 1.25h.02Zm4.9 8.21V9.36c0-.22.02-.43.08-.58.17-.43.57-.88 1.24-.88.87 0 1.22.66 1.22 1.64v3.85h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.2v.02h-.01l.01-.02V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4Z"/></svg>',
     "youtube": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M15.67 4.15a2 2 0 0 0-1.41-1.42C13.02 2.4 8 2.4 8 2.4s-5.02 0-6.26.33A2 2 0 0 0 .33 4.15 21 21 0 0 0 0 8a21 21 0 0 0 .33 3.85 2 2 0 0 0 1.41 1.42c1.24.33 6.26.33 6.26.33s5.02 0 6.26-.33a2 2 0 0 0 1.41-1.42A21 21 0 0 0 16 8a21 21 0 0 0-.33-3.85ZM6.4 10.4V5.6L10.56 8 6.4 10.4Z"/></svg>',
     "mail": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 3h13A1.5 1.5 0 0 1 16 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 11.5v-7A1.5 1.5 0 0 1 1.5 3Zm.2 1.4v.24L8 8.6l6.3-3.96V4.4H1.7Zm12.6 1.88L8.37 10a.7.7 0 0 1-.74 0L1.7 6.28v5.32h12.6V6.28Z"/></svg>',
+    "cv": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.5 0h6.3L14 4.2V14.5A1.5 1.5 0 0 1 12.5 16h-9A1.5 1.5 0 0 1 2 14.5v-13A1.5 1.5 0 0 1 3.5 0Zm5.8 1.4H3.5a.1.1 0 0 0-.1.1v13c0 .06.04.1.1.1h9a.1.1 0 0 0 .1-.1V4.7H9.3V1.4Zm-4 7.1h5.4v1.3H5.3V8.5Zm0 2.6h5.4v1.3H5.3v-1.3Zm0-5.2h2.6v1.3H5.3V5.9Z"/></svg>',
     "flecha": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 3h8v8h-1.6V5.73l-7.2 7.2-1.13-1.13 7.2-7.2H5V3Z"/></svg>',
 }
 
@@ -136,6 +137,19 @@ def enlaces_contacto(clase=""):
     </ul>"""
 
 
+def botonera(lang):
+    p = prefijo(lang)
+    items = [
+        ("cv", p + ruta(lang, "cv.html"), t("nav_cv", lang)),
+        ("linkedin", LINKEDIN, "LinkedIn"),
+        ("mail", f"mailto:{EMAIL}", EMAIL),
+        ("github", GITHUB, "GitHub"),
+        ("youtube", YOUTUBE, "YouTube"),
+    ]
+    enl = "".join(f'<a href="{u}" aria-label="{e(n)}" title="{e(n)}"{" rel=\"me\"" if u.startswith("http") else ""}>{ICONOS[i]}</a>' for i, u, n in items)
+    return f'<nav class="botonera" aria-label="{e(t("nav_contacto", lang))}">{enl}</nav>'
+
+
 # ------------------------------------------------------------------ web
 def carrusel(lang):
     p = prefijo(lang)
@@ -180,10 +194,7 @@ def pagina_web(lang):
   </div>
   <h1>{e(NOMBRE)}</h1>
   <p class="entradilla">{e(t('hero', lang))}</p>
-  <p class="acciones">
-    <a class="boton" href="{p}{ruta(lang, 'cv.html')}">{t('btn_cv', lang)}</a>
-    <a class="boton secundario" href="{GITHUB}">{ICONOS['github']} GitHub</a>
-  </p>
+  {botonera(lang)}
 </section>
 
 <section id="proyectos" class="envoltorio bloque">
@@ -249,10 +260,7 @@ def pagina_web(lang):
     </li>""")
     out.append(f"""
   </ol>
-  <p class="acciones">
-    <a class="boton" href="{p}{ruta(lang, 'cv.html')}">{t('btn_cv', lang)}</a>
-    <a class="boton secundario" href="{GITHUB}">{ICONOS['github']} GitHub</a>
-  </p>
+  {botonera(lang)}
 </section>
 </main>
 """)
