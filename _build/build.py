@@ -70,6 +70,8 @@ ICONOS_PROYECTO = {
     "red": '<rect x="4" y="3" width="16" height="6" rx="1.2"/><rect x="4" y="11" width="16" height="6" rx="1.2"/><circle cx="7.5" cy="6" r=".8" fill="currentColor"/><circle cx="7.5" cy="14" r=".8" fill="currentColor"/><path d="M12 17v4M8 21h8"/>',
     # paleta de diseño
     "diseno": '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5h2.2A4.4 4.4 0 0 0 21 10.8C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.3" r="1" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1" fill="currentColor"/>',
+    # microcontrolador
+    "chip": '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5" fill="currentColor"/><path d="M9 2.5V6M12 2.5V6M15 2.5V6M9 18v3.5M12 18v3.5M15 18v3.5M2.5 9H6M2.5 12H6M2.5 15H6M18 9h3.5M18 12h3.5M18 15h3.5"/>',
     # cabeza de robot
     "robot": '<rect x="4.5" y="7" width="15" height="11" rx="2.5"/><path d="M12 7V4"/><circle cx="12" cy="3.2" r="1"/><circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><path d="M9.5 15.5h5"/><path d="M4.5 11H2.5v3h2M19.5 11h2v3h-2"/>',
 }
@@ -246,7 +248,7 @@ def pagina_web(lang):
                 enl.append(f'<a href="{url}">{e(loc(texto, lang))} {ICONOS["flecha"]}</a>')
         out.append(f"""
     <article class="tarjeta">
-      <a class="cabeza-proyecto enlace-proyecto" href="{next(u for tx, u in pr['enlaces'] if tx == 'codigo')}">{icono_proyecto(pr['icono'])}<h3>{e(loc(pr['nombre'], lang))}</h3></a>
+      <a class="cabeza-proyecto enlace-proyecto" href="{pr.get('url') or next(u for tx, u in pr['enlaces'] if tx == 'codigo')}">{icono_proyecto(pr['icono'])}<h3>{e(loc(pr['nombre'], lang))}</h3></a>
       <ul class="etiquetas">{etiquetas}</ul>
       <p>{e(pr['texto'][lang])}</p>
       <p class="enlaces">{''.join(enl)}</p>

@@ -47,9 +47,9 @@ T = {
     "btn_volver": {"es": "Volver a la web", "en": "Back to website", "fr": "Retour au site"},
     "h_destacados": {"es": "Proyectos actuales", "en": "Current projects", "fr": "Projets en cours"},
     "sub_destacados": {
-        "es": "Software libre pensado para el aula. Todo el código está en GitHub.",
-        "en": "Free software designed for the classroom. All the code is on GitHub.",
-        "fr": "Logiciels libres pensés pour la classe. Tout le code est sur GitHub.",
+        "es": "Herramientas libres y recursos pensados para el aula. El código de las herramientas está en GitHub.",
+        "en": "Free tools and resources designed for the classroom. The tools' code is on GitHub.",
+        "fr": "Outils libres et ressources pensés pour la classe. Le code des outils est sur GitHub.",
     },
     "h_trayectoria": {"es": "Trayectoria", "en": "Experience", "fr": "Parcours"},
     "h_anteriores": {"es": "Proyectos anteriores", "en": "Legacy projects", "fr": "Projets antérieurs"},
@@ -300,6 +300,20 @@ DESTACADOS = [
         ],
     },
 
+    {
+        "nombre": {"es": "Robótica educativa", "en": "Educational robotics", "fr": "Robotique éducative"},
+        "icono": "chip",
+        "url": "https://jlcmes.wordpress.com/robotica/",
+        "etiquetas": ["mBot", "micro:bit", "Raspberry Pi"],
+        "texto": {
+            "es": "Web de recursos para programar robots y placas en el aula: mBot 2, micro:bit, Raspberry Pi, SAM Labs y la cámara con IA Huskylens. Reúne editores, lecciones, tutoriales y descargas de cada plataforma, con bloques y con Python.",
+            "en": "A resource site for programming robots and boards in class: mBot 2, micro:bit, Raspberry Pi, SAM Labs and the Huskylens AI camera. It gathers editors, lessons, tutorials and downloads for each platform, with blocks and Python.",
+            "fr": "Un site de ressources pour programmer robots et cartes en classe : mBot 2, micro:bit, Raspberry Pi, SAM Labs et la caméra IA Huskylens. Il réunit éditeurs, leçons, tutoriels et téléchargements pour chaque plateforme, en blocs et en Python.",
+        },
+        "enlaces": [
+            ({"es": "Ver la web", "en": "Visit the site (Spanish)", "fr": "Voir le site (espagnol)"}, "https://jlcmes.wordpress.com/robotica/"),
+        ],
+    },
 ]
 
 ANTERIORES = [
