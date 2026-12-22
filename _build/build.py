@@ -249,7 +249,10 @@ def pagina_web(lang):
     </li>""")
     out.append(f"""
   </ol>
-  <p><a class="boton secundario" href="{p}{ruta(lang, 'cv.html')}">{t('btn_cv', lang)}</a></p>
+  <p class="acciones">
+    <a class="boton" href="{p}{ruta(lang, 'cv.html')}">{t('btn_cv', lang)}</a>
+    <a class="boton secundario" href="{GITHUB}">{ICONOS['github']} GitHub</a>
+  </p>
 </section>
 </main>
 """)
