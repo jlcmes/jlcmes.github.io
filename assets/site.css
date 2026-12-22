@@ -83,13 +83,14 @@ p { margin: 0 0 1em; }
 .boton.secundario { background: transparent; color: var(--tinta); border: 1px solid var(--linea); }
 .boton.secundario:hover { border-color: var(--tinta); color: var(--tinta); }
 
-/* botonera de iconos redondos */
-.botonera { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 2rem; }
-.botonera a { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
-  color: var(--tinta); background: var(--papel); border: 1px solid var(--linea);
-  transition: transform .2s, background-color .2s, color .2s, border-color .2s; }
-.botonera a svg { width: 20px; height: 20px; }
-.botonera a:hover, .botonera a:focus-visible { background: var(--acento); border-color: var(--acento); color: var(--papel); transform: translateY(-2px); }
+/* botonera: mismos círculos que los iconos de proyectos, en pequeño */
+.botonera { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; padding: 4px; }
+.botonera a { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; flex: none;
+  color: var(--acento); background: var(--papel-2); border: 2px solid var(--papel); box-shadow: 0 0 0 1px var(--linea);
+  transition: transform .2s, background-color .2s, color .2s, box-shadow .2s; }
+.botonera a svg { width: 22px; height: 22px; }
+.botonera a:hover, .botonera a:focus-visible { background: var(--acento); color: var(--papel);
+  transform: scale(1.07) rotate(-4deg); box-shadow: 0 0 0 1px var(--acento), 0 6px 16px color-mix(in srgb, var(--acento) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .botonera a:hover { transform: none; } }
 
 /* secciones */
