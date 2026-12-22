@@ -260,6 +260,7 @@ pre { font: .82rem/1.6 var(--mono); background: var(--papel-2); border: 1px soli
   .hoja { margin: 0; padding: 0; box-shadow: none; max-width: none; font-size: 10pt; line-height: 1.4; }
   .entrada h3 { font-size: 10pt; }
   .hoja section { margin-bottom: 1rem; }
+  .hoja h2 { break-after: avoid; padding-top: 3pt; }  /* que un título no se quede solo al final de la página */
   .entrada { margin-bottom: .6rem; }
   .hoja a { color: inherit; text-decoration: none; }
   .cv-cabecera h1 { font-size: 22pt; }
