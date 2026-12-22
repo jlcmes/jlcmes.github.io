@@ -86,6 +86,8 @@ ICONOS = {
     "youtube": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M15.67 4.15a2 2 0 0 0-1.41-1.42C13.02 2.4 8 2.4 8 2.4s-5.02 0-6.26.33A2 2 0 0 0 .33 4.15 21 21 0 0 0 0 8a21 21 0 0 0 .33 3.85 2 2 0 0 0 1.41 1.42c1.24.33 6.26.33 6.26.33s5.02 0 6.26-.33a2 2 0 0 0 1.41-1.42A21 21 0 0 0 16 8a21 21 0 0 0-.33-3.85ZM6.4 10.4V5.6L10.56 8 6.4 10.4Z"/></svg>',
     "mail": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 3h13A1.5 1.5 0 0 1 16 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 11.5v-7A1.5 1.5 0 0 1 1.5 3Zm.2 1.4v.24L8 8.6l6.3-3.96V4.4H1.7Zm12.6 1.88L8.37 10a.7.7 0 0 1-.74 0L1.7 6.28v5.32h12.6V6.28Z"/></svg>',
     "cv": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.5 0h6.3L14 4.2V14.5A1.5 1.5 0 0 1 12.5 16h-9A1.5 1.5 0 0 1 2 14.5v-13A1.5 1.5 0 0 1 3.5 0Zm5.8 1.4H3.5a.1.1 0 0 0-.1.1v13c0 .06.04.1.1.1h9a.1.1 0 0 0 .1-.1V4.7H9.3V1.4Zm-4 7.1h5.4v1.3H5.3V8.5Zm0 2.6h5.4v1.3H5.3v-1.3Zm0-5.2h2.6v1.3H5.3V5.9Z"/></svg>',
+    "atras": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7.2 2.6 8.3 3.7 4.8 7.2H14v1.6H4.8l3.5 3.5-1.1 1.1L1.8 8l5.4-5.4Z"/></svg>',
+    "descargar": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7.2 1h1.6v7.4l2.6-2.6 1.1 1.1L8 11.4 3.5 6.9l1.1-1.1 2.6 2.6V1ZM2 13.4h12V15H2v-1.6Z"/></svg>',
     "flecha": '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 3h8v8h-1.6V5.73l-7.2 7.2-1.13-1.13 7.2-7.2H5V3Z"/></svg>',
 }
 
@@ -137,6 +139,45 @@ def enlaces_contacto(clase=""):
     </ul>"""
 
 
+def barra(lang, pagina, volver=None):
+    """Cabecera común a todas las páginas. volver: ruta (relativa a la raíz) de la flecha de volver."""
+    p = prefijo(lang)
+    inicio = p + ruta(lang)
+    ancla = "" if pagina == "index.html" and volver is None else inicio
+    flecha = ""
+    if volver:
+        flecha = (f'<a class="volver" href="{p}{volver}" aria-label="{e(t("btn_volver", lang))}" '
+                  f'title="{e(t("btn_volver", lang))}">{ICONOS["atras"]}</a>')
+    return f"""<header class="barra no-imprimir">
+  <div class="envoltorio barra-in">
+    <a class="marca" href="{inicio}">jlcmes</a>
+    <nav class="menu" aria-label="Menú">
+      <a href="{ancla}#proyectos">{t('nav_proyectos', lang)}</a>
+      <a href="{ancla}#trayectoria">{t('nav_trayectoria', lang)}</a>
+      <a class="siempre" href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
+      <a href="#contacto">{t('nav_contacto', lang)}</a>
+    </nav>
+    {selector_idioma(lang, pagina if pagina in ("index.html", "cv.html") else "index.html")}
+    {flecha}
+  </div>
+</header>
+"""
+
+
+def pie(lang):
+    """Pie de contacto común a todas las páginas."""
+    p = prefijo(lang)
+    return f"""<footer id="contacto" class="pie no-imprimir">
+  <div class="envoltorio">
+    <h2>{t('h_contacto', lang)}</h2>
+    <p>{e(t('contacto_txt', lang))}</p>
+    {enlaces_contacto()}
+    <p class="nota">© 2026 {e(NOMBRE)} · {e(t('pie', lang))} · <a href="{p}avisolegal.html">{t('aviso_legal', lang)}</a></p>
+  </div>
+</footer>
+"""
+
+
 def botonera(lang):
     p = prefijo(lang)
     items = [
@@ -146,7 +187,13 @@ def botonera(lang):
         ("github", GITHUB, "GitHub"),
         ("youtube", YOUTUBE, "YouTube"),
     ]
-    enl = "".join(f'<a href="{u}" aria-label="{e(n)}" title="{e(n)}"{" rel=\"me\"" if u.startswith("http") else ""}>{ICONOS[i]}</a>' for i, u, n in items)
+    enl = ""
+    for i, u, n in items:
+        rel = ' rel="me"' if u.startswith("http") else ""
+        if i == "cv":
+            enl += f'<a class="con-texto" href="{u}">{ICONOS[i]}<span>{e(n)}</span></a>'
+        else:
+            enl += f'<a href="{u}" aria-label="{e(n)}" title="{e(n)}"{rel}>{ICONOS[i]}</a>'
     return f'<nav class="botonera" aria-label="{e(t("nav_contacto", lang))}">{enl}</nav>'
 
 
@@ -172,19 +219,7 @@ def pagina_web(lang):
     out = [cabecera_html(lang, "index.html", t("titulo_web", lang), t("descripcion", lang))]
     out.append(f"""<body>
 <a class="saltar" href="#principal">↓</a>
-<header class="barra">
-  <div class="envoltorio barra-in">
-    <a class="marca" href="#inicio">jlcmes</a>
-    <nav class="menu" aria-label="{e(t('nav_proyectos', lang))}">
-      <a href="#proyectos">{t('nav_proyectos', lang)}</a>
-      <a href="#trayectoria">{t('nav_trayectoria', lang)}</a>
-      <a href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
-      <a href="#contacto">{t('nav_contacto', lang)}</a>
-    </nav>
-    {selector_idioma(lang, 'index.html')}
-  </div>
-</header>
-
+{barra(lang, 'index.html')}
 <main id="principal">
 {carrusel(lang)}
 <section id="inicio" class="hero envoltorio">
@@ -265,15 +300,7 @@ def pagina_web(lang):
 </main>
 """)
 
-    out.append(f"""<footer id="contacto" class="pie">
-  <div class="envoltorio">
-    <h2>{t('h_contacto', lang)}</h2>
-    <p>{e(t('contacto_txt', lang))}</p>
-    {enlaces_contacto()}
-    <p class="nota">© 2026 {e(NOMBRE)} · {e(t('pie', lang))} · <a href="{p}avisolegal.html">{t('aviso_legal', lang)}</a></p>
-  </div>
-</footer>
-</body>
+    out.append(pie(lang) + """</body>
 </html>
 """)
     return "".join(out)
@@ -287,16 +314,8 @@ def pagina_cv(lang, para_pdf=False):
     clase = "cv pdf" if para_pdf else "cv"
     out.append(f'<body class="{clase}">\n')
     if not para_pdf:
-        out.append(f"""<header class="barra no-imprimir">
-  <div class="envoltorio barra-in">
-    <a class="marca" href="{p}{ruta(lang)}">jlcmes</a>
-    <nav class="menu">
-      <a href="{p}{ruta(lang)}">{t('btn_volver', lang)}</a>
-      <a href="{p}archivo/{pdf_nombre(lang)}" download>{t('btn_pdf', lang)}</a>
-    </nav>
-    {selector_idioma(lang, 'cv.html')}
-  </div>
-</header>
+        out.append(barra(lang, "cv.html", volver=ruta(lang)))
+        out.append(f"""<p class="envoltorio descarga-cv no-imprimir"><a class="boton" href="{p}archivo/{pdf_nombre(lang)}" download>{ICONOS['descargar']} {t('btn_pdf', lang)}</a></p>
 """)
     out.append(f"""<main class="hoja">
   <header class="cv-cabecera">
@@ -374,7 +393,7 @@ def pagina_cv(lang, para_pdf=False):
   </div>
   <p class="actualizado">{t('cv_actualizado', lang)}</p>
 </main>
-</body>
+{"" if para_pdf else pie(lang)}</body>
 </html>
 """)
     return "".join(out)
@@ -418,27 +437,8 @@ def paginas_sueltas():
         cuerpo = texto.split("-->", 1)[1].strip()
         nombre = os.path.basename(f)
         out = cabecera_html("es", nombre, meta["titulo"], meta["descripcion"])
-        out += f"""<body>
-<header class="barra">
-  <div class="envoltorio barra-in">
-    <a class="marca" href="index.html">jlcmes</a>
-    <nav class="menu menu-fijo">
-      <a href="index.html#anteriores">← {t('btn_volver', 'es')}</a>
-    </nav>
-  </div>
-</header>
-<main id="principal">
-{cuerpo}
-</main>
-<footer class="pie">
-  <div class="envoltorio">
-    {enlaces_contacto()}
-    <p class="nota">© 2026 {e(NOMBRE)} · {e(t('pie', 'es'))} · <a href="avisolegal.html">Aviso legal</a></p>
-  </div>
-</footer>
-</body>
-</html>
-"""
+        out += "<body>\n" + barra("es", nombre, volver=meta.get("volver", "index.html#anteriores"))
+        out += f"<main id=\"principal\">\n{cuerpo}\n</main>\n" + pie("es") + "</body>\n</html>\n"
         escribir(nombre, out)
 
 

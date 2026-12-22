@@ -289,12 +289,13 @@ DESTACADOS = [
         "icono": "anonimizador",
         "etiquetas": ["Python", "RGPD", "IA"],
         "texto": {
-            "es": "Anonimiza las entregas de Aules (el Moodle de la Conselleria) antes de pedir ayuda a una IA para corregir, y después devuelve los nombres a las notas. Todo ocurre en el ordenador del docente: ni las entregas ni la lista de alumnos salen de él. Convierte Word, PDF, hojas de cálculo, presentaciones y código a Markdown. Versión 0.5, en pruebas.",
-            "en": "Anonymizes student submissions from Aules (the Valencian Moodle) before asking an AI to help with grading, then puts the names back on the grades. Everything runs on the teacher's computer: neither the submissions nor the class list ever leave it. Converts Word, PDF, spreadsheets, slides and code to Markdown. Version 0.5, in testing.",
-            "fr": "Anonymise les devoirs d'Aules (le Moodle de l'administration valencienne) avant de demander à une IA d'aider à corriger, puis remet les noms sur les notes. Tout se passe sur l'ordinateur de l'enseignant : ni les devoirs ni la liste des élèves n'en sortent. Convertit Word, PDF, tableurs, présentations et code en Markdown. Version 0.5, en test.",
+            "es": "Anonimiza las entregas de Aules (el Moodle de la Conselleria) antes de pedir ayuda a una IA para corregir, y después devuelve los nombres a las notas. Funciona directamente en el navegador, sin instalar nada, y también en Windows y LliureX. Nada sale del ordenador del docente. Lee Word, PDF, hojas de cálculo, presentaciones, código e imágenes con OCR. Versión 1.0, en pruebas.",
+            "en": "Anonymizes student submissions from Aules (the Valencian Moodle) before asking an AI to help with grading, then puts the names back on the grades. It runs straight in the browser with nothing to install, and also on Windows and Linux. Nothing leaves the teacher's computer. Reads Word, PDF, spreadsheets, slides, code and images with OCR. Version 1.0, in testing.",
+            "fr": "Anonymise les devoirs d'Aules (le Moodle de l'administration valencienne) avant de demander à une IA d'aider à corriger, puis remet les noms sur les notes. Fonctionne directement dans le navigateur, sans rien installer, et aussi sous Windows et Linux. Rien ne quitte l'ordinateur de l'enseignant. Lit Word, PDF, tableurs, présentations, code et images avec OCR. Version 1.0, en test.",
         },
         "enlaces": [
-            ({"es": "Guía para el profesorado", "en": "Teacher guide (Spanish)", "fr": "Guide pour enseignants (espagnol)"}, "https://github.com/jlcmes/AnonimizadorParaIA/blob/main/docs/guia-profesorado.md"),
+            ({"es": "Usar en el navegador", "en": "Use it in your browser", "fr": "Utiliser dans le navigateur"}, "https://jlcmes.github.io/AnonimizadorParaIA/"),
+            ({"es": "Guía", "en": "Guide (Spanish)", "fr": "Guide (espagnol)"}, "https://github.com/jlcmes/AnonimizadorParaIA/blob/main/docs/guia-profesorado.md"),
             ("codigo", "https://github.com/jlcmes/AnonimizadorParaIA"),
         ],
     },
