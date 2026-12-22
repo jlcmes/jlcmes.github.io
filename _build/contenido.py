@@ -285,13 +285,13 @@ DESTACADOS = [
         ],
     },
     {
-        "nombre": "Anonimizador de Aules",
+        "nombre": {"es": "Anonimizador de Moodle", "en": "Moodle Anonymizer", "fr": "Anonymiseur pour Moodle"},
         "icono": "anonimizador",
         "etiquetas": ["Python", "RGPD", "IA"],
         "texto": {
-            "es": "Anonimiza las entregas de Aules (el Moodle de la Conselleria) antes de pedir ayuda a una IA para corregir, y después devuelve los nombres a las notas. Funciona directamente en el navegador, sin instalar nada, y también en Windows y LliureX. Nada sale del ordenador del docente. Lee Word, PDF, hojas de cálculo, presentaciones, código e imágenes con OCR. Versión 1.0, en pruebas.",
-            "en": "Anonymizes student submissions from Aules (the Valencian Moodle) before asking an AI to help with grading, then puts the names back on the grades. It runs straight in the browser with nothing to install, and also on Windows and Linux. Nothing leaves the teacher's computer. Reads Word, PDF, spreadsheets, slides, code and images with OCR. Version 1.0, in testing.",
-            "fr": "Anonymise les devoirs d'Aules (le Moodle de l'administration valencienne) avant de demander à une IA d'aider à corriger, puis remet les noms sur les notes. Fonctionne directement dans le navigateur, sans rien installer, et aussi sous Windows et Linux. Rien ne quitte l'ordinateur de l'enseignant. Lit Word, PDF, tableurs, présentations, code et images avec OCR. Version 1.0, en test.",
+            "es": "Anonimiza las entregas de Moodle (incluida Aules, el de la Conselleria) antes de pedir ayuda a una IA para corregir, y después devuelve los nombres a las notas. Funciona directamente en el navegador, sin instalar nada, y también en Windows y LliureX. Nada sale del ordenador del docente. Lee Word, PDF, hojas de cálculo, presentaciones, código e imágenes con OCR. En castellano, valenciano e inglés. Versión 1.2, en pruebas.",
+            "en": "Anonymizes student submissions from Moodle before asking an AI to help with grading, then puts the names back on the grades. It runs straight in the browser with nothing to install, and also on Windows and Linux. Nothing leaves the teacher's computer. Reads Word, PDF, spreadsheets, slides, code and images with OCR. In English, Spanish and Valencian. Version 1.2, in testing.",
+            "fr": "Anonymise les devoirs remis sur Moodle avant de demander à une IA d'aider à corriger, puis remet les noms sur les notes. Fonctionne directement dans le navigateur, sans rien installer, et aussi sous Windows et Linux. Rien ne quitte l'ordinateur de l'enseignant. Lit Word, PDF, tableurs, présentations, code et images avec OCR. En anglais, espagnol et valencien. Version 1.2, en test.",
         },
         "enlaces": [
             ({"es": "Usar en el navegador", "en": "Use it in your browser", "fr": "Utiliser dans le navigateur"}, "https://jlcmes.github.io/MoodleAnonymizer/"),
@@ -390,21 +390,21 @@ ANTERIORES = [
 PROYECTOS_CV = {
     "es": [
         ("Corrector Hoja de Burbujas (2026)", "corrección de exámenes tipo test con la cámara del móvil, sin servidor y con exportación a Excel."),
-        ("Anonimizador de Aules (2026)", "anonimiza entregas de Moodle/Aules para corregir con IA respetando el RGPD."),
+        ("Anonimizador de Moodle (2026)", "anonimiza entregas de Moodle/Aules para corregir con IA respetando el RGPD."),
         ("FRC Team 841 (2015–2022)", "software de robots de competición en Java (WPILib)."),
         ("RobotC bilingüe para VEX", "plantilla con comandos en español e inglés para el aula bilingüe."),
         ("libGDX-Net y CARDma", "extensión multijugador para libGDX y juego multiplataforma."),
     ],
     "en": [
         ("Bubble Sheet Grader (2026)", "grades multiple-choice exams with a phone camera, serverless, with Excel export."),
-        ("Aules Anonymizer (2026)", "anonymizes Moodle submissions for GDPR-compliant AI-assisted grading."),
+        ("Moodle Anonymizer (2026)", "anonymizes Moodle submissions for GDPR-compliant AI-assisted grading."),
         ("FRC Team 841 (2015–2022)", "competition robot software in Java (WPILib)."),
         ("Bilingual RobotC for VEX", "template with Spanish and English commands for bilingual classrooms."),
         ("libGDX-Net and CARDma", "multiplayer extension for libGDX and a cross-platform game."),
     ],
     "fr": [
         ("Correcteur de feuilles QCM (2026)", "correction de QCM avec la caméra du téléphone, sans serveur, export Excel."),
-        ("Anonymiseur d'Aules (2026)", "anonymise les devoirs Moodle pour une correction assistée par IA conforme au RGPD."),
+        ("Anonymiseur pour Moodle (2026)", "anonymise les devoirs Moodle pour une correction assistée par IA conforme au RGPD."),
         ("FRC Team 841 (2015–2022)", "logiciel de robots de compétition en Java (WPILib)."),
         ("RobotC bilingue pour VEX", "modèle avec commandes en espagnol et en anglais pour la classe bilingue."),
         ("libGDX-Net et CARDma", "extension multijoueur pour libGDX et jeu multiplateforme."),
