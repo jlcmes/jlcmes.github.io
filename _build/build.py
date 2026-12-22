@@ -121,7 +121,7 @@ def cabecera_html(lang, pagina, titulo, descripcion):
   <meta property="og:url" content="{canonical}">
   <meta name="theme-color" content="#f6f3ee">
   <link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="{p}assets/fonts/JetBrainsMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{p}assets/fonts/Roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{p}assets/site.css">
 </head>
 """
