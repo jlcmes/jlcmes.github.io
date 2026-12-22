@@ -280,8 +280,8 @@ DESTACADOS = [
             "fr": "Des feuilles de réponses pour QCM et un correcteur qui les lit avec la caméra du téléphone et exporte les notes vers Excel. Gratuit, sans inscription et sans rien envoyer sur internet : jusqu'à 80 questions et 4 versions d'examen. Version de bureau pour Windows et Linux.",
         },
         "enlaces": [
-            ({"es": "Probar en el móvil", "en": "Try it on your phone", "fr": "Essayer sur mobile"}, "https://jlcmes.github.io/HojasTestBurbujas/"),
-            ("codigo", "https://github.com/jlcmes/HojasTestBurbujas"),
+            ({"es": "Probar en el móvil", "en": "Try it on your phone", "fr": "Essayer sur mobile"}, "https://jlcmes.github.io/BubbleSheetGrader/"),
+            ("codigo", "https://github.com/jlcmes/BubbleSheetGrader"),
         ],
     },
     {
@@ -294,9 +294,9 @@ DESTACADOS = [
             "fr": "Anonymise les devoirs d'Aules (le Moodle de l'administration valencienne) avant de demander à une IA d'aider à corriger, puis remet les noms sur les notes. Fonctionne directement dans le navigateur, sans rien installer, et aussi sous Windows et Linux. Rien ne quitte l'ordinateur de l'enseignant. Lit Word, PDF, tableurs, présentations, code et images avec OCR. Version 1.0, en test.",
         },
         "enlaces": [
-            ({"es": "Usar en el navegador", "en": "Use it in your browser", "fr": "Utiliser dans le navigateur"}, "https://jlcmes.github.io/AnonimizadorParaIA/"),
-            ({"es": "Guía", "en": "Guide (Spanish)", "fr": "Guide (espagnol)"}, "https://github.com/jlcmes/AnonimizadorParaIA/blob/main/docs/guia-profesorado.md"),
-            ("codigo", "https://github.com/jlcmes/AnonimizadorParaIA"),
+            ({"es": "Usar en el navegador", "en": "Use it in your browser", "fr": "Utiliser dans le navigateur"}, "https://jlcmes.github.io/MoodleAnonymizer/"),
+            ({"es": "Guía", "en": "Guide (Spanish)", "fr": "Guide (espagnol)"}, "https://github.com/jlcmes/MoodleAnonymizer/blob/main/docs/guia-profesorado.md"),
+            ("codigo", "https://github.com/jlcmes/MoodleAnonymizer"),
         ],
     },
 
