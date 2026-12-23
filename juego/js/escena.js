@@ -248,7 +248,7 @@ export async function crearEscena(lienzo, quieto) {
     }
   };
 
-  /* p: partida. jugando: false en la portada, donde el robot espera */
+  /* p: partida. jugando: false solo al calentar, antes de empezar */
   s.dibuja = (dt, p, jugando) => {
     s.tiempo += dt; const t = s.tiempo, j = p.j;
     uBrisa.value = t;
@@ -303,7 +303,7 @@ export async function crearEscena(lienzo, quieto) {
 
     /* cámara: detrás y un poco por debajo, sin salirse mucho de la pizarra */
     const mx = Math.max(0, CAMPO.w / 2 + 0.9 - s.vista.w / 2), my = Math.max(0, CAMPO.h / 2 + 1.4 - s.vista.h / 2), q = 1 - Math.exp(-dt * 5);
-    const px = jugando ? lim(j.x + (j.vx || 0) * 0.22, -mx, mx) : 0, py = jugando ? lim(j.y + (j.vy || 0) * 0.16, -my, my) : s.portada ?? 0;
+    const px = jugando ? lim(j.x + (j.vx || 0) * 0.22, -mx, mx) : 0, py = jugando ? lim(j.y + (j.vy || 0) * 0.16, -my, my) : 0;
     s.foco.x += (px - s.foco.x) * q; s.foco.y += (py - s.foco.y) * q;
     s.temblor = Math.max(0, s.temblor - dt * 1.9);
     const te = quieto ? 0 : s.temblor ** 2 * 0.28, cx = s.foco.x + Math.sin(t * 61) * te, cy = s.foco.y + Math.cos(t * 53) * te, IN = 0.4;

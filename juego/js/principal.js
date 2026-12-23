@@ -1,10 +1,10 @@
 /* Une las reglas (motor.js), el dibujo (escena.js), el sonido y los mandos. */
 import { recurso, traducir } from '../../pizarra/js/base.js';
 import { cargarLetra, escribir } from '../../pizarra/js/tinta.js';
-import { ENEMIGOS, TEXTOS } from '../ajustes.js';
+import { TEXTOS } from '../ajustes.js';
 import { crearEscena } from './escena.js';
 import { crearPartida } from './motor.js';
-import { musica, silencio, suena } from './sonidos.js';
+import { despierta, musica, otraMusica, queSuena, silencio, suena } from './sonidos.js';
 
 const $ = (q) => document.querySelector(q), doc = document.documentElement, X = traducir(TEXTOS);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, tactil = matchMedia('(pointer: coarse)').matches, prueba = new URLSearchParams(location.search).has('prueba');
@@ -63,25 +63,23 @@ zona.addEventListener('pointermove', (e) => {
   const f = m < 7 ? 0 : 1 / RECORRIDO; d.x = dx * f; d.y = -dy * f;
   palanca.firstElementChild.style.transform = `translate(${dx}px, ${dy}px)`; lee();
 });
-const suelta = (e) => { teclas.delete('raton'); const d = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (d && d.que === 'mueve') palanca.classList.remove('activa'); lee(); };
+/* sin tocarla, la palanca espera abajo a la izquierda, a la altura del botón de disparo */
+function reposa() { palanca.classList.remove('activa'); palanca.style.transform = `translate(92px, ${innerHeight - 96}px)`; palanca.firstElementChild.style.transform = ''; }
+const suelta = (e) => { teclas.delete('raton'); const d = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (d && d.que === 'mueve') reposa(); lee(); };
 zona.addEventListener('pointerup', suelta); zona.addEventListener('pointercancel', suelta); addEventListener('mouseup', () => { teclas.delete('raton'); lee(); });
 zona.addEventListener('contextmenu', (e) => e.preventDefault());
-const sueltaTodo = () => { teclas.clear(); dedos.clear(); palanca.classList.remove('activa'); lee(); };
+const sueltaTodo = () => { teclas.clear(); dedos.clear(); reposa(); lee(); };
 
 /* ---- pantallas ---- */
 function cambia(a) { estado = a; doc.dataset.estado = a; if (a !== 'juego') sueltaTodo(); }
-function portada() {
-  partida = crearPartida(); partida.j.y = -1.5; partida.j.cabeza = Math.PI / 2 + 0.25;
-  const pon = (tipo, x, y, id) => partida.enemigos.push({ id, tipo, talla: 1, c: ENEMIGOS[tipo], vida: ENEMIGOS[tipo].vida, x, y, a: Math.atan2(-1.5 - y, -x), cae: 1, salto: 0, avance: 0, giro: 0 });
-  pon('dosruedas', -2.6, 0, 1); pon('siguelineas', 2.7, 0.1, 2); pon('bicho', 0.2, 0.75, 3);
-  const ancho = Math.min(escena.vista.w * 0.86, 15), tam = Math.min(1.5, ancho / 5.6);
-  tituloTinta = escena.rotula(X.titulo, { x: 0, y: escena.vista.h > escena.vista.w ? 3.9 : 2.75, tam, ancho, escribe: quieto ? 0.01 : 1.5, dura: 1e9 });
-  escena.portada = escena.vista.h > escena.vista.w ? 0.2 : -0.35;
-}
-let tituloTinta = null;
+/* se empieza a jugar nada más abrir. La primera vez, el nombre se escribe en la pizarra antes de la primera oleada */
+let primera = true;
 function juega() {
-  if (tituloTinta) { tituloTinta.t = Math.max(tituloTinta.t, tituloTinta.escribe); tituloTinta.dura = tituloTinta.t - tituloTinta.escribe; tituloTinta = null; }
-  escena.vacia(); partida = crearPartida(); visto = {}; cambia('juego'); suena.nota('superada'); marcador(true);
+  escena.vacia(); partida = crearPartida(); visto = {}; cambia('juego'); marcador(true);
+  if (primera) {
+    primera = false; partida.entre = 2.6; const v = escena.vista, ancho = v.w * 0.86;
+    escena.rotula(X.titulo, { x: 0, y: partida.j.y + v.h * 0.22, tam: Math.min(2.1, ancho / 4.6), ancho, escribe: quieto ? 0.01 : 0.9, dura: quieto ? 1.9 : 1, color: 'negro' });
+  } else suena.nota('superada');
 }
 function pausa() { if (estado !== 'juego') return; cambia('pausa'); musica(false); $('#sigue').focus(); }
 function sigue() { cambia('juego'); }
@@ -120,7 +118,7 @@ function avisa() {
 /* ---- bucle ---- */
 function oye(lista) {
   for (const q of lista) {
-    if (q.que === 'oleada') { suena.nota(q.jefe ? 'jefe' : 'oleada'); escena.rotula(q.jefe ? X.jefe : `${X.oleada} ${q.n}`, { x: escena.foco.x, y: escena.foco.y + escena.vista.h * 0.2, tam: Math.min(1.6, escena.vista.w / 6.5), ancho: escena.vista.w * 0.9, color: q.jefe ? 'rojo' : 'azul', escribe: 0.55, dura: 1.3 }); }
+    if (q.que === 'oleada') { suena.nota(q.jefe ? 'jefe' : 'oleada'); otraMusica(q.jefe, q.jefe ? 1.5 : 0.6); escena.rotula(q.jefe ? X.jefe : `${X.oleada} ${q.n}`, { x: escena.foco.x, y: escena.foco.y + escena.vista.h * 0.2, tam: Math.min(1.6, escena.vista.w / 6.5), ancho: escena.vista.w * 0.9, color: q.jefe ? 'rojo' : 'azul', escribe: 0.55, dura: 1.3 }); }
     else if (q.que === 'superada') { suena.nota('superada'); escena.rotula(X.superada, { x: escena.foco.x, y: escena.foco.y + escena.vista.h * 0.2, tam: Math.min(1.5, escena.vista.w / 6.5), color: 'verde', escribe: 0.35, dura: 1 }); }
     else if (q.que === 'coge') suena.nota('as');
     else if (q.que === 'desmonta') suena.rompe();
@@ -134,9 +132,9 @@ function paso(dt) {
     const n = Math.ceil(dt / 0.0168); for (let i = 0; i < n; i++) oye(partida.actualiza(dt / n, mando));
     marcador();
   }
-  escena.dibuja(estado === 'pausa' ? 0 : dt, partida, estado === 'juego' || estado === 'pausa' || estado === 'fin');
+  escena.dibuja(estado === 'pausa' ? 0 : dt, partida, true);
   avisa();
-  if (!prueba) musica(estado === 'juego' && !partida.fin, Math.min(1.35, 1 + partida.oleada * 0.02));
+  if (!prueba) musica(estado === 'juego' && !partida.fin && partida.oleada > 0, Math.min(1.35, 1 + partida.oleada * 0.02));
 }
 
 let calidad = Math.min(devicePixelRatio || 1, 2);
@@ -146,21 +144,22 @@ async function empezar() {
   escena = await crearEscena(lienzo, quieto);
   const mide = () => escena.medida(lienzo.clientWidth, lienzo.clientHeight, calidad);
   mide(); new ResizeObserver(mide).observe(lienzo);
-  portada(); escena.calienta(partida);
+  partida = crearPartida(); escena.calienta(partida);
   document.querySelectorAll('[data-texto]').forEach((b) => { b.textContent = X[b.dataset.texto]; });
   document.querySelectorAll('[data-etiqueta]').forEach((b) => b.setAttribute('aria-label', X[b.dataset.etiqueta]));
-  $('#reglas').textContent = X.reglas; $('#como').textContent = tactil ? X.tactil : X.teclas;
-  $('#juega').addEventListener('click', juega); $('#otra').addEventListener('click', juega); $('#sigue').addEventListener('click', sigue); $('#pausa').addEventListener('click', pausa);
+  $('#como').textContent = tactil ? X.tactil : X.teclas;
+  for (const q of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(q, despierta, true);
+  $('#otra').addEventListener('click', juega); $('#sigue').addEventListener('click', sigue); $('#pausa').addEventListener('click', pausa);
   const s = $('#sonido'), ponSonido = (m) => { silencio(m); s.setAttribute('aria-pressed', String(!m)); try { localStorage.setItem('juego-mudo', m ? 1 : ''); } catch { /* nada */ } };
   let mudo = ''; try { mudo = localStorage.getItem('juego-mudo'); } catch { /* nada */ }
   ponSonido(!!mudo); s.addEventListener('click', () => { ponSonido(!silencio()); s.blur(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(); }); addEventListener('blur', () => { if (!prueba) pausa(); });
-  cambia('portada'); doc.classList.remove('cargando');
+  juega(); reposa(); addEventListener('resize', reposa); doc.classList.remove('cargando');
   /* ?prueba: el juego avanza a mano desde la consola, para probarlo por programa */
-  if (prueba) { window.juego = { paso, escena, juega, acaba, mando, X, get partida() { return partida; }, set estado(v) { cambia(v); }, get estado() { return estado; } }; escena.dibuja(0.016, partida, false); return; }
+  if (prueba) { window.juego = { paso, escena, juega, acaba, mando, X, queSuena, get partida() { return partida; }, set estado(v) { cambia(v); }, get estado() { return estado; } }; escena.dibuja(0.016, partida, true); return; }
   let ant = performance.now(), n = 0, lento = 0;
   escena.render.setAnimationLoop((ahora) => {
-    const ms = ahora - ant; ant = ahora;
+    const ms = Math.max(0, ahora - ant); ant = ahora;                      // la primera vez puede salir negativo
     if (document.hidden) return;
     paso(Math.min(0.05, ms / 1000));
     if (ms < 200) { n++; if (ms > 24) lento++; }                         // si va justo, menos resolución antes que menos fluidez

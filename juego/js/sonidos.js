@@ -1,13 +1,19 @@
 /* Efectos y música, hechos con el sintetizador del navegador */
 import { leerMelodia, sonido, tocar } from '../../pizarra/js/musica.js';
-import { SONIDO } from '../ajustes.js';
+import { MUSICA, MUSICA_JEFE, SONIDO } from '../ajustes.js';
 
-let mudo = false, calla = () => {}, siguiente = 0, ruido = null;
+let mudo = false, listo = false, calla = () => {}, siguiente = 0, ruido = null, turno = -1, veces = 0, suenaAhora = null;
 const CORTAS = {
   oleada: leerMelodia('sol4 do5 mi5 sol5:3', 0.085), superada: leerMelodia('do5 mi5 sol5 do6:3', 0.09), as: leerMelodia('mi5 sol5 do6 mi6:2', 0.055),
   fin: leerMelodia('sol4:2 mi4:2 do4:2 sol3:5', 0.13), jefe: leerMelodia('do3:2 do#3:2 do3:2 do#3:2 do3:5', 0.11),
 };
-const vol = () => (mudo ? 0 : SONIDO.efectos);
+const vol = () => (mudo || !listo ? 0 : SONIDO.efectos);
+
+/* el navegador no deja sonar nada hasta que se toca la pantalla o una tecla */
+export function despierta() {
+  if (listo) return;
+  try { const c = sonido(), ya = () => { listo ||= c.state === 'running'; }; ya(); c.resume().then(ya, () => {}); } catch { /* sin sonido se juega igual */ }
+}
 
 /* un tono que va de una frecuencia a otra */
 function tono(tipo, f0, f1, dur, v) {
@@ -42,13 +48,20 @@ export const suena = {
   nota(que) { tocar(CORTAS[que], vol()); },
 };
 
-/* la música se repite, y corre un poco más en cada oleada */
+/* otra melodía: en cada oleada, con el jefe o cuando la que suena ya se ha repetido */
+export function otraMusica(jefe = false, espera = 0) {
+  calla(); calla = () => {}; veces = 0; siguiente = performance.now() + espera * 1000;
+  suenaAhora = jefe ? MUSICA_JEFE : MUSICA[turno = (turno + 1) % MUSICA.length];
+}
+/* se llama en cada instante: hace sonar la melodía que toca, un poco más deprisa en cada oleada */
 export function musica(sigue, prisa = 1) {
   const c = performance.now();
   if (!sigue || mudo) { calla(); calla = () => {}; siguiente = 0; return; }
-  if (c < siguiente) return;
-  const m = leerMelodia(SONIDO.melodia, SONIDO.pulso / prisa);
-  calla = tocar(m, SONIDO.musica);
+  if (!listo || c < siguiente) return;
+  if (!suenaAhora || (veces >= SONIDO.repite && suenaAhora !== MUSICA_JEFE)) otraMusica();
+  const m = leerMelodia(suenaAhora.notas, suenaAhora.pulso / prisa);
+  calla = tocar(m, SONIDO.musica); veces++;
   siguiente = c + m.total * 1000;
 }
+export const queSuena = () => suenaAhora?.nombre;
 export function silencio(v) { if (v !== undefined) { mudo = v; if (mudo) musica(false); } return mudo; }

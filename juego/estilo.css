@@ -8,14 +8,14 @@ body { color: var(--tinta-n); font-weight: 400; line-height: 1.5; -webkit-user-s
 .cargando #escena { opacity: 0; }
 #mando { outline: none; }
 .barra { position: fixed; inset: 0 0 auto; transition: transform .3s; }
-[data-estado="juego"] .barra, [data-estado="pausa"] .barra { transform: translateY(-110%); }
+[data-estado="juego"] .barra { transform: translateY(-110%); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [hidden] { display: none !important; }
 svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 
 /* marcador */
 #marcador { position: fixed; z-index: 3; inset: max(.7rem, env(safe-area-inset-top)) .8rem auto; display: none; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-[data-estado="juego"] #marcador, [data-estado="pausa"] #marcador { display: flex; }
+[data-estado="juego"] #marcador { display: flex; }
 .post { min-width: 6.2rem; padding: .35rem .8rem .45rem; background: #ffe45c; box-shadow: 0 6px 12px rgba(0, 0, 0, .18); transform: rotate(-1.6deg); }
 #puntos svg { display: block; width: auto; }
 #oleada { margin: 0; font-weight: 500; font-size: .92rem; line-height: 1.3; }
@@ -38,16 +38,15 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 #dispara.pulsado { transform: translateY(4px); box-shadow: 0 1px 0 #12336f, 0 4px 8px rgba(0, 0, 0, .25); }
 #dispara svg { width: 50px; height: 50px; }
 #dispara path { stroke-width: 2.4; }
-@media (pointer: coarse) { [data-estado="juego"] #dispara { display: grid; } }
+@media (pointer: coarse) { [data-estado="juego"] #dispara { display: grid; } [data-estado="juego"] #palanca:not(.activa) { opacity: .6; } }
 
 /* flechas hacia los robots que no se ven */
 .flecha { position: fixed; z-index: 1; left: -11px; top: -11px; width: 22px; height: 22px; pointer-events: none; }
 .flecha::before { content: ""; position: absolute; inset: 0; background: #c3261c; clip-path: polygon(100% 50%, 12% 100%, 34% 50%, 12% 0); }
 
 /* paneles */
-.panel { position: fixed; z-index: 4; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); display: none; width: min(34rem, calc(100vw - 1.6rem)); padding: 1rem 1.2rem 1.1rem; border-radius: 18px; background: rgba(247, 248, 246, .95); text-align: center; transform: translateX(-50%); }
-[data-estado="portada"] #portada, [data-estado="pausa"] #parado, [data-estado="fin"] #fin { display: block; }
-#parado, #fin { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+.panel { position: fixed; z-index: 4; left: 50%; top: 50%; display: none; width: min(34rem, calc(100vw - 1.6rem)); padding: 1rem 1.2rem 1.1rem; border-radius: 18px; background: rgba(247, 248, 246, .95); text-align: center; transform: translate(-50%, -50%); }
+[data-estado="pausa"] #parado, [data-estado="fin"] #fin { display: block; }
 .panel p { margin: 0 0 .7rem; }
 .panel h2 { display: flex; justify-content: center; margin: 0; }
 .panel h2 svg, #final svg { width: auto; max-width: 100%; }
@@ -57,7 +56,6 @@ svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linej
 .botones .boton { justify-content: center; min-height: 48px; padding: 0 1.4rem; border: 1.5px solid var(--tinta-n); background: #fff; color: var(--tinta-n); font: 500 1rem/1 var(--sans); cursor: pointer; }
 .botones .lleno { background: var(--tinta-n); color: var(--blanco); }
 .botones .boton:hover { background: var(--verde); border-color: var(--verde); color: #fff; }
-@media (max-height: 480px) and (orientation: landscape) { [data-estado="portada"] #portada { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .1rem 1.4rem; width: min(50rem, calc(100vw - 1.6rem)); padding: .6rem 1.1rem; text-align: left; } #portada p { margin: 0; font-size: .92rem; } #portada .botones { grid-area: 1 / 2 / 3 / 3; } }
 
 .espera { position: fixed; inset: 0; pointer-events: none; display: grid; place-items: center; margin: 0; background: #f2f3f0; border: clamp(10px, 2vw, 18px) solid #2c463a; color: #4c524f; font-size: 1.15rem; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
 .cargando .espera { opacity: 1; visibility: visible; }

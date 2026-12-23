@@ -291,8 +291,7 @@ def pagina_juego(lang):
 </div>
 <main>
   <h1 class="oculto">{e(t('titulo_juego', lang))}</h1>
-  <section class="panel" id="portada"><p id="reglas"></p><p id="como"></p><div class="botones"><button class="boton lleno" id="juega" type="button" data-texto="jugar"></button></div></section>
-  <section class="panel" id="parado"><div class="botones"><button class="boton lleno" id="sigue" type="button" data-texto="sigue"></button><a class="boton" href="index.html" data-texto="clase"></a></div></section>
+  <section class="panel" id="parado"><p id="como"></p><div class="botones"><button class="boton lleno" id="sigue" type="button" data-texto="sigue"></button><a class="boton" href="index.html" data-texto="clase"></a></div></section>
   <section class="panel" id="fin"><h2 role="img"></h2><div id="final" role="img"></div><p id="detalle"></p><div class="botones"><button class="boton lleno" id="otra" type="button" data-texto="otra"></button><a class="boton" href="index.html" data-texto="clase"></a></div></section>
 </main>
 <p class="espera" role="status">{e(t('espera_juego', lang))}</p>

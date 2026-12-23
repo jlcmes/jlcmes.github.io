@@ -1,4 +1,4 @@
-# El minijuego
+# BreakABot, el minijuego
 
 `juego.html` (y `en/`, `fr/`): el robot 841 se defiende en la pizarra de los demás robots
 con las ondas de su sensor de ultrasonidos. Los robots, el aula y la letra son los de la
@@ -16,8 +16,9 @@ Todo está en [`ajustes.js`](ajustes.js). Al guardarlo en `master`, en un par de
 | El disparo: alcance, cadencia, anchura | `DISPARO` |
 | Cuánto estorban las piezas | `PIEZAS` |
 | Tamaño de la pizarra | `CAMPO` |
-| La música y el volumen | `SONIDO`. La melodía se escribe como las del robot de la clase: `do5:2` es un do de duración doble |
-| Los textos, en tres idiomas | `TEXTOS` |
+| La música | `MUSICA`: una melodía por oleada, en orden. Para añadir otra, copia un bloque. La del jefe es `MUSICA_JEFE` |
+| El volumen y cuántas veces se repite cada melodía | `SONIDO` |
+| El nombre y los textos, en tres idiomas | `TEXTOS` |
 | Título de la pestaña y descripción | `titulo_juego` y `desc_juego` en `_build/contenido.py`, y generar la web |
 
 Ejemplos:

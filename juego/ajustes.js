@@ -57,23 +57,45 @@ export const PIEZAS = { frena: 0.5, empuja: 0.6 };
 
 export const SONIDO = {
   efectos: 0.6, musica: 0.22,                    // de 0 a 1
-  pulso: 0.095,
-  /* galope de Guillermo Tell, de Rossini */
-  melodia: 'sol4 sol4 sol4:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 re5:2 mi5:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 mi5 mi5 re5:2 si4:2 sol4:2 '
-    + 'sol4 sol4 sol4:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 re5:2 mi5:2 do5 mi5 sol5:4 fa5 mi5 re5 do5:2 mi5:2 do5:4',
+  repite: 2,                                     // veces que suena cada melodía antes de pasar a la siguiente
 };
+
+/* La música cambia en cada oleada, y también si una oleada se alarga. Suenan en este orden y
+   luego vuelve a empezar: para añadir otra, copia un bloque. Son todas de dominio público.
+   notas: 'do5:2' es un do de duración doble; '-', un silencio. pulso: segundos que dura una nota sencilla */
+export const MUSICA = [
+  { nombre: 'Guillermo Tell, de Rossini', pulso: 0.095, notas: `
+    sol4 sol4 sol4:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 re5:2 mi5:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 mi5 mi5 re5:2 si4:2 sol4:2
+    sol4 sol4 sol4:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 re5:2 mi5:2 do5 mi5 sol5:5 fa5 mi5 re5 do5:2 mi5:2 do5:2` },
+  { nombre: 'Cancán, de Offenbach', pulso: 0.115, notas: `
+    do5:4 re5 fa5 mi5 re5 sol5:2 sol5:2 sol5 la5 mi5 fa5 re5:2 re5:2 re5 fa5 mi5 re5 do5 do6 si5 la5 sol5 fa5 mi5 re5
+    do5:4 re5 fa5 mi5 re5 sol5:2 sol5:2 sol5 la5 mi5 fa5 re5:2 re5:2 re5 fa5 mi5 re5 do5 sol5 re5 mi5 do5:4` },
+  { nombre: 'Marcha turca, de Mozart', pulso: 0.1, notas: `
+    si4 la4 sol#4 la4 do5:2 -:2 re5 do5 si4 do5 mi5:2 -:2 fa5 mi5 re#5 mi5 si5 la5 sol#5 la5 si5 la5 sol#5 la5 do6:4
+    la5:2 do6:2 si5:2 la5:2 sol5:2 la5:2 si5:2 la5:2 sol5:2 la5:2 si5:2 la5:2 sol5:2 fa#5:2 mi5:4
+    mi5:2 fa5:2 sol5:2 sol5:2 la5 sol5 fa5 mi5 re5:4 mi5:2 fa5:2 sol5:2 sol5:2 la5 sol5 fa5 mi5 re5:4
+    do5:2 re5:2 mi5:2 mi5:2 fa5 mi5 re5 do5 si4:4 do5:2 re5:2 mi5:2 mi5:2 fa5 mi5 re5 do5 si4:4` },
+  { nombre: 'La primavera, de Vivaldi', pulso: 0.12, notas: `
+    do5:2 mi5:2 mi5:2 mi5:2 re5 do5 sol5:6 sol5 fa5 mi5:2 mi5:2 mi5:2 re5 do5 sol5:6 sol5 fa5 mi5:2 fa5 sol5 fa5:2 mi5:2 re5:4 -:2
+    do5:2 mi5:2 mi5:2 mi5:2 re5 do5 sol5:6 sol5 fa5 mi5:2 mi5:2 mi5:2 re5 do5 sol5:6 sol5 fa5 mi5:2 fa5 sol5 fa5:2 mi5:2 re5:4 -:2` },
+  { nombre: 'Pequeña serenata nocturna, de Mozart', pulso: 0.15, notas: `
+    sol5:2 - re5 sol5:2 - re5 sol5 re5 sol5 si5 re6:2 -:2 do6:2 - la5 do6:2 - la5 do6 la5 fa#5 la5 re5:2 -:2` },
+  { nombre: 'Toreador, de Bizet', pulso: 0.105, notas: `
+    sol5:4 la5:3 sol5 mi5:4 mi5:4 mi5:3 re5 mi5:3 fa5 mi5:8 fa5:4 re5:3 sol5 mi5:8 do5:4 la4:3 re5 sol4:8` },
+  { nombre: 'Himno a la alegría, de Beethoven', pulso: 0.13, notas: `
+    mi5:2 mi5:2 fa5:2 sol5:2 sol5:2 fa5:2 mi5:2 re5:2 do5:2 do5:2 re5:2 mi5:2 mi5:3 re5 re5:4
+    mi5:2 mi5:2 fa5:2 sol5:2 sol5:2 fa5:2 mi5:2 re5:2 do5:2 do5:2 re5:2 mi5:2 re5:3 do5 do5:4` },
+];
+export const MUSICA_JEFE = { nombre: 'En la gruta del rey de la montaña, de Grieg', pulso: 0.14, notas: `
+    la3 si3 do4 re4 mi4 do4 mi4:2 re#4 si3 re#4:2 re4 la#3 re4:2 la3 si3 do4 re4 mi4 do4 mi4 la4 sol4 mi4 do4 mi4 sol4:4
+    la4 si4 do5 re5 mi5 do5 mi5:2 re#5 si4 re#5:2 re5 la#4 re5:2 la4 si4 do5 re5 mi5 do5 mi5 la5 sol5 mi5 do5 mi5 sol5:4` };
 
 /* El título de la pestaña y la descripción para buscadores están en _build/contenido.py */
 export const TEXTOS = {
-  titulo: { es: '¡Que vienen los robots!', en: 'The robots are coming!', fr: 'Les robots arrivent !' },
-  reglas: {
-    es: 'Los demás robots van a por el 841. Desmóntalos con las ondas de su sensor de ultrasonidos, que apunta solo al más cercano.',
-    en: 'The other robots are after the 841. Take them apart with the waves of its ultrasonic sensor, which aims at the nearest one by itself.',
-    fr: 'Les autres robots en veulent au 841. Démontez-les avec les ondes de son capteur à ultrasons, qui vise tout seul le plus proche.',
-  },
+  titulo: 'BreakABot',
+  /* los mandos: se leen en la pausa */
   tactil: { es: 'Mueve con el pulgar izquierdo y dispara con el derecho.', en: 'Move with your left thumb and shoot with your right.', fr: 'Déplacez-vous avec le pouce gauche et tirez avec le droit.' },
   teclas: { es: 'Mueve con WASD o las flechas y dispara con la barra espaciadora o el ratón.', en: 'Move with WASD or the arrow keys and shoot with the space bar or the mouse.', fr: 'Déplacez-vous avec ZQSD, WASD ou les flèches et tirez avec la barre d’espace ou la souris.' },
-  jugar: { es: 'Jugar', en: 'Play', fr: 'Jouer' },
   otra: { es: 'Otra partida', en: 'Play again', fr: 'Rejouer' },
   sigue: { es: 'Seguir', en: 'Resume', fr: 'Reprendre' },
   clase: { es: 'Ir a la clase 3D', en: 'Go to the 3D class', fr: 'Aller à la classe 3D' },
