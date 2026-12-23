@@ -148,7 +148,7 @@ def barra(lang, pagina, volver=None):
     """Cabecera común a todas las páginas. volver: ruta (relativa a la raíz) de la flecha de volver."""
     p = prefijo(lang)
     inicio = p + ruta(lang)
-    ancla = "" if pagina in ("index.html", "clasica.html") else inicio
+    ancla = "" if pagina == "clasica.html" else inicio
     flecha = ""
     if volver:
         # si se vuelve a la portada y se venía de ella (o de la clásica), se vuelve justo al mismo sitio
@@ -158,8 +158,13 @@ def barra(lang, pagina, volver=None):
                      '&amp;&amp;/(\\/|index\\.html|clasica\\.html)$/.test(r)){history.back();return false}"')
         flecha = (f'<a class="volver" href="{p}{volver}"{atras} aria-label="{e(t("btn_volver", lang))}" '
                   f'title="{e(t("btn_volver", lang))}">{ICONOS["atras"]}</a>')
-    # la otra versión de la web: desde la 3D, la clásica; desde las demás páginas, la 3D
-    if pagina == "index.html":
+    # la otra versión de la web: desde la 3D, la clásica; desde las demás páginas, la 3D.
+    # En la 3D la barra se queda en lo justo: 2D, CV e idiomas
+    es_3d = pagina == "index.html"
+    secciones = "" if es_3d else f"""      <a href="{ancla}#proyectos">{t('nav_proyectos', lang)}</a>
+      <a href="{ancla}#trayectoria">{t('nav_trayectoria', lang)}</a>\n"""
+    contacto = "" if es_3d else f"""      <a href="#contacto">{t('nav_contacto', lang)}</a>\n"""
+    if es_3d:
         otra = f"""      <a class="siempre" href="{p}{ruta(lang, 'clasica.html')}" title="{t('btn_clasica', lang)}">2D</a>\n"""
     else:
         otra = f"""      <a class="siempre" href="{inicio}" title="{e(t('btn_pizarra', lang))}">3D</a>\n"""
@@ -167,11 +172,8 @@ def barra(lang, pagina, volver=None):
   <div class="envoltorio barra-in">
     <a class="marca" href="{inicio}">jlcmes</a>
     <nav class="menu" aria-label="Menú">
-      <a href="{ancla}#proyectos">{t('nav_proyectos', lang)}</a>
-      <a href="{ancla}#trayectoria">{t('nav_trayectoria', lang)}</a>
-{otra}      <a class="siempre" href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
-      <a href="#contacto">{t('nav_contacto', lang)}</a>
-    </nav>
+{secciones}{otra}      <a class="siempre" href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
+{contacto}    </nav>
     {selector_idioma(lang, pagina if pagina in ("index.html", "clasica.html", "cv.html") else "index.html")}
     {flecha}
   </div>
