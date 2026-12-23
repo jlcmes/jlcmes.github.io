@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="cargando">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,17 +18,23 @@
   <meta name="theme-color" content="#f6f3ee">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/Roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@view-transition { navigation: auto; }</style>
   <link rel="stylesheet" href="../assets/site.css">
+  <link rel="preload" href="../pizarra/letra.json" as="fetch" crossorigin>
+  <link rel="modulepreload" href="../pizarra/js/three.min.js">
+  <link rel="stylesheet" href="../pizarra/estilo.css" blocking="render">
+  <noscript><meta http-equiv="refresh" content="0; url=clasica.html"></noscript>
 </head>
-<body>
-<a class="saltar" href="#principal">↓</a>
+<body class="clase-3d">
+<a class="saltar" href="clasica.html">2D version</a>
 <header class="barra no-imprimir">
   <div class="envoltorio barra-in">
     <a class="marca" href="../en/index.html">jlcmes</a>
     <nav class="menu" aria-label="Menú">
       <a href="#proyectos">Projects</a>
       <a href="#trayectoria">Experience</a>
-      <a class="siempre" href="../en/cv.html">Résumé</a>
+      <a class="siempre otra" href="../en/clasica.html" title="2D version">2D</a>
+      <a class="siempre" href="../en/cv.html">CV</a>
       <a href="#contacto">Contact</a>
     </nav>
     <nav class="idiomas" aria-label="Idioma / Language / Langue"><a href="../index.html" hreflang="es" lang="es" title="Español">ES</a><a href="../en/index.html" hreflang="en" lang="en" aria-current="true" title="English">EN</a><a href="../fr/index.html" hreflang="fr" lang="fr" title="Français">FR</a></nav>
@@ -36,148 +42,11 @@
   </div>
 </header>
 
-<main id="principal">
-<section class="carrusel" style="--n:4" aria-label="Fotos">
-    <figure style="--i:0;--pos:30% 72%">
-      <img src="../img/carrusel/01-nasa-robotics-1600.jpg" srcset="../img/carrusel/01-nasa-robotics-800.jpg 800w, ../img/carrusel/01-nasa-robotics-1600.jpg 1600w" sizes="100vw" alt="With NASA&#x27;s Robotics Alliance Project" fetchpriority="high">
-    </figure>
-    <figure style="--i:1;--pos:40% 30%">
-      <img src="../img/carrusel/02-bay-area-science-festival-1600.jpg" srcset="../img/carrusel/02-bay-area-science-festival-800.jpg 800w, ../img/carrusel/02-bay-area-science-festival-1600.jpg 1600w" sizes="100vw" alt="Exhibitor at the Bay Area Science Festival" loading="lazy">
-    </figure>
-    <figure style="--i:2;--pos:50% 45%">
-      <img src="../img/carrusel/03-team-841-pit-1600.jpg" srcset="../img/carrusel/03-team-841-pit-800.jpg 800w, ../img/carrusel/03-team-841-pit-1600.jpg 1600w" sizes="100vw" alt="Team 841 · The BioMechs in the competition pit" loading="lazy">
-    </figure>
-    <figure style="--i:3;--pos:35% 66%">
-      <img src="../img/carrusel/04-team-841-competicion-1600.jpg" srcset="../img/carrusel/04-team-841-competicion-800.jpg 800w, ../img/carrusel/04-team-841-competicion-1600.jpg 1600w" sizes="100vw" alt="Tuning the robot with the team at an FRC event" loading="lazy">
-    </figure>
-</section>
-
-<section id="inicio" class="hero envoltorio">
-  <div class="identidad">
-    <img class="foto" src="../assets/foto.jpg" width="64" height="64" alt="José Luis Cebrián Márquez">
-    <p class="rol">Computer Science Teacher · Software Engineer</p>
-  </div>
-  <h1>José Luis Cebrián Márquez</h1>
-  <p class="entradilla">I teach Computer Science at IES Severo Ochoa in Elche, Spain. Before that I spent seven years as a bilingual Math, Engineering and Computer Science teacher in California, and before that I was a web and mobile developer. Today I build free tools that help teachers save time.</p>
-  <nav class="botonera" aria-label="Contact"><a class="con-texto" href="../en/cv.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.5 0h6.3L14 4.2V14.5A1.5 1.5 0 0 1 12.5 16h-9A1.5 1.5 0 0 1 2 14.5v-13A1.5 1.5 0 0 1 3.5 0Zm5.8 1.4H3.5a.1.1 0 0 0-.1.1v13c0 .06.04.1.1.1h9a.1.1 0 0 0 .1-.1V4.7H9.3V1.4Zm-4 7.1h5.4v1.3H5.3V8.5Zm0 2.6h5.4v1.3H5.3v-1.3Zm0-5.2h2.6v1.3H5.3V5.9Z"/></svg><span>Résumé</span></a><a href="https://www.linkedin.com/in/jlcmes/" aria-label="LinkedIn" title="LinkedIn" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15Zm4.94 12.24V6.17H2.54v7.22h2.4ZM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.32 1.25h.02Zm4.9 8.21V9.36c0-.22.02-.43.08-.58.17-.43.57-.88 1.24-.88.87 0 1.22.66 1.22 1.64v3.85h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.2v.02h-.01l.01-.02V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4Z"/></svg></a><a href="mailto:cebrianmarquez@gmail.com" aria-label="cebrianmarquez@gmail.com" title="cebrianmarquez@gmail.com"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 3h13A1.5 1.5 0 0 1 16 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 11.5v-7A1.5 1.5 0 0 1 1.5 3Zm.2 1.4v.24L8 8.6l6.3-3.96V4.4H1.7Zm12.6 1.88L8.37 10a.7.7 0 0 1-.74 0L1.7 6.28v5.32h12.6V6.28Z"/></svg></a><a href="https://github.com/jlcmes" aria-label="GitHub" title="GitHub" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://www.youtube.com/@jlcmes" aria-label="YouTube" title="YouTube" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M15.67 4.15a2 2 0 0 0-1.41-1.42C13.02 2.4 8 2.4 8 2.4s-5.02 0-6.26.33A2 2 0 0 0 .33 4.15 21 21 0 0 0 0 8a21 21 0 0 0 .33 3.85 2 2 0 0 0 1.41 1.42c1.24.33 6.26.33 6.26.33s5.02 0 6.26-.33a2 2 0 0 0 1.41-1.42A21 21 0 0 0 16 8a21 21 0 0 0-.33-3.85ZM6.4 10.4V5.6L10.56 8 6.4 10.4Z"/></svg></a></nav>
-</section>
-
-<section id="proyectos" class="envoltorio bloque">
-  <h2>Current projects</h2>
-  <p class="sub">Free tools and resources designed for the classroom. The tools&#x27; code is on GitHub.</p>
-  <div class="tarjetas">
-    <article class="tarjeta">
-      <a class="cabeza-proyecto enlace-proyecto" href="https://github.com/jlcmes/BubbleSheetGrader"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="9" cy="7.5" r="1.4"/><circle cx="12.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="16" cy="7.5" r="1.4"/><circle cx="9" cy="12" r="1.4" fill="currentColor"/><circle cx="12.5" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/><path d="M8.5 17.2l1.8 1.8 3.4-3.6"/></svg></span><h3>Corrector Hoja de Burbujas</h3></a>
-      <ul class="etiquetas"><li>JavaScript</li><li>OMR</li><li>Python</li></ul>
-      <p>Answer sheets for multiple-choice exams and a grader that reads them with your phone camera and exports the grades to Excel. Free, no sign-up, and nothing leaves the phone: up to 80 questions and 4 exam versions. Desktop version for Windows and Linux too.</p>
-      <p class="enlaces"><a href="https://jlcmes.github.io/BubbleSheetGrader/">Try it on your phone <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 3h8v8h-1.6V5.73l-7.2 7.2-1.13-1.13 7.2-7.2H5V3Z"/></svg></a><a href="https://github.com/jlcmes/BubbleSheetGrader"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> Code</a></p>
-    </article>
-    <article class="tarjeta">
-      <a class="cabeza-proyecto enlace-proyecto" href="https://github.com/jlcmes/MoodleAnonymizer"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8l4 4V13"/><path d="M6 2.5v19h4"/><path d="M14 2.5v4h4"/><path d="M9 8.5h5"/><rect x="9" y="11" width="6" height="2" rx=".5" fill="currentColor"/><path d="M12 18.2c0-1.5 1.2-2.2 2.6-2.2.8 0 1.4.4 1.9.4s1.1-.4 1.9-.4c1.4 0 2.6.7 2.6 2.2 0 1.6-1.2 2.8-2.6 2.8-.9 0-1.4-.8-1.9-.8s-1 .8-1.9.8c-1.4 0-2.6-1.2-2.6-2.8z"/></svg></span><h3>Moodle Anonymizer</h3></a>
-      <ul class="etiquetas"><li>Python</li><li>RGPD</li><li>IA</li></ul>
-      <p>Anonymizes student submissions from Moodle before asking an AI to help with grading, then puts the names back on the grades. It runs straight in the browser with nothing to install, and also on Windows and Linux. Nothing leaves the teacher&#x27;s computer. Reads Word, PDF, spreadsheets, slides, code and images with OCR. In English, Spanish and Valencian. Version 1.3, in testing.</p>
-      <p class="enlaces"><a href="https://jlcmes.github.io/MoodleAnonymizer/">Use it in your browser <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 3h8v8h-1.6V5.73l-7.2 7.2-1.13-1.13 7.2-7.2H5V3Z"/></svg></a><a href="https://github.com/jlcmes/MoodleAnonymizer/blob/main/docs/guia-profesorado.md">Guide (Spanish) <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 3h8v8h-1.6V5.73l-7.2 7.2-1.13-1.13 7.2-7.2H5V3Z"/></svg></a><a href="https://github.com/jlcmes/MoodleAnonymizer"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> Code</a></p>
-    </article>
-    <article class="tarjeta">
-      <a class="cabeza-proyecto enlace-proyecto" href="https://jlcmes.wordpress.com/robotica/"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5" fill="currentColor"/><path d="M9 2.5V6M12 2.5V6M15 2.5V6M9 18v3.5M12 18v3.5M15 18v3.5M2.5 9H6M2.5 12H6M2.5 15H6M18 9h3.5M18 12h3.5M18 15h3.5"/></svg></span><h3>Educational robotics</h3></a>
-      <ul class="etiquetas"><li>mBot</li><li>micro:bit</li><li>Raspberry Pi</li></ul>
-      <p>A resource site for programming robots and boards in class: mBot 2, micro:bit, Raspberry Pi, SAM Labs and the Huskylens AI camera. It gathers editors, lessons, tutorials and downloads for each platform, with blocks and Python.</p>
-      <p class="enlaces"><a href="https://jlcmes.wordpress.com/robotica/">Visit the site (Spanish) <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 3h8v8h-1.6V5.73l-7.2 7.2-1.13-1.13 7.2-7.2H5V3Z"/></svg></a></p>
-    </article>
-  </div>
-</section>
-<section id="anteriores" class="envoltorio bloque">
-  <h2>Legacy projects</h2>
-  <p class="sub">From my years as a developer and as a teacher in the United States.</p>
-  <ul class="lista-anteriores">
-    <li>
-      <a class="cabeza-proyecto enlace-proyecto" href="https://github.com/Team841"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="7" width="15" height="11" rx="2.5"/><path d="M12 7V4"/><circle cx="12" cy="3.2" r="1"/><circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><path d="M9.5 15.5h5"/><path d="M4.5 11H2.5v3h2M19.5 11h2v3h-2"/></svg></span><div><span class="anio">2015 – 2022</span><h3>FRC robotics · Team 841 The BioMechs</h3></div></a>
-      <p>Programming mentor for the FIRST Robotics Competition team at Richmond High School, California: robot software in Java (WPILib) and competitions with the team. I also published a bilingual RobotC template for VEX robots.</p>
-      <p class="mas"><a href="https://github.com/jlcmes/RobotC-VEX-Bilingual-Commands">Bilingual RobotC <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 3h8v8h-1.6V5.73l-7.2 7.2-1.13-1.13 7.2-7.2H5V3Z"/></svg></a></p>
-    </li>
-    <li>
-      <a class="cabeza-proyecto enlace-proyecto" href="https://www.safecreative.org/work/1808108024619-guia-no-oficial-para-profesores-visitantes-en-ee-uu-formato-pdf-"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-1.8-1.6-4.6-2.2-8-2v13c3.4-.2 6.2.4 8 2 1.8-1.6 4.6-2.2 8-2v-13c-3.4-.2-6.2.4-8 2z"/><path d="M12 6.5v13"/><path d="M6.5 9h3M6.5 12h3M14.5 9h3M14.5 12h3"/></svg></span><div><span class="anio">2018</span><h3>Unofficial guide for visiting teachers in the US</h3></div></a>
-      <p>Helping Spanish teachers get started in their new job.</p>
-    </li>
-    <li>
-      <a class="cabeza-proyecto enlace-proyecto" href="https://github.com/jlcmes/libGDX-Net"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7.5h10a4.5 4.5 0 0 1 4.4 5.4l-.8 4a2.4 2.4 0 0 1-4.1 1.2L14.3 16H9.7l-2.2 2.1a2.4 2.4 0 0 1-4.1-1.2l-.8-4A4.5 4.5 0 0 1 7 7.5z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="15.5" cy="11" r=".9" fill="currentColor"/><circle cx="17.5" cy="13" r=".9" fill="currentColor"/></svg></span><div><span class="anio">2013</span><h3>libGDX-Net and CARDma</h3></div></a>
-      <p>Network and multiplayer extension for libGDX games, and a cross-platform card game built with it.</p>
-    </li>
-    <li>
-      <a class="cabeza-proyecto enlace-proyecto" href="https://how-to-fix-your-pc.es.aptoide.com/app"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8.5 20.5h7M12 16.5v4"/><path d="M14.6 7.4a2.5 2.5 0 0 0-3.2 3.2l-3 3 1 1 3-3a2.5 2.5 0 0 0 3.2-3.2l-1.4 1.4-1.1-.3-.3-1.1z"/></svg></span><div><span class="anio">2012</span><h3>How to fix your PC (Android)</h3></div></a>
-      <p>Two-step wizard to diagnose computer problems. Over 16,000 downloads.</p>
-    </li>
-    <li>
-      <a class="cabeza-proyecto enlace-proyecto" href="../traducciones.html"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h9.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8l-3 2.5v-2.5H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z"/><path d="M5.6 10.5l1.6-4 1.6 4M6.2 9.2h2"/><path d="M16 9.5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2v2.5l-3-2.5h-4.5a1 1 0 0 1-1-1v-1.5"/><path d="M15.5 16v-4l3 4v-4"/><path d="M15.4 10.9h3.2"/></svg></span><div><span class="anio">2000s</span><h3>Spanish translations of software and games</h3></div></a>
-      <p>Foxmail, Worms World Party (Pocket PC) and Postal, plus Foxmail guides.</p>
-    </li>
-    <li>
-      <a class="cabeza-proyecto enlace-proyecto" href="../eyesshield.html"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 4.7-3.4 8.6-8 10-4.6-1.4-8-5.3-8-10v-6z"/><path d="M7 11.5s1.8-3 5-3 5 3 5 3-1.8 3-5 3-5-3-5-3z"/><circle cx="12" cy="11.5" r="1.3" fill="currentColor"/></svg></span><div><span class="anio">2000s</span><h3>EyesShield</h3></div></a>
-      <p>Windows utility that reminds you to take breaks and rest your eyes.</p>
-    </li>
-  </ul>
-</section>
-<section id="trayectoria" class="envoltorio bloque">
-  <h2>Experience</h2>
-  <ol class="linea">
-    <li>
-      <span class="fechas">2025 – present</span>
-      <div class="cabeza-proyecto"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-4.5L22 9l-10 4.5z"/><path d="M6 11v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11"/><path d="M22 9v5"/></svg></span><div>
-        <h3>Computer Science Teacher</h3>
-        <p class="donde">IES Severo Ochoa · Valencian Regional Government · Elche, Spain</p>
-      </div></div>
-    </li>
-    <li>
-      <span class="fechas">2022 – 2024</span>
-      <div class="cabeza-proyecto"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="12" rx="1"/><path d="M8 20.5l2-5M16 20.5l-2-5"/><path d="M6.5 8l2 2.5M8.5 8l-2 2.5M11 9.2h2.5M15 7.5v4M13.5 9.5h3"/></svg></span><div>
-        <h3>Computer Science Teacher</h3>
-        <p class="donde">Castilla-La Mancha Regional Government · Spain</p>
-      </div></div>
-    </li>
-    <li>
-      <span class="fechas">2015 – 2022</span>
-      <div class="cabeza-proyecto"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg></span><div>
-        <h3>Bilingual Visiting Teacher of Math, Engineering and Computer Science</h3>
-        <p class="donde">Richmond High School · WCCUSD · Richmond, California, USA</p>
-      </div></div>
-    </li>
-    <li>
-      <span class="fechas">2013 – 2014</span>
-      <div class="cabeza-proyecto"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8h19"/><path d="M9.5 11.5L7 14l2.5 2.5M14.5 11.5L17 14l-2.5 2.5M12.8 11l-1.6 6"/></svg></span><div>
-        <h3>Web and Mobile Developer and Analyst</h3>
-        <p class="donde">2bi Smart I.T. (Logic Computers S.L.) · Albacete, Spain</p>
-      </div></div>
-    </li>
-    <li>
-      <span class="fechas">2008 – 2012</span>
-      <div class="cabeza-proyecto"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="6" rx="1.2"/><rect x="4" y="11" width="16" height="6" rx="1.2"/><circle cx="7.5" cy="6" r=".8" fill="currentColor"/><circle cx="7.5" cy="14" r=".8" fill="currentColor"/><path d="M12 17v4M8 21h8"/></svg></span><div>
-        <h3>Vocational IT Teacher</h3>
-        <p class="donde">Castilla-La Mancha Regional Government · Spain</p>
-      </div></div>
-    </li>
-    <li>
-      <span class="fechas">2004 – 2008</span>
-      <div class="cabeza-proyecto"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5h2.2A4.4 4.4 0 0 0 21 10.8C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.3" r="1" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1" fill="currentColor"/></svg></span><div>
-        <h3>Early career</h3>
-        <p class="donde">UNIMEDIA (LoUISE group, UCLM), Génesis XXI, ISIT Technologies, BBVA · Albacete, Spain</p>
-      </div></div>
-    </li>
-  </ol>
-  <nav class="botonera" aria-label="Contact"><a class="con-texto" href="../en/cv.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.5 0h6.3L14 4.2V14.5A1.5 1.5 0 0 1 12.5 16h-9A1.5 1.5 0 0 1 2 14.5v-13A1.5 1.5 0 0 1 3.5 0Zm5.8 1.4H3.5a.1.1 0 0 0-.1.1v13c0 .06.04.1.1.1h9a.1.1 0 0 0 .1-.1V4.7H9.3V1.4Zm-4 7.1h5.4v1.3H5.3V8.5Zm0 2.6h5.4v1.3H5.3v-1.3Zm0-5.2h2.6v1.3H5.3V5.9Z"/></svg><span>Résumé</span></a><a href="https://www.linkedin.com/in/jlcmes/" aria-label="LinkedIn" title="LinkedIn" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15Zm4.94 12.24V6.17H2.54v7.22h2.4ZM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.32 1.25h.02Zm4.9 8.21V9.36c0-.22.02-.43.08-.58.17-.43.57-.88 1.24-.88.87 0 1.22.66 1.22 1.64v3.85h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.2v.02h-.01l.01-.02V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4Z"/></svg></a><a href="mailto:cebrianmarquez@gmail.com" aria-label="cebrianmarquez@gmail.com" title="cebrianmarquez@gmail.com"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 3h13A1.5 1.5 0 0 1 16 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 11.5v-7A1.5 1.5 0 0 1 1.5 3Zm.2 1.4v.24L8 8.6l6.3-3.96V4.4H1.7Zm12.6 1.88L8.37 10a.7.7 0 0 1-.74 0L1.7 6.28v5.32h12.6V6.28Z"/></svg></a><a href="https://github.com/jlcmes" aria-label="GitHub" title="GitHub" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://www.youtube.com/@jlcmes" aria-label="YouTube" title="YouTube" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M15.67 4.15a2 2 0 0 0-1.41-1.42C13.02 2.4 8 2.4 8 2.4s-5.02 0-6.26.33A2 2 0 0 0 .33 4.15 21 21 0 0 0 0 8a21 21 0 0 0 .33 3.85 2 2 0 0 0 1.41 1.42c1.24.33 6.26.33 6.26.33s5.02 0 6.26-.33a2 2 0 0 0 1.41-1.42A21 21 0 0 0 16 8a21 21 0 0 0-.33-3.85ZM6.4 10.4V5.6L10.56 8 6.4 10.4Z"/></svg></a></nav>
-</section>
-</main>
-<footer id="contacto" class="pie no-imprimir">
-  <div class="envoltorio">
-    <h2>Contact</h2>
-    <p>Want to use one of these tools at your school, or have a proposal? Get in touch.</p>
-    <ul class="contacto ">
-      <li><a href="mailto:cebrianmarquez@gmail.com"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 3h13A1.5 1.5 0 0 1 16 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 11.5v-7A1.5 1.5 0 0 1 1.5 3Zm.2 1.4v.24L8 8.6l6.3-3.96V4.4H1.7Zm12.6 1.88L8.37 10a.7.7 0 0 1-.74 0L1.7 6.28v5.32h12.6V6.28Z"/></svg><span>cebrianmarquez@gmail.com</span></a></li>
-      <li><a href="https://www.linkedin.com/in/jlcmes/" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15Zm4.94 12.24V6.17H2.54v7.22h2.4ZM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.32 1.25h.02Zm4.9 8.21V9.36c0-.22.02-.43.08-.58.17-.43.57-.88 1.24-.88.87 0 1.22.66 1.22 1.64v3.85h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.2v.02h-.01l.01-.02V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4Z"/></svg><span>linkedin.com/in/jlcmes</span></a></li>
-      <li><a href="https://github.com/jlcmes" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>github.com/jlcmes</span></a></li>
-      <li><a href="https://www.youtube.com/@jlcmes" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M15.67 4.15a2 2 0 0 0-1.41-1.42C13.02 2.4 8 2.4 8 2.4s-5.02 0-6.26.33A2 2 0 0 0 .33 4.15 21 21 0 0 0 0 8a21 21 0 0 0 .33 3.85 2 2 0 0 0 1.41 1.42c1.24.33 6.26.33 6.26.33s5.02 0 6.26-.33a2 2 0 0 0 1.41-1.42A21 21 0 0 0 16 8a21 21 0 0 0-.33-3.85ZM6.4 10.4V5.6L10.56 8 6.4 10.4Z"/></svg><span>youtube.com/@jlcmes</span></a></li>
-    </ul>
-    <p class="nota">© 2026 José Luis Cebrián Márquez · Static site hosted on GitHub Pages. No cookies, no tracking. · <a href="../avisolegal.html">Legal notice (Spanish)</a></p>
-  </div>
-</footer>
+<canvas id="escena" aria-hidden="true"></canvas>
+<h1 class="oculto">José Luis Cebrián Márquez. Computer Science Teacher · Software Engineer</h1>
+<p class="espera" role="status">Wiping the board…</p>
+<main id="recorrido" data-legal="../avisolegal.html" data-legal-texto="Legal notice (Spanish)"></main>
+<script src="../pizarra/js/vigilar.js"></script>
+<script type="module" src="../pizarra/js/principal.js" onerror="fallo('No se ha podido cargar la pizarra', 'Falta algún archivo de la carpeta pizarra/js')"></script>
 </body>
 </html>

@@ -1,0 +1,148 @@
+/* El aula: pared de azulejo con la franja verde, corcho, suelo de terrazo, mesas
+   con ordenadores y la pizarra blanca con su marco. Medidas: 1 unidad ≈ 16 cm. */
+import * as T from './three.min.js';
+import { COLOR } from '../ajustes.js';
+import { conSol } from './luz.js';
+import { azar } from './tinta.js';
+import { cajaRedonda, fundir, plastico, rotulador, iman } from './objetos.js';
+
+const std = (o) => new T.MeshStandardMaterial(o);
+function lienzo(w, h, f, rep) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h; f(c.getContext('2d'), w, h);
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+  if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); }
+  return t;
+}
+const caja = (w, h, d, m, x, y, z, padre, sombra = true) => {
+  const o = new T.Mesh(new T.BoxGeometry(w, h, d), m);
+  o.position.set(x, y, z); o.castShadow = sombra; o.receiveShadow = true; padre.add(o);
+  return o;
+};
+
+function azulejos(base, junta, n, semilla) {
+  return (x, w) => {
+    const rnd = azar(semilla), k = w / n;
+    x.fillStyle = junta; x.fillRect(0, 0, w, w);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const c = new T.Color(base).offsetHSL(0, 0, (rnd() - 0.5) * 0.025);
+      x.fillStyle = '#' + c.getHexString(); x.fillRect(i * k + 1.5, j * k + 1.5, k - 3, k - 3);
+      x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(i * k + 2, j * k + 2, k - 4, 1.5);
+    }
+  };
+}
+
+/* hueco: sitio que hay que dejar a la derecha de la pizarra para la tele */
+export function crearAula(W, H, hueco = 0) {
+  const g = new T.Group(), suelo = -H / 2 - 5.2, alto = 11.5, fondo = -0.32;
+
+  /* pared */
+  const pared = new T.Mesh(new T.PlaneGeometry(110, 70), conSol(std({ color: COLOR.pared, roughness: 0.95 })));
+  pared.position.set(0, suelo + alto + 35, fondo); pared.receiveShadow = true; g.add(pared);
+  const blancos = lienzo(512, 512, azulejos(COLOR.azulejo, '#c9cac3', 4, 5), [110 / 4, alto / 4]);
+  const zocalo = new T.Mesh(new T.PlaneGeometry(110, alto), conSol(std({ map: blancos, roughness: 0.16, envMapIntensity: 0.7 })));
+  zocalo.position.set(0, suelo + alto / 2, fondo + 0.02); zocalo.receiveShadow = true; g.add(zocalo);
+  const verdes = lienzo(512, 128, (x, w, h) => { x.save(); azulejos(COLOR.azulejoVerde, '#a9b0a6', 4, 9)(x, w); x.restore(); }, [110 / 4, 1]);
+  const franja = new T.Mesh(new T.PlaneGeometry(110, 1), conSol(std({ map: verdes, roughness: 0.16, envMapIntensity: 0.7 })));
+  franja.position.set(0, suelo + 8, fondo + 0.04); franja.receiveShadow = true; g.add(franja);
+
+  /* suelo de terrazo */
+  const terrazo = lienzo(1024, 1024, (x, w) => {
+    const rnd = azar(77);
+    x.fillStyle = '#cdbfae'; x.fillRect(0, 0, w, w);
+    const c = ['#e9e1d4', '#b59c84', '#a08670', '#8d8177', '#d8c9b5', '#75675b', '#f1ece2'];
+    for (let i = 0; i < 2600; i++) {
+      const a = rnd() * w, b = rnd() * w, r = 2 + rnd() ** 3 * 13;
+      x.fillStyle = c[(rnd() * c.length) | 0]; x.beginPath();
+      for (let k = 0; k < 6; k++) x.lineTo(a + Math.cos(k + rnd()) * r, b + Math.sin(k + rnd()) * r);
+      x.fill();
+    }
+    x.strokeStyle = 'rgba(80,65,50,.5)'; x.lineWidth = 2; x.strokeRect(0, 0, w, w);
+  }, [22, 15]);
+  const piso = new T.Mesh(new T.PlaneGeometry(110, 75).rotateX(-Math.PI / 2), std({ map: terrazo, roughness: 0.28, envMapIntensity: 0.55 }));
+  piso.position.set(0, suelo, 75 / 2 + fondo); piso.receiveShadow = true; g.add(piso);
+
+  /* pizarra */
+  const superficie = lienzo(1024, 1024, (x, w) => {        // restos de lo que se borró ayer
+    const rnd = azar(31);
+    x.fillStyle = '#f7f8f6'; x.fillRect(0, 0, w, w);
+    x.lineCap = 'round';
+    for (let i = 0; i < 46; i++) {
+      const a = rnd() * w, b = rnd() * w, l = 60 + rnd() * 190, an = (rnd() - 0.5) * 0.7;
+      x.strokeStyle = `rgba(${rnd() < 0.5 ? '70,85,110' : '95,95,95'},${0.006 + rnd() * 0.013})`;
+      x.lineWidth = 16 + rnd() * 46;
+      x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + l / 2, b + l * an + 24, a + l, b + l * an); x.stroke();
+    }
+  });
+  const tabla = new T.Mesh(new T.PlaneGeometry(W, H), conSol(std({ map: superficie, roughness: 0.3, envMapIntensity: 0.32 })));
+  tabla.receiveShadow = true; g.add(tabla);
+  const mm = std({ color: COLOR.marcoPizarra, roughness: 0.42, metalness: 0.25 }), m = 0.42;
+  caja(W + 2 * m, m, 0.42, mm, 0, H / 2 + m / 2, -0.06, g);
+  caja(W + 2 * m, m, 0.42, mm, 0, -H / 2 - m / 2, -0.06, g);
+  caja(m, H, 0.42, mm, -W / 2 - m / 2, 0, -0.06, g);
+  caja(m, H, 0.42, mm, W / 2 + m / 2, 0, -0.06, g);
+
+  /* bandeja con rotuladores y borrador */
+  const ban = new T.Group(); ban.position.set(0, -H / 2 - 0.36, 0.1); g.add(ban);
+  const alu = std({ color: '#c4c8c8', roughness: 0.35, metalness: 0.8 }), bw = 10.5;
+  caja(bw, 0.07, 0.75, alu, 0, 0, 0.38, ban); caja(bw, 0.2, 0.06, alu, 0, 0.07, 0.75, ban);
+  ['negro', 'azul', 'rojo', 'verde'].forEach((c, i) => {
+    const r = rotulador(); for (let k = 0; k < 40; k++) r.userData.color(c);
+    r.rotation.set(0, 0, -Math.PI / 2); r.position.set(-bw * 0.47 + i * 1.05, 0.14, 0.32 + (i % 2) * 0.16); ban.add(r);
+  });
+  const bor = new T.Group(); bor.position.set(bw * 0.41, 0.05, 0.36); ban.add(bor);
+  caja(1.1, 0.16, 0.42, std({ color: '#3b3f45', roughness: 1 }), 0, 0.08, 0, bor);
+  const lomo = new T.Mesh(cajaRedonda(1.06, 0.4, 0.2, 0.06), plastico('#1f63b5', 0.4)); lomo.rotation.x = -Math.PI / 2; lomo.position.set(0, 0.16, 0); lomo.castShadow = true; bor.add(lomo);
+
+  /* corcho */
+  const cor = new T.Group(); cor.position.set(W / 2 + hueco + 5, suelo + 9.6, fondo + 0.1); g.add(cor);
+  const tcor = lienzo(256, 256, (x, w) => {
+    const rnd = azar(8); x.fillStyle = COLOR.corcho; x.fillRect(0, 0, w, w);
+    for (let i = 0; i < 1500; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(80,45,20,.22)' : 'rgba(235,190,130,.25)'; x.fillRect(rnd() * w, rnd() * w, 1 + rnd() * 3, 1 + rnd() * 3); }
+  }, [3, 2]);
+  caja(6.2, 4.4, 0.14, std({ color: '#a87b4d', roughness: 0.7 }), 0, 0, 0, cor);
+  const tc = new T.Mesh(new T.PlaneGeometry(5.9, 4.1), std({ map: tcor, roughness: 1 })); tc.position.z = 0.08; tc.receiveShadow = true; cor.add(tc);
+  [['#fff', -1.7, 0.4, 1.3, 1.8, 0.05], ['#cfe5ff', 0.1, 0.7, 1.5, 1.1, -0.06], ['#fff3b0', 1.8, 0.2, 1.2, 1.7, 0.03], ['#fff', 0.2, -1.1, 1.4, 1, 0.04]].forEach(([c, x, y, w, h, r], i) => {
+    const o = caja(w, h, 0.015, std({ color: c, roughness: 0.9 }), x, y, 0.1, cor); o.rotation.z = r;
+    const k = iman(['rojo', 'azul', 'verde', 'rojo'][i], 0.07); k.position.set(x, y + h / 2 - 0.12, 0.11); cor.add(k);
+  });
+
+  /* pared de las ventanas, a la derecha */
+  const vx = Math.max(W / 2 + hueco + 13, 24), ven = new T.Group(); ven.position.set(vx, suelo, 0); g.add(ven);
+  const lat = new T.Mesh(new T.PlaneGeometry(75, 70).rotateY(-Math.PI / 2), std({ color: COLOR.pared, roughness: 0.95 })); lat.position.set(0, 35, 75 / 2); ven.add(lat);
+  const cielo = new T.MeshBasicMaterial({ color: new T.Color('#f4f8ff').multiplyScalar(1.5) }), al = std({ color: '#d9dbd8', roughness: 0.5, metalness: 0.4 });
+  const lama = std({ color: '#a9aca6', roughness: 0.7 });
+  for (let i = 0; i < 3; i++) {
+    const z = 6 + i * 13;
+    caja(0.1, 9, 11, cielo, -0.1, 10, z, ven, false);
+    for (const [y, zz, a, b] of [[14.6, 0, 0.35, 11.4], [5.4, 0, 0.35, 11.4]]) caja(0.35, a, b, al, -0.2, y, z + zz, ven, false);
+    for (const zz of [-5.6, -1.9, 1.9, 5.6]) caja(0.35, 9.4, 0.35, al, -0.2, 10, z + zz, ven, false);
+    for (let k = 0; k < 7 - i; k++) caja(0.18, 0.42, 11, lama, -0.22, 14.2 - k * 0.5, z, ven, false);
+  }
+
+  /* mesas con ordenadores: se repiten con instancias para que no pesen */
+  const mesas = new T.Group(); g.add(mesas);
+  const negro = std({ color: '#17191c', roughness: 0.45 }), pantalla = std({ color: '#0d1013', roughness: 0.14 }), haya = std({ color: COLOR.madera, roughness: 0.42 });
+  const tubo = std({ color: '#8f979b', roughness: 0.4, metalness: 0.6 });
+  const PIEZAS = [                                          // geometría, material, posición dentro del puesto
+    [new T.BoxGeometry(5.6, 0.2, 4.2), haya, [0, 4.7, 0]],
+    [new T.CylinderGeometry(0.16, 0.16, 4.6, 10), tubo, [-2.5, 2.3, 1.8]], [new T.CylinderGeometry(0.16, 0.16, 4.6, 10), tubo, [-2.5, 2.3, -1.8]],
+    [new T.BoxGeometry(1.15, 2.6, 2.5), negro, [-1.95, 6.1, -0.5]],
+    [new T.BoxGeometry(3.4, 2.05, 0.14), negro, [0.35, 6.55, -0.35]], [new T.PlaneGeometry(3.24, 1.88), pantalla, [0.35, 6.57, -0.27]],
+    [new T.BoxGeometry(0.4, 1.1, 0.16), negro, [0.35, 5.4, -0.5]], [new T.BoxGeometry(1.4, 0.07, 1), negro, [0.35, 4.84, -0.45]],
+    [new T.BoxGeometry(2.8, 0.13, 0.95), negro, [0.35, 4.88, 1.15]], [new T.SphereGeometry(0.22, 12, 8).scale(1, 0.55, 1.5), negro, [2.2, 4.86, 1.15]],
+    [new T.BoxGeometry(2.3, 0.12, 2.1), haya, [0.35, 2.85, 3.5]], [new T.BoxGeometry(2.2, 1.05, 0.12), haya, [0.35, 5, 4.6]],
+    ...[[-0.65, 2.6], [1.35, 2.6], [-0.65, 4.55], [1.35, 4.55]].map(([x, z]) => [new T.CylinderGeometry(0.075, 0.075, z > 4 ? 5.2 : 2.8, 8), tubo, [x, z > 4 ? 2.6 : 1.4, z]]),
+  ];
+  const sitios = [];
+  for (const z of [9, 17.5, 26]) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) sitios.push([s * (4.6 + i * 5.6), z]);
+  const mtx = new T.Matrix4();
+  for (const [geo, ma, [x, y, z]] of PIEZAS) {
+    const o = new T.InstancedMesh(geo, ma, sitios.length);
+    sitios.forEach(([sx, sz], i) => o.setMatrixAt(i, mtx.makeTranslation(sx + x, suelo + y, sz + z)));
+    o.castShadow = o.receiveShadow = true; o.frustumCulled = false; mesas.add(o);
+  }
+  for (const o of [g, ban, bor, ven, cor]) fundir(o);
+  return { grupo: g, mesas, suelo, fondo, bandeja: new T.Vector3(bw * 0.05, -H / 2 - 0.36 + 0.17, 0.1 + 0.42) };   // bandeja: donde se deja el rotulador
+}
