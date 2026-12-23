@@ -13,6 +13,7 @@ la portada.
 | Las fotos | carpeta `fotos/` |
 | La baraja española | carpeta `cartas/` (SVG de 200 × 308) |
 | Los dibujos a rotulador | carpeta `dibujos/` (SVG de líneas, de 24 × 24) |
+| Las fotos de la tele y lo que duran | la parada `estados-unidos` de `contenido.js` |
 | Lo que enseña la pantalla de la placa electrónica | `PANTALLAS`, en `js/placa.js` |
 | El tipo de letra | ver «Cambiar la letra» |
 | El botón de la portada | `btn_pizarra`, en `_build/contenido.py` |
@@ -79,7 +80,7 @@ Funcionan mejor las fuentes de trazo uniforme, como las que imitan un rotulador.
 | `componer.js` | Coloca el contenido de cada parada |
 | `tinta.js` | Los trazos de rotulador |
 | `objetos.js` | Fotos, papeles, imanes, notas, teléfono y rotulador |
-| `robot.js`, `placa.js`, `aula.js`, `luz.js` | El robot, la placa, el aula y la luz |
+| `robot.js`, `placa.js`, `tele.js`, `aula.js`, `luz.js` | El robot, la placa, la tele, el aula y la luz |
 | `three.min.js` | Biblioteca three.js r188, copiada aquí para no depender de nadie |
 
 - Sin tarjeta gráfica o sin WebGL sale el mismo contenido como página normal.

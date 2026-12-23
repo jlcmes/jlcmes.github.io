@@ -14,6 +14,7 @@
      'tarjetas'      fichas pequeñas, cada una con su enlace
      'cronologia'    línea del tiempo
      'contacto'      notas adhesivas grandes con enlaces
+     'television'    la tele del aula, que pasa fotos sola (una como mucho)
 
    Colores de rotulador: 'negro', 'azul', 'rojo', 'verde' (se definen en ajustes.js)
 
@@ -190,6 +191,22 @@ export const PARADAS = [
       { fecha: '2025–hoy', titulo: 'IES Severo Ochoa', texto: 'Profe de Informática, Elche' },
     ],
     enlaces: [{ texto: 'Ver el currículum', url: '../cv.html' }],
+  },
+
+  {
+    id: 'estados-unidos',
+    tipo: 'television',
+    titulo: 'Mis años en Estados Unidos',
+    color: 'azul',
+    segundos: 4,                       // lo que dura cada foto
+    // Son las mismas fotos del carrusel de la portada. Si pones solo el nombre, la
+    // busca en fotos/. foco: el punto que no se debe cortar (0 a 1, desde arriba a la izquierda)
+    fotos: [
+      { archivo: '../img/carrusel/01-nasa-robotics-1600.jpg', foco: [0.3, 0.75], alt: 'José Luis delante del camión del Robotics Alliance Project de la NASA' },
+      { archivo: '../img/carrusel/02-bay-area-science-festival-1600.jpg', foco: [0.4, 0.4], alt: 'José Luis con bata de laboratorio, expositor en el Bay Area Science Festival' },
+      { archivo: '../img/carrusel/03-team-841-pit-1600.jpg', foco: [0.5, 0.5], alt: 'El robot del Team 841 en el pit de competición' },
+      { archivo: '../img/carrusel/04-team-841-competicion-1600.jpg', foco: [0.35, 0.7], alt: 'José Luis ajustando el robot con el equipo en una competición FRC' },
+    ],
   },
 
   {

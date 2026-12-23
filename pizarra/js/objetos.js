@@ -186,6 +186,14 @@ export function ficha(trazos, w, h, n) {
   return g;
 }
 
+/* cartel de papel pegado en la pared, para escribirle encima */
+export function cartel(w, h) {
+  const g = new T.Group();
+  g.add(sombra(new T.Mesh(hoja(w, h, () => 0.012, 1, 1), conSol(std({ color: '#fdfdfb', roughness: 0.8 })))));
+  for (const s of [-1, 1]) { const c = celo(0.8); c.scale.y = 1.9; c.position.set(s * w * 0.485, h * 0.42, 0.03); c.rotation.z = s * -0.72; g.add(c); }
+  return g;
+}
+
 /* mano de cartas en abanico. «alto» es la altura de cada carta; el abanico gira
    alrededor de (0, 0) y se abre un poco más cuando pasas por encima */
 export async function cartas(nombres, alto) {

@@ -33,7 +33,8 @@ function azulejos(base, junta, n, semilla) {
   };
 }
 
-export function crearAula(W, H) {
+/* hueco: sitio que hay que dejar a la derecha de la pizarra para la tele */
+export function crearAula(W, H, hueco = 0) {
   const g = new T.Group(), suelo = -H / 2 - 5.2, alto = 11.5, fondo = -0.32;
 
   /* pared */
@@ -95,7 +96,7 @@ export function crearAula(W, H) {
   const lomo = new T.Mesh(cajaRedonda(1.06, 0.4, 0.2, 0.06), plastico('#1f63b5', 0.4)); lomo.rotation.x = -Math.PI / 2; lomo.position.set(0, 0.16, 0); lomo.castShadow = true; bor.add(lomo);
 
   /* corcho */
-  const cor = new T.Group(); cor.position.set(W / 2 + 5.4, suelo + 9.6, fondo + 0.1); g.add(cor);
+  const cor = new T.Group(); cor.position.set(W / 2 + hueco + 5, suelo + 9.6, fondo + 0.1); g.add(cor);
   const tcor = lienzo(256, 256, (x, w) => {
     const rnd = azar(8); x.fillStyle = COLOR.corcho; x.fillRect(0, 0, w, w);
     for (let i = 0; i < 1500; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(80,45,20,.22)' : 'rgba(235,190,130,.25)'; x.fillRect(rnd() * w, rnd() * w, 1 + rnd() * 3, 1 + rnd() * 3); }
@@ -108,7 +109,7 @@ export function crearAula(W, H) {
   });
 
   /* pared de las ventanas, a la derecha */
-  const vx = Math.max(W / 2 + 15, 24), ven = new T.Group(); ven.position.set(vx, suelo, 0); g.add(ven);
+  const vx = Math.max(W / 2 + hueco + 13, 24), ven = new T.Group(); ven.position.set(vx, suelo, 0); g.add(ven);
   const lat = new T.Mesh(new T.PlaneGeometry(75, 70).rotateY(-Math.PI / 2), std({ color: COLOR.pared, roughness: 0.95 })); lat.position.set(0, 35, 75 / 2); ven.add(lat);
   const cielo = new T.MeshBasicMaterial({ color: new T.Color('#f4f8ff').multiplyScalar(1.5) }), al = std({ color: '#d9dbd8', roughness: 0.5, metalness: 0.4 });
   const lama = std({ color: '#a9aca6', roughness: 0.7 });
@@ -143,5 +144,5 @@ export function crearAula(W, H) {
     o.castShadow = o.receiveShadow = true; o.frustumCulled = false; mesas.add(o);
   }
   for (const o of [g, ban, bor, ven, cor]) fundir(o);
-  return { grupo: g, mesas, suelo };
+  return { grupo: g, mesas, suelo, fondo };
 }

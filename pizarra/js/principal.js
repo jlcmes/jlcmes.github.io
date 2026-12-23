@@ -1,15 +1,21 @@
 /* Monta la pizarra y mueve la cámara, el robot y el rotulador con el scroll. */
 import * as T from './three.min.js';
 import { PARADAS, TEXTOS } from '../contenido.js';
-import { CELDA, MOVIMIENTO as M, TINTA } from '../ajustes.js';
-import { cargarLetra, crearTinta } from './tinta.js';
+import { CELDA, MOVIMIENTO as M } from '../ajustes.js';
+import { cargarLetra, crearTinta, escribir, subrayado } from './tinta.js';
 import { componer } from './componer.js';
 import { crearAula } from './aula.js';
 import { crearRobot } from './robot.js';
-import { rotulador } from './objetos.js';
+import { cartel, rotulador } from './objetos.js';
+import { crearTele } from './tele.js';
 import { reflejos, uBrisa, uDia } from './luz.js';
 
-const N = PARADAS.length, doc = document.documentElement;
+const N = PARADAS.length;
+/* casilla de cada parada en la pizarra; la tele está en la pared y no ocupa ninguna */
+const esTele = (e) => e.tipo === 'television';
+const CASILLA = PARADAS.map((e, i) => (esTele(e) ? -1 : PARADAS.slice(0, i).filter((x) => !esTele(x)).length));
+const NC = PARADAS.filter((e) => !esTele(e)).length, TELE = PARADAS.findIndex(esTele);
+const doc = document.documentElement;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const lienzo = document.querySelector('#escena'), rutas = document.querySelector('#recorrido');
 const suave = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -71,10 +77,11 @@ function preparar() {
 
 /* Todo lo que depende de la forma de la pantalla */
 async function montar(vertical) {
-  const V = vertical ? CELDA.alta : CELDA.ancha, col = V.columnas, filas = Math.ceil(N / col);
+  const V = vertical ? CELDA.alta : CELDA.ancha, col = V.columnas, filas = Math.ceil(NC / col);
   const margen = 0.5, W = col * V.w + 2 * margen, H = filas * V.h + 2 * margen;
   const m = { vertical, V, W, H, grupo: new T.Group(), paradas: [], enlaces: [], tocables: [] };
-  aula = crearAula(W, H);
+  const wt = 10.4, hueco = TELE >= 0 ? wt + 2.6 : 0;                  // ancho de la tele y del sitio que ocupa
+  aula = crearAula(W, H, hueco);
   m.grupo.add(aula.grupo);
   m.suelo = aula.suelo;
 
@@ -83,14 +90,15 @@ async function montar(vertical) {
     const f = Math.floor(i / col), c = f % 2 ? col - 1 - (i % col) : i % col;
     return [(c - (col - 1) / 2) * V.w, ((filas - 1) / 2 - f) * V.h, f % 2 ? -1 : 1];
   };
-  const compuestas = await Promise.all(PARADAS.map((e, i) => componer(e, vertical, i)));
+  const compuestas = await Promise.all(PARADAS.map((e, i) => (esTele(e) ? null : componer(e, vertical, CASILLA[i]))));
   compuestas.forEach((c, i) => {
-    const [cx, cy] = centro(i), g = new T.Group();
+    if (!c) { m.paradas.push(ponerTele(m, PARADAS[i], i, W / 2 + 0.42 + hueco / 2 - 0.1, wt)); return; }
+    const [cx, cy, dir] = centro(CASILLA[i]), g = new T.Group();
     g.position.set(cx, cy, 0); m.grupo.add(g);
     const esc = Math.max(1, c.reloj / M.segundosEscribir);         // si hay mucho texto, escribe más deprisa
     const tinta = crearTinta(c.bloques.map((b) => ({ trazos: b.trazos, ini: b.ini / esc, dur: b.dur / esc })));
     tinta.position.z = 0.005; g.add(tinta);
-    const P = { i, g, cx, cy, d: centro(i)[2], tinta, t: -1, total: tinta.total, objetos: [] };
+    const P = { i, g, cx, cy, z: 0, reposo: [cx + (dir > 0 ? V.w / 2 - (vertical ? 1.5 : 1.95) : -V.w / 2 + 0.25), cy - V.h / 2 + 0.42], tinta, t: -1, total: tinta.total, objetos: [] };
     for (const o of c.objetos) {
       const piv = new T.Group(), ud = o.obj.userData, eje = ud.eje || 0;
       piv.position.set(o.x, o.y + eje, (o.alza || 0) + 0.002);
@@ -112,7 +120,7 @@ async function montar(vertical) {
   /* camino del robot, por la franja de abajo de cada parada */
   const pts = [], marcas = [], yR = (i) => centro(i)[1] - V.h / 2 + CELDA.carril * 0.5;
   const p3 = (x, y) => pts.push(new T.Vector3(x, y, 0));
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < NC; i++) {
     const [cx, , d] = centro(i), y = yR(i), primero = i % col === 0;
     if (i === 0) { p3(cx - V.w * 0.44, y + 0.02); p3(cx - V.w * 0.36, y); }
     else if (!primero) {                                              // un rizo al cambiar de parada
@@ -121,19 +129,20 @@ async function montar(vertical) {
     }
     marcas.push(pts.length);
     p3(cx - d * V.w * (vertical ? 0.2 : 0.12), y + 0.015);
-    if (i % col === col - 1 && i < N - 1) {                           // baja a la fila siguiente por el margen
+    if (i % col === col - 1 && i < NC - 1) {                           // baja a la fila siguiente por el margen
       const bx = cx + d * (V.w / 2 + margen * 0.42), y2 = yR(i + 1);
       p3(cx + d * V.w * 0.3, y); p3(bx - d * 0.25, y - 0.12);
       const n = 4; for (let k = 1; k < n; k++) p3(bx + Math.sin(k * 2.1) * 0.06, y + (y2 - y) * (k / n));
       p3(bx - d * 0.25, y2 + 0.12); p3(cx + d * V.w * 0.3, y2);
     }
   }
-  const [ux, , ud2] = centro(N - 1);
-  p3(ux + ud2 * V.w * 0.3, yR(N - 1));
+  const [ux, , ud2] = centro(NC - 1);
+  p3(ux + ud2 * V.w * 0.3, yR(NC - 1));
   m.curva = new T.CatmullRomCurve3(pts, false, 'centripetal');
   m.curva.arcLengthDivisions = 1600;
   const Ls = m.curva.getLengths(1600); m.largo = Ls[1600];
-  m.aparca = marcas.map((k) => Ls[Math.round((k / (pts.length - 1)) * 1600)]);
+  const sitio = marcas.map((k) => Ls[Math.round((k / (pts.length - 1)) * 1600)]);
+  m.aparca = PARADAS.map((e, i) => sitio[Math.max(0, esTele(e) ? CASILLA[i - 1] ?? 0 : CASILLA[i])]);   // en la tele, el robot espera
   m.aparca.push(m.largo);
   const linea = m.curva.getSpacedPoints(Math.round(m.largo * 16)), tr = { p: linea.flatMap((v) => [v.x, v.y]), r: 0.03, color: 'verde' };
   m.camino = crearTinta([{ trazos: [tr], ini: 0, dur: m.largo }]);
@@ -145,6 +154,22 @@ async function montar(vertical) {
   boli.scale.setScalar(vertical ? 0.95 : 1.25);
   m.boli = { p: new T.Vector3(0, 0, 3), q: new T.Quaternion() };
   return m;
+}
+
+/* la tele, con un cartel encima en el que se escribe el título */
+function ponerTele(m, e, i, x, w) {
+  const h = (w * 9) / 16, y = m.suelo + 10.2, g = new T.Group(), tele = crearTele(e, w), v = m.vertical;
+  g.position.set(x, y, aula.fondo + 0.05); m.grupo.add(g); g.add(tele);
+  const tam = v ? 1.3 : 0.74, t = escribir(e.titulo, { x: 0, y: 0, tam, ancho: v ? w * 0.9 : 0, centro: true, grosor: 1.1 });
+  const cw = t.w + tam * 1.3, ch = t.h + tam * 0.62, cy = h / 2 + 0.45 + ch / 2, c = cartel(cw, ch);
+  c.position.set(0, cy, 0.12); g.add(c);          // por delante del cable
+  for (const q of t.trazos) for (let k = 1; k < q.p.length; k += 2) q.p[k] += cy + t.h / 2;
+  const tinta = crearTinta([{ trazos: t.trazos, ini: 0, dur: 1.3 }, { trazos: subrayado(-t.w * 0.46, cy - t.h / 2 + tam * 0.02, t.w * 0.9, e.color, tam * 0.05), ini: 1.4, dur: 0.25 }]);
+  tinta.position.z = 0.14; g.add(tinta);
+  tele.userData.dueno = { tele: tele.userData.tele };
+  m.tocables.push(tele); m.tele = tele.userData.tele;
+  return { i, g, cx: x, cy: y, z: aula.fondo + 0.19, reposo: [x + cw / 2 - 1.9, y + cy - ch / 2 + 0.16], tinta, t: -1, total: tinta.total, objetos: [],
+    marco: { w: w * (v ? 1.07 : 1.1), h: v ? h : h + ch + 2, dy: v ? 1.2 : (ch + 0.45) / 2 } };
 }
 
 /* enlaces de verdad, colocados encima de las notas: así funcionan el teclado,
@@ -164,6 +189,7 @@ function encuadrar() {
   const m = mundo, asp = ancho / alto, tan = Math.tan((camara.fov * Math.PI) / 360), barra = 52 / alto;
   const dist = (w, h) => Math.max(h / (2 * tan * (1 - barra)), w / (2 * tan * asp));
   encuadres = m.paradas.map((p, i) => {
+    if (p.marco) { const d = dist(p.marco.w, p.marco.h); return { x: p.cx, y: p.cy + p.marco.dy + tan * d * barra, d, yaw: -M.giroCamara * (m.vertical ? 0.4 : 1.1), pit: 0.02 }; }
     const d = dist(m.V.w * (m.vertical ? 1.0 : 1.02), m.V.h * 1.02);
     return { x: p.cx, y: p.cy + tan * d * barra, d, yaw: (i % 2 ? 1 : -1) * M.giroCamara * (m.vertical ? 0.55 : 1), pit: 0.035 };
   });
@@ -209,6 +235,8 @@ export function fotograma(dt) {
   camara.position.set(e.x + Math.sin(yaw) * Math.cos(pit) * e.d, Math.max(m.suelo + 6.2, e.y + Math.sin(pit) * e.d), Math.cos(yaw) * Math.cos(pit) * e.d);
   camara.lookAt(e.x, e.y, 0);
   camara.updateMatrixWorld();
+
+  if (m.tele) m.tele.animar(dt, fijo);
 
   /* sol: la zona con sombras sigue a la cámara */
   const S = e.d > 22 ? 34 : e.d > 13 ? 16 : 8.5;
@@ -265,11 +293,11 @@ export function fotograma(dt) {
   /* rotulador: sigue la tinta de la parada en la que estás */
   const pu = activa && activa.t >= 0 && activa.tinta.punta(activa.t);
   if (pu) {
-    v1.set(activa.cx + pu.x, activa.cy + pu.y, pu.arriba ? 0.07 : 0.006);
+    v1.set(activa.cx + pu.x, activa.cy + pu.y, activa.z + (pu.arriba ? 0.07 : 0.006));
     m.boli.color = pu.color;
     v2.set(0.42 + Math.sin(t * 9) * 0.03, -0.5, 0.78).normalize();
   } else if (activa) {                                  // en reposo, pegado abajo a la derecha
-    v1.set(activa.cx + (activa.d > 0 ? m.V.w / 2 - (m.vertical ? 1.5 : 1.95) : -m.V.w / 2 + 0.25), activa.cy - m.V.h / 2 + 0.42, 0.125);
+    v1.set(activa.reposo[0], activa.reposo[1], activa.z + 0.125);
     v2.set(0.985, 0.08, 0.02).normalize();
   } else { v1.copy(m.boli.p); v1.z = 0.9; v2.set(0.5, -0.4, 0.75).normalize(); }
   if (m.boli.p.distanceTo(v1) > 6) m.boli.p.set(v1.x + 2, v1.y - 1.5, 3);
@@ -321,7 +349,8 @@ function interaccion() {
       if (rayo.ray.intersectPlane(plano, v1)) { q.dx = v1.x - dx; q.dy = v1.y - dy; mov += Math.abs(ev.movementX) + Math.abs(ev.movementY); }
     } else if (ev.pointerType === 'mouse') {
       const b = ev.target === lienzo || ev.target.closest('#recorrido') ? bajo(ev) : null;
-      doc.classList.toggle('cogible', b === 'robot' || !!(b && b.iman));
+      doc.classList.toggle('cogible', !!(b && b.iman));
+      doc.classList.toggle('pulsable', b === 'robot' || !!(b && b.tele));
     }
   }, { passive: true });
   lienzo.addEventListener('pointerdown', (ev) => {
@@ -333,7 +362,12 @@ function interaccion() {
     }
   });
   const suelta = () => { if (q) { q.arrastra = false; if (mov < 5) q.brinco = 1; q = null; } };
-  lienzo.addEventListener('pointerup', (ev) => { if (!q && bajo(ev) === 'robot') robot.saludar(); suelta(); });
+  lienzo.addEventListener('pointerup', (ev) => {
+    const b = q ? null : bajo(ev);
+    if (b === 'robot') robot.saludar();
+    if (b && b.tele) b.tele.siguiente();
+    suelta();
+  });
   lienzo.addEventListener('pointercancel', () => { if (q) { q.arrastra = false; q = null; } });
   for (const l of mundo.enlaces) {
     const on = (v) => () => { l.q.encima = v; };
