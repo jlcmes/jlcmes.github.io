@@ -51,7 +51,7 @@ export const PARADAS = [
       fr: ["Professeur d'informatique à la GVA (Elche, Espagne)", 'Professeur bilingue aux États-Unis (Californie)', 'Développeur multiplateforme'],
     },
     fotos: [
-      { archivo: 'nasa-robotics.jpg', alt: { es: 'José Luis delante del camión del Robotics Alliance Project de la NASA', en: "José Luis in front of NASA's Robotics Alliance Project truck", fr: 'José Luis devant le camion du Robotics Alliance Project de la NASA' } },
+      { archivo: 'nasa-robotics.webp', alt: { es: 'José Luis delante del camión del Robotics Alliance Project de la NASA', en: "José Luis in front of NASA's Robotics Alliance Project truck", fr: 'José Luis devant le camion du Robotics Alliance Project de la NASA' } },
     ],
     aviso: { es: 'Baja y sigue al robot', en: 'Scroll and follow the robot', fr: 'Descendez et suivez le robot' },
   },
@@ -92,7 +92,7 @@ export const PARADAS = [
           { texto: '9', x: .82, y: .408, tam: .13, color: 'rojo' },
         ],
       },
-      { archivo: 'corrector-movil.jpg', como: 'movil', alt: { es: 'La aplicación leyendo una hoja con la cámara: nota, 9', en: 'The app reading a sheet with the camera: grade, 9', fr: "L'application lisant une feuille avec la caméra : note, 9" } },
+      { archivo: 'corrector-movil.webp', como: 'movil', alt: { es: 'La aplicación leyendo una hoja con la cámara: nota, 9', en: 'The app reading a sheet with the camera: grade, 9', fr: "L'application lisant une feuille avec la caméra : note, 9" } },
     ],
     enlaces: [
       { texto: { es: 'Probar en el móvil', en: 'Try it on your phone', fr: 'Essayer sur mobile' }, url: 'https://jlcmes.github.io/BubbleSheetGrader/' },
@@ -112,14 +112,14 @@ export const PARADAS = [
     },
     fotos: [
       {
-        archivo: 'anonimizador-antes.jpg', como: 'papel', alt: { es: 'Entrega original con el nombre y el correo de la alumna, tachados a rotulador', en: "Original submission with the student's name and email crossed out in marker", fr: "Devoir original, nom et e-mail de l'élève barrés au feutre" },
+        archivo: 'anonimizador-antes.webp', como: 'papel', alt: { es: 'Entrega original con el nombre y el correo de la alumna, tachados a rotulador', en: "Original submission with the student's name and email crossed out in marker", fr: "Devoir original, nom et e-mail de l'élève barrés au feutre" },
         encima: [
           { tacha: [.155, .153, .375, .153], grosor: .021 },
           { tacha: [.05, .188, .43, .188], grosor: .021 },
           { tacha: [.2, .327, .33, .327], grosor: .019 },
         ],
       },
-      { archivo: 'anonimizador-despues.jpg', como: 'papel', alt: { es: 'La misma entrega con un código en lugar del nombre, lista para la IA', en: 'The same submission with a code instead of the name, ready for the AI', fr: "Le même devoir avec un code à la place du nom, prêt pour l'IA" } },
+      { archivo: 'anonimizador-despues.webp', como: 'papel', alt: { es: 'La misma entrega con un código en lugar del nombre, lista para la IA', en: 'The same submission with a code instead of the name, ready for the AI', fr: "Le même devoir avec un code à la place du nom, prêt pour l'IA" } },
     ],
     enlaces: [
       { texto: { es: 'Usar en el navegador', en: 'Use it in your browser', fr: 'Utiliser dans le navigateur' }, url: 'https://jlcmes.github.io/MoodleAnonymizer/' },
@@ -155,9 +155,9 @@ export const PARADAS = [
       fr: ["Mentor en programmation de l'équipe", 'Robots de compétition en Java, avec WPILib', 'RobotC en espagnol pour les robots VEX'],
     },
     fotos: [
-      { archivo: 'team-841-pit.jpg', alt: { es: 'El robot del Team 841 en el pit durante una competición', en: 'The Team 841 robot in the pit at a competition', fr: 'Le robot de la Team 841 au stand pendant une compétition' } },
-      { archivo: 'robot-vex.jpg', alt: { es: 'Robot VEX con cuatro ruedas, brazo y pinza, junto a su mando', en: 'VEX robot with four wheels, arm and claw, next to its controller', fr: 'Robot VEX à quatre roues, bras et pince, à côté de sa manette' } },
-      { archivo: 'team-841-competicion.jpg', alt: { es: 'José Luis ajustando el robot con el equipo en una competición', en: 'José Luis tuning the robot with the team at a competition', fr: "José Luis réglant le robot avec l'équipe en compétition" } },
+      { archivo: 'team-841-pit.webp', alt: { es: 'El robot del Team 841 en el pit durante una competición', en: 'The Team 841 robot in the pit at a competition', fr: 'Le robot de la Team 841 au stand pendant une compétition' } },
+      { archivo: 'robot-vex.webp', alt: { es: 'Robot VEX con cuatro ruedas, brazo y pinza, junto a su mando', en: 'VEX robot with four wheels, arm and claw, next to its controller', fr: 'Robot VEX à quatre roues, bras et pince, à côté de sa manette' } },
+      { archivo: 'team-841-competicion.webp', alt: { es: 'José Luis ajustando el robot con el equipo en una competición', en: 'José Luis tuning the robot with the team at a competition', fr: "José Luis réglant le robot avec l'équipe en compétition" } },
     ],
     enlaces: [
       { texto: { es: 'Team 841 en GitHub', en: 'Team 841 on GitHub', fr: 'Team 841 sur GitHub' }, url: 'https://github.com/Team841' },

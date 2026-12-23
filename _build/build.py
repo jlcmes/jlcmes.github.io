@@ -241,8 +241,12 @@ def pagina_3d(lang):
     p = prefijo(lang)
     cab = cabecera_html(lang, "index.html", t("titulo_web", lang), t("descripcion", lang))
     cab = cab.replace(f'<html lang="{lang}">', f'<html lang="{lang}" class="cargando">')
+    # todos los módulos a la vez, en vez de descubrirlos uno a uno
+    js = sorted(f for f in os.listdir(os.path.join(RAIZ, "pizarra", "js")) if f.endswith(".js") and f not in ("adelanta.js", "revisar.js", "vigilar.js"))
+    modulos = "\n".join(f'  <link rel="modulepreload" href="{p}pizarra/{m}">' for m in ["js/three.min.js", "contenido.js", "ajustes.js"] + [f"js/{f}" for f in js if f != "three.min.js"])
     cab = cab.replace("</head>", f"""  <link rel="preload" href="{p}pizarra/letra.json" as="fetch" crossorigin>
-  <link rel="modulepreload" href="{p}pizarra/js/three.min.js">
+{modulos}
+  <script type="module" src="{p}pizarra/js/adelanta.js"></script>
   <link rel="stylesheet" href="{p}pizarra/estilo.css" blocking="render">
   <noscript><meta http-equiv="refresh" content="0; url=clasica.html"></noscript>
 </head>""")

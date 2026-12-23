@@ -30,7 +30,8 @@ elige solo (`PROPORCION`, en `ajustes.js`). Si escribes demasiado, la letra se h
 
 ## Ejemplos
 
-**Añadir una foto.** Cópiala en `fotos/` (con 1000 píxeles de ancho basta) y añade
+**Añadir una foto.** Cópiala en `fotos/` (con 1000 píxeles de ancho basta, y en WebP
+pesa la mitad que en JPG, aunque valen los dos) y añade
 una línea en la parada, dentro de `fotos`. Caben hasta tres por parada:
 
 ```js
@@ -112,6 +113,7 @@ poco para que no haya dos iguales; cuánto, se cambia con `temblor` en `ajustes.
 | `base.js` | Idioma y rutas de los archivos |
 | `principal.js` | Cámara, scroll, robot, enlaces y bucle de dibujo |
 | `componer.js` | Coloca el contenido de cada parada |
+| `adelanta.js` | Pide las fotos cuanto antes |
 | `tinta.js` | Los trazos de rotulador |
 | `objetos.js` | Fotos, papeles, imanes, notas, teléfono y rotulador |
 | `vigilar.js`, `revisar.js` | Avisan si hay un error al editar (en tu ordenador o con `?revisar`) |

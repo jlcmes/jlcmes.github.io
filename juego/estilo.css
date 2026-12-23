@@ -54,4 +54,5 @@
 .botones .lleno { background: var(--tinta-n); color: #f7f8f6; }
 .botones .boton:hover { background: var(--verde); border-color: var(--verde); color: #fff; }
 
+@media (max-width: 420px) { .botones { flex-wrap: nowrap; gap: .45rem; } .botones .boton { padding: 0 .95rem; font-size: .95rem; white-space: nowrap; } }
 @media (prefers-reduced-motion: reduce) { #juego * { transition: none !important; } }
