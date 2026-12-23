@@ -17,6 +17,9 @@
 
    Colores de rotulador: 'negro', 'azul', 'rojo', 'verde' (se definen en ajustes.js)
 
+   Tarjetas: cada una lleva un 'dibujo' (SVG de dibujos/) o unas 'cartas' de la
+   baraja española (SVG de cartas/), que se abren en abanico
+
    Fotos: van en la carpeta fotos/
      archivo   nombre del archivo
      alt       descripción para lectores de pantalla
@@ -149,7 +152,7 @@ export const PARADAS = [
     ],
     fotos: [
       { archivo: 'team-841-pit.jpg', alt: 'El robot del Team 841 en el pit durante una competición', pie: 'El 841 en el pit' },
-      { archivo: 'robotc-vex.jpg', como: 'papel', alt: 'Programa de RobotC para un robot VEX con las órdenes en español: avanza, gira, espera' },
+      { archivo: 'robot-vex.jpg', alt: 'Robot VEX con cuatro ruedas, brazo y pinza, junto a su mando', pie: 'Robot VEX' },
       { archivo: 'team-841-competicion.jpg', alt: 'José Luis ajustando el robot con el equipo en una competición', pie: 'Ajustes de última hora' },
     ],
     enlaces: [
@@ -165,7 +168,7 @@ export const PARADAS = [
     color: 'negro',
     tarjetas: [
       { titulo: 'Guía para profes visitantes en EE. UU.', fecha: '2018', dibujo: 'guia', url: 'https://www.safecreative.org/work/1808108024619-guia-no-oficial-para-profesores-visitantes-en-ee-uu-formato-pdf-' },
-      { titulo: 'libGDX-Net y CARDma', fecha: '2013', dibujo: 'juego', url: 'https://github.com/jlcmes/libGDX-Net' },
+      { titulo: 'libGDX-Net y CARDma', fecha: '2013', cartas: ['espadas', 'copas', 'bastos', 'oros'], url: 'https://github.com/jlcmes/libGDX-Net' },
       { titulo: 'Repara tu PC, para Android', fecha: '2012', dibujo: 'reparar', url: 'https://how-to-fix-your-pc.es.aptoide.com/app' },
       { titulo: 'EyesShield, descansos para la vista', fecha: '2006', dibujo: 'ojo', url: '../eyesshield.html' },
       { titulo: 'Traducciones de programas y juegos', fecha: 'años 2000', dibujo: 'traducir', url: '../traducciones.html' },

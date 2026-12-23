@@ -255,7 +255,7 @@ export function fotograma(dt) {
       const aire = fijo ? 0 : Math.sin(t * 1.1 + o.fase) * 0.5 + Math.sin(t * 2.3 + o.fase * 2) * 0.25;
       o.piv.rotation.set((1 - b) * -0.9 + golpe + (o.iman ? 0 : Math.min(0, -0.012 + aire * -0.012) - o.alzado * (o.boton ? 0.16 : 0)), (1 - b) * 0.5, o.giro + (1 - b) * 0.5 + (o.iman ? (1 - o.brinco) * (o.brinco > 0 ? Math.PI * 2 : 0) : aire * 0.0035));
       const ti = o.obj.userData.tinta;
-      if (o.obj.userData.animar) o.obj.userData.animar(t, Math.max(0, lt));
+      if (o.obj.userData.animar) o.obj.userData.animar(t, Math.max(0, lt), o.encima);
       if (ti) ti.poner(Math.max(0, lt));
     }
   }

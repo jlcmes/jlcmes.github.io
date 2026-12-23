@@ -3,7 +3,7 @@
    cabe, la letra se hace un poco más pequeña hasta que cabe. */
 import { CELDA, COLOR, LETRA } from '../ajustes.js';
 import { dibujar, escribir, flecha, leerDibujo, medir, raya, rodeo, subrayado } from './tinta.js';
-import { cargarFoto, etiqueta, ficha, foto, nota } from './objetos.js';
+import { cargarFoto, cartas, etiqueta, ficha, foto, nota } from './objetos.js';
 import { crearPlaca } from './placa.js';
 
 const grosor = (tam) => tam * LETRA.grosor;
@@ -15,12 +15,12 @@ const HUECOS = {
   alto: {
     1: [[0, 0.02, 1, 0.92, -0.035]],
     2: [[-0.2, 0.1, 0.64, 0.82, -0.05], [0.29, -0.08, 0.44, 0.74, 0.06]],
-    3: [[-0.1, 0.3, 0.82, 0.44, -0.05], [0.13, -0.02, 0.7, 0.36, 0.045], [-0.12, -0.31, 0.74, 0.44, -0.025]],
+    3: [[-0.16, 0.29, 0.7, 0.44, -0.05], [0.25, -0.0, 0.5, 0.46, 0.05], [-0.16, -0.29, 0.66, 0.46, -0.025]],
   },
   ancho: {
     1: [[0, 0, 0.94, 1, -0.03]],
     2: [[-0.23, 0, 0.5, 1, -0.05], [0.24, -0.01, 0.48, 0.98, 0.045]],
-    3: [[-0.24, 0.16, 0.57, 0.76, -0.06], [0.03, -0.25, 0.66, 0.54, 0.03], [0.26, 0.13, 0.52, 0.76, 0.05]],
+    3: [[-0.22, 0.23, 0.56, 0.52, -0.04], [0.27, 0.0, 0.46, 0.84, 0.055], [-0.19, -0.27, 0.54, 0.51, 0.025]],
   },
 };
 
@@ -117,7 +117,7 @@ export async function componer(e, vertical, indice) {
     const w = cw - (vertical ? 0.16 : 0.3), h = Math.min(ch - 0.16, w * 0.92);
     for (const [i, c] of e.tarjetas.entries()) {
       const ico = Math.min(h * 0.44, w * 0.4), tr = [];
-      tr.push(...dibujar(await dibujo(c.dibujo), -w / 2 + ico * 0.62, h / 2 - ico * 0.72, ico, ['azul', 'rojo', 'verde'][i % 3], 0.0125));
+      if (c.dibujo) tr.push(...dibujar(await dibujo(c.dibujo), -w / 2 + ico * 0.62, h / 2 - ico * 0.72, ico, ['azul', 'rojo', 'verde'][i % 3], 0.0125));
       const tf = Math.min(L.sub * 1.05, (L.sub * (w - ico * 1.25 - 0.16)) / medir(c.fecha, L.sub));
       tr.push(...escribir(c.fecha, { x: w / 2 - medir(c.fecha, tf) - 0.1, y: h / 2 - 0.22, tam: tf, color: 'rojo' }).trazos);
       let k = L.texto * 1.02, t;
@@ -125,6 +125,13 @@ export async function componer(e, vertical, indice) {
       do { t = escribir(c.titulo, { x: -w / 2 + 0.11, y: yt, tam: k, ancho: w - 0.2, interlinea: 1.06 }); k *= 0.95; } while (yt - t.h < -h / 2 + 0.04 && k > 0.08);
       tr.push(...t.trazos);
       const o = ficha(tr, w, h, i);
+      if (c.cartas) {
+        const alto = Math.min(ico * 1.16, w * 0.35), mano = await cartas(c.cartas, alto);
+        mano.position.set(-w / 2 + alto * 0.86, h / 2 - alto * 1.13, 0.035);
+        o.userData.sujecion.position.x = w * 0.2;
+        o.add(mano);
+        o.userData.animar = mano.userData.animar;
+      }
       poner(o, A.x0 + (i % col + 0.5) * cw, y - (Math.floor(i / col) + 0.5) * ch, Math.sin(i * 5 + 1) * 0.035, 0.5 + i * 0.17, { boton: true });
       enlazar(o, { texto: c.titulo, url: c.url });
     }
@@ -188,7 +195,7 @@ export async function componer(e, vertical, indice) {
       lista.slice(0, 3).forEach((f, i) => {
         if (!texturas[i]) return;
         const [cx, cy, fw, fh, giro] = hu[i], o = foto(f, texturas[i], w * fw, h * fh, i + indice);
-        poner(o, x0 + w * (0.5 + cx), y0 + h * (0.5 + cy), giro, 0.35 + i * 0.32, { alza: (lista.length === 3 ? [1, 0, 2][i] : i) * 0.088 });
+        poner(o, x0 + w * (0.5 + cx), y0 + h * (0.5 + cy), giro, 0.35 + i * 0.32, { alza: (lista.length === 3 ? [0, 2, 1][i] : i) * 0.088 });
       });
     }
   };

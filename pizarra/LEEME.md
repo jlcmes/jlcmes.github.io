@@ -11,6 +11,7 @@ la portada.
 | Textos, enlaces, fotos, imanes, orden de las paradas | `contenido.js` |
 | Colores, tamaño de la letra, velocidad, cámara | `ajustes.js` |
 | Las fotos | carpeta `fotos/` |
+| La baraja española | carpeta `cartas/` (SVG de 200 × 308) |
 | Los dibujos a rotulador | carpeta `dibujos/` (SVG de líneas, de 24 × 24) |
 | Lo que enseña la pantalla de la placa electrónica | `PANTALLAS`, en `js/placa.js` |
 | El tipo de letra | ver «Cambiar la letra» |

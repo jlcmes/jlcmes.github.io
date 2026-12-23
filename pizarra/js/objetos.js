@@ -186,6 +186,30 @@ export function ficha(trazos, w, h, n) {
   return g;
 }
 
+/* mano de cartas en abanico. «alto» es la altura de cada carta; el abanico gira
+   alrededor de (0, 0) y se abre un poco más cuando pasas por encima */
+export async function cartas(nombres, alto) {
+  const g = new T.Group(), w = alto * (200 / 308), giros = [];
+  const tx = await Promise.all(nombres.map((n) => cargarFoto(`cartas/${n}.svg`)));
+  tx.forEach((t, i) => {
+    if (!t) return;
+    const eje = new T.Group(), geo = cajaRedonda(w, alto, 0.012, alto * 0.055, 0.003), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let k = 0; k < p.count; k++) uv.setXY(k, p.getX(k) / w + 0.5, p.getY(k) / alto + 0.5);
+    const m = sombra(new T.Mesh(geo, conSol(std({ map: t, roughness: 0.45 }))));
+    m.position.y = alto * 0.78;
+    eje.position.z = i * 0.016;
+    eje.add(m); g.add(eje); giros.push(eje);
+  });
+  const n = giros.length;
+  let abre = 0;
+  g.userData.animar = (t, desde, encima) => {
+    abre += ((encima ? 1.2 : 1) - abre) * 0.12;
+    const k = Math.min(1, Math.max(0, (desde - 0.7) / 0.6)), s = 1 - Math.pow(1 - k, 3);
+    giros.forEach((e, i) => { e.rotation.z = -(i - (n - 1) / 2) * 0.43 * s * abre + Math.sin(t * 0.9 + i * 0.5) * 0.008; });
+  };
+  return g;
+}
+
 /* ---- rotulador: la punta está en el origen y el cuerpo sube por +y ---- */
 export function rotulador() {
   const g = new T.Group();
