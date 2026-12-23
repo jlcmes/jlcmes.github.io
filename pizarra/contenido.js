@@ -219,11 +219,10 @@ export const PARADAS = [
   },
 ];
 
-/* Textos del cartel final. El de espera («Borrando la pizarra…») y los de la barra de
+/* Botones de la última parada. El de espera («Borrando la pizarra…») y los de la barra de
    arriba están en _build/contenido.py, junto a los de la web clásica */
 export const TEXTOS = {
-  final: { es: 'Fin de la clase', en: 'Class dismissed', fr: 'Fin du cours' },
-  repetir: { es: 'Volver al principio', en: 'Back to the start', fr: 'Revenir au début' },
+  repetir: { es: 'Repetir clase 3D', en: 'Replay 3D class', fr: 'Revoir la classe 3D' },
   clasica: { es: 'Versión clásica', en: 'Classic version', fr: 'Version classique' },
 };
 

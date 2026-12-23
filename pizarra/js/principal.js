@@ -35,16 +35,15 @@ const secciones = PARADAS.map((e) => {
   s.append(d); rutas.append(s);
   return s;
 });
-const fin = document.createElement('section');
-fin.id = 'final';
-fin.innerHTML = '<div class="cierre"><p></p><a class="boton lleno" href="#hola"></a><a class="boton" href="clasica.html"></a></div>';
-fin.querySelector('p').textContent = TEXTOS.final;
-fin.querySelectorAll('a')[0].textContent = TEXTOS.repetir;
-fin.querySelectorAll('a')[1].textContent = TEXTOS.clasica;
-const legal = document.createElement('a');
-legal.className = 'aviso-legal'; legal.href = rutas.dataset.legal; legal.textContent = rutas.dataset.legalTexto;
-fin.firstChild.append(legal);
-rutas.append(fin);
+/* los botones de la última parada */
+const cierre = document.createElement('div');
+cierre.className = 'cierre';
+cierre.innerHTML = '<a class="boton lleno" href="#"></a><a class="boton" href="clasica.html"></a><a class="aviso-legal"></a>';
+cierre.children[0].textContent = TEXTOS.repetir;
+cierre.children[1].textContent = TEXTOS.clasica;
+cierre.children[2].textContent = rutas.dataset.legalTexto; cierre.children[2].href = rutas.dataset.legal;
+cierre.children[0].addEventListener('click', repetir);
+rutas.append(cierre);
 
 function sinPizarra(motivo) {
   console.warn('Pizarra 3D no disponible:', motivo);
@@ -140,7 +139,6 @@ async function montar(vertical) {
   const Ls = m.curva.getLengths(1600); m.largo = Ls[1600];
   const sitio = marcas.map((k) => Ls[Math.round((k / (pts.length - 1)) * 1600)]);
   m.aparca = PARADAS.map((e, i) => sitio[Math.max(0, esTele(e) ? NC - 1 : CASILLA[i])]);   // en la tele, el robot espera
-  m.aparca.push(m.largo);
   const linea = m.curva.getSpacedPoints(Math.round(m.largo * 16)), tr = { p: linea.flatMap((v) => [v.x, v.y]), r: 0.03, color: 'verde' };
   m.camino = crearTinta([{ trazos: [tr], ini: 0, dur: m.largo }]);
   m.camino.position.z = 0.004; m.camino.renderOrder = 1; m.grupo.add(m.camino);
@@ -209,26 +207,25 @@ function ancla(l, i) {
 let ancho = 1, alto = 1, encuadres = [];
 function encuadrar() {
   const m = mundo, asp = ancho / alto, tan = Math.tan((camara.fov * Math.PI) / 360), barra = 58 / alto;
-  const dist = (w, h) => Math.max(h / (2 * tan * (1 - barra)), w / (2 * tan * asp));
+  /* abajo: parte de la pantalla que tapan los botones; solo en la última parada */
+  const dist = (w, h, abajo = 0) => Math.max(h / (2 * tan * (1 - barra - abajo)), w / (2 * tan * asp));
   encuadres = m.paradas.map((p, i) => {
-    if (p.marco) { const d = dist(p.marco.w, p.marco.h); return { x: p.cx, y: p.cy + p.marco.dy + tan * d * barra, d, yaw: -M.giroCamara * (m.vertical ? 0.4 : 1.1), pit: 0.02 }; }
-    const d = dist(m.V.w * (m.vertical ? 1.0 : 1.02), m.V.h * 1.02);
-    return { x: p.cx, y: p.cy + tan * d * barra, d, yaw: (i % 2 ? 1 : -1) * M.giroCamara * (m.vertical ? 0.55 : 1), pit: 0.035 };
+    const abajo = i === N - 1 ? (cierre.offsetHeight + 14) / alto : 0, tele = p.marco;
+    const d = tele ? dist(tele.w, tele.h, abajo) : dist(m.V.w * (m.vertical ? 1.0 : 1.02), m.V.h * 1.02, abajo);
+    const y = p.cy + (tele ? tele.dy : 0) + tan * d * (barra - abajo);
+    return tele ? { x: p.cx, y, d, yaw: -M.giroCamara * (m.vertical ? 0.4 : 1.1), pit: 0.02 }
+      : { x: p.cx, y, d, yaw: (i % 2 ? 1 : -1) * M.giroCamara * (m.vertical ? 0.55 : 1), pit: 0.035 };
   });
+  /* el aula entera, de donde sale el vuelo de entrada. En el móvil la pizarra va arriba y debajo se ve la clase */
   const dF = dist(m.W * 1.1, m.H * 1.1);
-  if (m.vertical) {                                    // en el móvil la pizarra entera sale pequeña: va arriba y debajo se ve la clase
-    encuadres.push({ x: 0, y: -tan * dF * 0.3, d: dF, yaw: 0.05, pit: 0.13 });
-    m.aula = { x: 0.6, y: -tan * dF * 0.32, d: dF * 1.1, yaw: 0.2, pit: 0.15 };
-  } else {
-    encuadres.push({ x: -0.8, y: -m.H * 0.075, d: dF * 1.06, yaw: -0.2, pit: 0.05 });
-    m.aula = { x: 2.4, y: -m.H * 0.13, d: dF * 1.22, yaw: 0.42, pit: 0.09 };
-  }
+  m.aula = m.vertical ? { x: 0.6, y: -tan * dF * 0.32, d: dF * 1.1, yaw: 0.2, pit: 0.15 }
+    : { x: 2.4, y: -m.H * 0.13, d: dF * 1.22, yaw: 0.42, pit: 0.09 };
   aula.mesas.position.z = Math.max(0, dF - 34);
 }
 const mezcla = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, d: a.d + (b.d - a.d) * k, yaw: a.yaw + (b.yaw - a.yaw) * k, pit: a.pit + (b.pit - a.pit) * k });
 function poseEn(s) {
-  const i = Math.min(Math.floor(s), N - 1), f = s - i, k = suave((f - 0.12) / 0.78), e = mezcla(encuadres[i], encuadres[i + 1], k);
-  if (i < N - 1) {                                    // al viajar se aleja un poco y mira hacia donde va
+  const i = Math.max(0, Math.min(Math.floor(s), N - 2)), f = s - i, k = suave((f - 0.12) / 0.78), e = mezcla(encuadres[i], encuadres[Math.min(i + 1, N - 1)], k);
+  if (f > 0 && f < 1) {                                 // al viajar se aleja un poco y mira hacia donde va
     const o = Math.sin(k * Math.PI);
     const lejos = Math.hypot(encuadres[i + 1].x - encuadres[i].x, encuadres[i + 1].y - encuadres[i].y) / e.d;
     e.d *= 1 + o * lim(lejos * 0.25, 0.22, 0.9); e.pit += o * 0.05;
@@ -248,7 +245,7 @@ export function fotograma(dt) {
   reloj.t += dt; const t = reloj.t;
   uBrisa.value = fijo ? 0 : t;
   if (vuelo < 1) vuelo = fijo ? 1 : Math.min(1, vuelo + dt / M.entrada);
-  pos.meta = lim((scrollY - secciones[0].offsetTop) / paso(), 0, N);
+  pos.meta = lim((scrollY - secciones[0].offsetTop) / paso(), 0, N - 1);
   if (fijo) pos.s = Math.round(pos.meta);
   else pos.s += (pos.meta - pos.s) * (1 - Math.exp(-dt * M.suavidad));
   if (Math.abs(pos.meta - pos.s) < 0.0004) pos.s = pos.meta;
@@ -277,7 +274,7 @@ export function fotograma(dt) {
   sol.position.copy(sol.target.position).add(v1.set(0.5, 0.62, 0.9).normalize().multiplyScalar(60));
 
   /* robot y su línea */
-  const i = Math.min(Math.floor(pos.s), N - 1), f = pos.s - i;
+  const i = Math.max(0, Math.min(Math.floor(pos.s), N - 2)), f = pos.s - i;
   const u = m.aparca[i] + (m.aparca[i + 1] - m.aparca[i]) * suave((f - 0.04) / 0.86), k = lim(u / m.largo, 0, 1);
   m.curva.getPointAt(k, v1); m.curva.getTangentAt(k, v2);
   robot.grupo.position.set(v1.x, v1.y, 0.012);
@@ -297,7 +294,7 @@ export function fotograma(dt) {
     P.tinta.visible = P.t >= 0;
     if (P.t >= 0) P.tinta.poner(P.t - LLEGA);
     if (Math.abs(pos.s - P.i) < 0.5) activa = P;
-    const ver = Math.abs(pos.s - P.i) < 1.6 || pos.s > N - (TELE === N - 1 ? 1.95 : 1.05);   // camino de la tele se cruza toda la pizarra
+    const ver = Math.abs(pos.s - P.i) < 1.6 || (TELE === N - 1 && pos.s > N - 1.95);   // camino de la tele se cruza toda la pizarra
     for (const o of P.objetos) {
       const lt = P.t - o.ini;
       o.piv.visible = lt > 0 && ver;
@@ -314,8 +311,6 @@ export function fotograma(dt) {
       if (ti) ti.poner(Math.max(0, lt));
     }
   }
-
-  if (pos.s > N - 0.5) activa = m.paradas[N - 1];
 
   /* rotulador: sigue la tinta de la parada en la que estás y, al acabar, vuelve a la
      bandeja por el aire. Así nunca se queda en el camino del robot */
@@ -355,7 +350,7 @@ export function fotograma(dt) {
     }
     l.a.style.cssText = `transform:translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px);width:${(x1 - x0).toFixed(1)}px;height:${(y1 - y0).toFixed(1)}px`;
   }
-  doc.classList.toggle('en-final', pos.s > N - 0.35);
+  doc.classList.toggle('en-final', pos.s > N - 1.3);
   doc.classList.toggle('empezado', pos.s > 0.15);
   apuntaIdiomas();
   render.render(escena, camara);
@@ -408,7 +403,7 @@ function interaccion() {
   }
   addEventListener('keydown', (ev) => {
     const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[ev.key];
-    if (d && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ir(lim(Math.round(pos.meta) + d, 0, N)); }
+    if (d && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ir(lim(Math.round(pos.meta) + d, 0, N - 1)); }
   });
 }
 
@@ -421,17 +416,27 @@ function llegada() {
   return como === 'back_forward' || como === 'reload' ? recuerda() : parada(location.hash);
 }
 history.scrollRestoration = 'manual';
-addEventListener('pagehide', () => recuerda(Math.min(N, Math.round(pos.meta))));
+addEventListener('pagehide', () => recuerda(Math.round(pos.meta)));
 /* los enlaces a un trozo de esta página viajan por la pizarra */
 document.addEventListener('click', (ev) => {
-  const a = ev.target.closest('a[href^="#"]'), i = a ? parada(a.hash) : -1;
+  const a = !ev.defaultPrevented && ev.target.closest('a[href^="#"]'), i = a ? parada(a.hash) : -1;
   if (i >= 0) { ev.preventDefault(); ir(i); }
 });
+/* repetir la clase: se borra la pizarra y se vuelve a entrar por el aula */
+function repetir(ev) {
+  ev.preventDefault();
+  doc.classList.add('cargando');
+  setTimeout(() => {
+    ir(0, true); pos.s = pos.meta = 0; vuelo = 0;
+    for (const P of mundo.paradas) P.t = -1;
+    doc.classList.remove('cargando');
+  }, quieto.matches ? 0 : 900);
+}
 /* al cambiar de idioma sigues en la misma parada */
 const idiomas = [...document.querySelectorAll('.idiomas a')].map((a) => [a, a.getAttribute('href')]);
 let enIdioma = 0;
 function apuntaIdiomas() {
-  const i = Math.min(N - 1, Math.round(pos.meta));
+  const i = Math.round(pos.meta);
   if (i === enIdioma) return;
   enIdioma = i;
   for (const [a, href] of idiomas) a.setAttribute('href', i ? `${href}#${PARADAS[i].id}` : href);
