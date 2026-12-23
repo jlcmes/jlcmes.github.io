@@ -1,6 +1,7 @@
 /* La televisión del aula: pasa las fotos de una en una, con un fundido, y su luz
    se refleja un poco en la pared. */
 import * as T from './three.min.js';
+import { recurso } from './base.js';
 import { cajaRedonda, cargarFoto, fundir, plastico } from './objetos.js';
 
 const COMUN = `
@@ -61,7 +62,7 @@ export function crearTele({ fotos, segundos = 4 }, w, xc = -w * 0.3) {   // xc: 
   /* las fotos se piden de una en una, para no retrasar la entrada */
   (async () => {
     for (const [i, f] of fotos.entries()) {
-      listas[i] = await cargarFoto(f.archivo.includes('/') ? f.archivo : 'fotos/' + f.archivo);
+      listas[i] = await cargarFoto(recurso(f.archivo.includes('/') ? f.archivo : 'fotos/' + f.archivo));
       if (listas[i] && act < 0) { act = i; u.tA.value = listas[i]; encaja(u.vA, i, 1); }
     }
   })();

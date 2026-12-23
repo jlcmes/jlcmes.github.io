@@ -2,7 +2,7 @@
 """Contenido de la web y del CV en los tres idiomas.
 
 Edita este archivo y ejecuta `python3 _build/build.py` para regenerar
-index.html, en/, fr/, cv.html y los PDF del CV.
+index.html, clasica.html, en/, fr/, cv.html y los PDF del CV.
 """
 
 NOMBRE = "José Luis Cebrián Márquez"
@@ -41,9 +41,13 @@ T = {
     "nav_trayectoria": {"es": "Trayectoria", "en": "Experience", "fr": "Parcours"},
     "nav_cv": {"es": "CV", "en": "Résumé", "fr": "CV"},
     "nav_contacto": {"es": "Contacto", "en": "Contact", "fr": "Contact"},
-    # Botón de la pizarra 3D: solo aparece en los idiomas que estén aquí
-    "btn_pizarra": {"es": "Hazlo divertido"},
-    "btn_pizarra_que": {"es": "Mis proyectos en una pizarra 3D"},
+    # Botón de la web clásica que lleva a la clase en 3D
+    "btn_pizarra": {"es": "Visita mi clase 3D", "en": "Visit my 3D classroom", "fr": "Visitez ma classe en 3D"},
+    "btn_pizarra_que": {"es": "Mis proyectos en una pizarra", "en": "My projects on a whiteboard", "fr": "Mes projets sur un tableau blanc"},
+    # Portada en 3D: lo que no está en pizarra/contenido.js
+    "nav_clasica": {"es": "Clásica", "en": "Classic", "fr": "Classique"},
+    "btn_clasica": {"es": "Versión clásica", "en": "Classic version", "fr": "Version classique"},
+    "espera_3d": {"es": "Borrando la pizarra…", "en": "Wiping the board…", "fr": "On efface le tableau…"},
     "btn_cv": {"es": "Ver currículum", "en": "View résumé", "fr": "Voir le CV"},
     "btn_pdf": {"es": "Descargar PDF", "en": "Download PDF", "fr": "Télécharger le PDF"},
     "btn_imprimir": {"es": "Imprimir", "en": "Print", "fr": "Imprimer"},
@@ -274,7 +278,7 @@ IDIOMAS_CV = {
 # ---------------------------------------------------------------- proyectos
 DESTACADOS = [
     {
-        "nombre": "Corrector Hoja de Burbujas",
+        "nombre": {"es": "Corrector Hoja de Burbujas", "en": "Bubble Sheet Grader", "fr": "Correcteur de feuilles QCM"},
         "icono": "burbujas",
         "etiquetas": ["JavaScript", "OMR", "Python"],
         "texto": {

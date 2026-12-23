@@ -93,13 +93,13 @@ p { margin: 0 0 1em; }
 
 /* botón de la pizarra 3D: una pizarra pequeña que se escribe sola y, al pulsarla,
    crece hasta ocupar la pantalla (transición entre páginas, sin JavaScript) */
-@view-transition { navigation: auto; }
 .a-pizarra { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 2rem 0 0; }
 .a-pizarra span { color: var(--tinta-2); font-size: 1rem; }
 .a-pizarra a { display: block; padding: .55rem .95rem .5rem; color: #16181b; background: linear-gradient(112deg, #eceeec 0 34%, #fcfcf9 34.5% 62%, #eceeec 62.5%);
   border: 5px solid #2c463a; border-radius: 5px; box-shadow: 0 2px 3px rgba(0,0,0,.18), 0 10px 22px rgba(0,0,0,.14); view-transition-name: pizarra; transition: transform .2s, box-shadow .2s; }
 .a-pizarra a:hover, .a-pizarra a:focus-visible { color: #0b6a55; transform: rotate(-1.5deg) scale(1.04); box-shadow: 0 3px 4px rgba(0,0,0,.2), 0 16px 30px rgba(0,0,0,.2); }
-.a-pizarra svg { display: block; width: auto; height: 2.45rem; vertical-align: 0; }
+.a-pizarra a { max-width: 100%; }
+.a-pizarra svg { display: block; width: auto; height: auto; max-width: 100%; max-height: 2.45rem; vertical-align: 0; }
 .a-pizarra path { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .a-pizarra path { animation: escribir .16s linear calc(.5s + var(--i) * .062s) backwards; }
@@ -122,7 +122,7 @@ p { margin: 0 0 1em; }
 .botonera a:hover, .botonera a:focus-visible { background: var(--acento); color: var(--papel);
   transform: scale(1.07) rotate(-4deg); box-shadow: 0 0 0 1px var(--acento), 0 6px 16px color-mix(in srgb, var(--acento) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .botonera a:hover { transform: none; } }
-@media (max-width: 420px) { .botonera { gap: .45rem; } .botonera a { width: 50px; height: 50px; } .botonera a.con-texto { padding: 0 1rem 0 .85rem; } }
+@media (max-width: 420px) { .botonera { gap: .4rem; } .botonera a { width: 47px; height: 47px; } .botonera a.con-texto { padding: 0 .9rem 0 .75rem; } }
 
 /* secciones */
 .bloque { padding-top: 3.5rem; padding-bottom: 3rem; border-top: 1px solid var(--linea); }

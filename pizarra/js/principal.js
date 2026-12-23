@@ -1,8 +1,8 @@
 /* Monta la pizarra y mueve la cámara, el robot y el rotulador con el scroll. */
 import * as T from './three.min.js';
-import { PARADAS, TEXTOS } from '../contenido.js';
+import { ANTES, PARADAS, TEXTOS, enlace, recurso } from './base.js';
 import { CELDA, COLOR, MOVIMIENTO as M, PROPORCION } from '../ajustes.js';
-import { cargarLetra, crearTinta, escribir, subrayado } from './tinta.js';
+import { cargarLetra, crearTinta, escribir, medir, subrayado } from './tinta.js';
 import { componer } from './componer.js';
 import { crearAula } from './aula.js';
 import { crearRobot } from './robot.js';
@@ -37,10 +37,13 @@ const secciones = PARADAS.map((e) => {
 });
 const fin = document.createElement('section');
 fin.id = 'final';
-fin.innerHTML = '<div class="cierre"><p></p><a class="boton lleno" href="#hola"></a><a class="boton" href="../index.html"></a></div>';
+fin.innerHTML = '<div class="cierre"><p></p><a class="boton lleno" href="#hola"></a><a class="boton" href="clasica.html"></a></div>';
 fin.querySelector('p').textContent = TEXTOS.final;
 fin.querySelectorAll('a')[0].textContent = TEXTOS.repetir;
-fin.querySelectorAll('a')[1].textContent = TEXTOS.volver;
+fin.querySelectorAll('a')[1].textContent = TEXTOS.clasica;
+const legal = document.createElement('a');
+legal.className = 'aviso-legal'; legal.href = rutas.dataset.legal; legal.textContent = rutas.dataset.legalTexto;
+fin.firstChild.append(legal);
 rutas.append(fin);
 
 function sinPizarra(motivo) {
@@ -50,7 +53,7 @@ function sinPizarra(motivo) {
   PARADAS.forEach((e, i) => {
     const d = secciones[i].querySelector('.texto');
     for (const l of [...(e.enlaces || []), ...(e.tarjetas || []).map((t) => ({ texto: t.titulo, url: t.url }))]) {
-      const a = document.createElement('a'); a.href = l.url; a.textContent = l.texto; a.className = 'boton'; d.append(a);
+      const a = document.createElement('a'); a.href = enlace(l.url); a.textContent = l.texto; a.className = 'boton'; d.append(a);
     }
   });
 }
@@ -171,7 +174,7 @@ async function ponerTele(m, e, i, x, w) {
   const h = (w * 9) / 16, v = m.vertical, y = m.suelo + (v ? 14.6 : 10.2), g = new T.Group(), tele = crearTele(e, w, v ? 0 : undefined);
   const en = e.enlaces || [], lado = v ? 3.7 : 2.9, mitad = Math.ceil(en.length / 2);
   g.position.set(x, y, aula.fondo + 0.05); m.grupo.add(g); g.add(tele);
-  const tam = v ? 1.75 : 1.05, t = escribir(e.titulo, { x: 0, y: 0, tam, centro: true, grosor: 1.1 });
+  const tam = Math.min(v ? 1.75 : 1.05, (w * 0.8) / medir(e.titulo, 1)), t = escribir(e.titulo, { x: 0, y: 0, tam, centro: true, grosor: 1.1 });
   const cw = t.w + tam * 1.1, ch = t.h + tam * 0.4, base = h / 2 + 0.42 + (v && en.length ? lado + 0.45 : 0), cy = base + ch / 2, c = cartel(cw, ch);
   c.position.set(0, cy, 0.12); g.add(c);          // por delante del cable
   for (const q of t.trazos) for (let k = 1; k < q.p.length; k += 2) q.p[k] += cy + t.h / 2;
@@ -195,7 +198,7 @@ async function ponerTele(m, e, i, x, w) {
    abrir en otra pestaña y los lectores de pantalla */
 function ancla(l, i) {
   const a = document.createElement('a');
-  a.href = l.url; a.className = 'ancla'; a.setAttribute('aria-label', l.texto);
+  a.href = enlace(l.url); a.className = 'ancla'; a.setAttribute('aria-label', l.texto);
   if (/^http/.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; }
   a.addEventListener('focus', () => { if (a.matches(':focus-visible') && Math.abs(pos.s - i) > 0.5) ir(i); });
   secciones[i].append(a);
@@ -205,7 +208,7 @@ function ancla(l, i) {
 /* ---- cámara ---- */
 let ancho = 1, alto = 1, encuadres = [];
 function encuadrar() {
-  const m = mundo, asp = ancho / alto, tan = Math.tan((camara.fov * Math.PI) / 360), barra = 52 / alto;
+  const m = mundo, asp = ancho / alto, tan = Math.tan((camara.fov * Math.PI) / 360), barra = 58 / alto;
   const dist = (w, h) => Math.max(h / (2 * tan * (1 - barra)), w / (2 * tan * asp));
   encuadres = m.paradas.map((p, i) => {
     if (p.marco) { const d = dist(p.marco.w, p.marco.h); return { x: p.cx, y: p.cy + p.marco.dy + tan * d * barra, d, yaw: -M.giroCamara * (m.vertical ? 0.4 : 1.1), pit: 0.02 }; }
@@ -235,7 +238,7 @@ function poseEn(s) {
 }
 const pos = { s: 0, meta: 0 };
 let vuelo = 0;                                         // 0 = en el aula, 1 = delante de la pizarra
-export function ir(i, brusco) { scrollTo({ top: secciones[0].offsetTop + i * paso(), behavior: brusco || quieto.matches ? 'auto' : 'smooth' }); }
+export function ir(i, brusco) { scrollTo({ top: secciones[0].offsetTop + i * paso(), behavior: brusco || quieto.matches ? 'instant' : 'smooth' }); }
 const paso = () => secciones[1].offsetTop - secciones[0].offsetTop;
 
 /* ---- un fotograma ---- */
@@ -354,6 +357,7 @@ export function fotograma(dt) {
   }
   doc.classList.toggle('en-final', pos.s > N - 0.35);
   doc.classList.toggle('empezado', pos.s > 0.15);
+  apuntaIdiomas();
   render.render(escena, camara);
 }
 
@@ -408,6 +412,31 @@ function interaccion() {
   });
 }
 
+/* ---- ir y volver ---- */
+const parada = (hash) => { const id = hash.slice(1); return secciones.findIndex((s) => s.id === (ANTES[id] || id)); };
+const recuerda = (v) => { try { return v === undefined ? +sessionStorage.getItem('parada') : sessionStorage.setItem('parada', v); } catch { return 0; } };
+/* si vuelves atrás o recargas, sigues donde estabas; si no, manda el #trozo de la dirección */
+function llegada() {
+  const como = performance.getEntriesByType('navigation')[0]?.type;
+  return como === 'back_forward' || como === 'reload' ? recuerda() : parada(location.hash);
+}
+history.scrollRestoration = 'manual';
+addEventListener('pagehide', () => recuerda(Math.min(N, Math.round(pos.meta))));
+/* los enlaces a un trozo de esta página viajan por la pizarra */
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest('a[href^="#"]'), i = a ? parada(a.hash) : -1;
+  if (i >= 0) { ev.preventDefault(); ir(i); }
+});
+/* al cambiar de idioma sigues en la misma parada */
+const idiomas = [...document.querySelectorAll('.idiomas a')].map((a) => [a, a.getAttribute('href')]);
+let enIdioma = 0;
+function apuntaIdiomas() {
+  const i = Math.min(N - 1, Math.round(pos.meta));
+  if (i === enIdioma) return;
+  enIdioma = i;
+  for (const [a, href] of idiomas) a.setAttribute('href', i ? `${href}#${PARADAS[i].id}` : href);
+}
+
 /* ---- arranque ---- */
 let calidad = Math.min(devicePixelRatio || 1, 2), montando = false;
 async function medida() {
@@ -431,10 +460,10 @@ async function medida() {
 
 async function empezar() {
   try { preparar(); } catch (e) { return sinPizarra(e); }
-  await cargarLetra('letra.json');
+  await cargarLetra(recurso('letra.json'));
   await medida();
   interaccion();
-  const h = secciones.findIndex((s) => '#' + s.id === location.hash);
+  const h = llegada();
   if (h > 0) { ir(h, true); pos.s = h; vuelo = 1; }
   new ResizeObserver(() => medida()).observe(lienzo);
   await render.compileAsync(escena, camara);
@@ -456,3 +485,4 @@ async function empezar() {
   });
 }
 empezar().catch(sinPizarra);
+if (window.revisando && location.search !== '?prueba') import('./revisar.js');

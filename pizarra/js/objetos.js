@@ -2,6 +2,7 @@
    y el rotulador. Cada función devuelve un grupo de three.js mirando hacia +z. */
 import * as T from './three.min.js';
 import { COLOR, LETRA, TINTA } from '../ajustes.js';
+import { recurso } from './base.js';
 import { conSol } from './luz.js';
 import { crearTinta, escribir, medir } from './tinta.js';
 
@@ -162,7 +163,7 @@ function telefono(g, t, w, a) {
 /* ---- notas adhesivas y fichas ---- */
 /* un SVG de iconos/ como si estuviera pintado con rotulador */
 async function pintura(nombre) {
-  const im = new Image(); im.src = `iconos/${nombre}.svg`;
+  const im = new Image(); im.src = recurso(`iconos/${nombre}.svg`);
   try { await im.decode(); } catch { return null; }
   const c = document.createElement('canvas'), x = c.getContext('2d'), n = 256, m = 10;
   c.width = c.height = n;
@@ -220,7 +221,7 @@ export function cartel(w, h) {
    alrededor de (0, 0) y se abre un poco más cuando pasas por encima */
 export async function cartas(nombres, alto) {
   const g = new T.Group(), w = alto * (200 / 308), giros = [];
-  const tx = await Promise.all(nombres.map((n) => cargarFoto(`cartas/${n}.svg`)));
+  const tx = await Promise.all(nombres.map((n) => cargarFoto(recurso(`cartas/${n}.svg`))));
   tx.forEach((t, i) => {
     if (!t) return;
     const eje = new T.Group(), geo = cajaRedonda(w, alto, 0.012, alto * 0.055, 0.003), p = geo.attributes.position, uv = geo.attributes.uv;

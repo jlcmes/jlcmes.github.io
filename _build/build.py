@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Genera la web (index.html, en/, fr/) y el CV (cv.html y PDF) desde contenido.py.
+"""Genera la portada en 3D (index.html, en/, fr/), la web clásica (clasica.html), el CV (cv.html y PDF)
+y las páginas sueltas desde contenido.py. Los textos de la 3D están en pizarra/contenido.js.
 
 Uso:
     python3 _build/build.py          # HTML
@@ -128,6 +129,7 @@ def cabecera_html(lang, pagina, titulo, descripcion):
   <meta name="theme-color" content="#f6f3ee">
   <link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="{p}assets/fonts/Roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@view-transition {{ navigation: auto; }}</style>
   <link rel="stylesheet" href="{p}assets/site.css">
 </head>
 """
@@ -146,21 +148,27 @@ def barra(lang, pagina, volver=None):
     """Cabecera común a todas las páginas. volver: ruta (relativa a la raíz) de la flecha de volver."""
     p = prefijo(lang)
     inicio = p + ruta(lang)
-    ancla = "" if pagina == "index.html" and volver is None else inicio
+    ancla = "" if pagina in ("index.html", "clasica.html") else inicio
     flecha = ""
     if volver:
-        flecha = (f'<a class="volver" href="{p}{volver}" aria-label="{e(t("btn_volver", lang))}" '
+        # si se vuelve a la portada y se venía de ella (o de la clásica), se vuelve justo al mismo sitio
+        atras = ""
+        if "index.html" in volver:
+            atras = (' onclick="const r=document.referrer.split(/[?#]/)[0];if(r.startsWith(location.origin)'
+                     '&amp;&amp;/(\\/|index\\.html|clasica\\.html)$/.test(r)){history.back();return false}"')
+        flecha = (f'<a class="volver" href="{p}{volver}"{atras} aria-label="{e(t("btn_volver", lang))}" '
                   f'title="{e(t("btn_volver", lang))}">{ICONOS["atras"]}</a>')
+    clasica = f"""      <a class="siempre" href="{p}{ruta(lang, 'clasica.html')}">{t('nav_clasica', lang)}</a>\n""" if pagina == "index.html" else ""
     return f"""<header class="barra no-imprimir">
   <div class="envoltorio barra-in">
     <a class="marca" href="{inicio}">jlcmes</a>
     <nav class="menu" aria-label="Menú">
       <a href="{ancla}#proyectos">{t('nav_proyectos', lang)}</a>
       <a href="{ancla}#trayectoria">{t('nav_trayectoria', lang)}</a>
-      <a class="siempre" href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
+{clasica}      <a class="siempre" href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
       <a href="#contacto">{t('nav_contacto', lang)}</a>
     </nav>
-    {selector_idioma(lang, pagina if pagina in ("index.html", "cv.html") else "index.html")}
+    {selector_idioma(lang, pagina if pagina in ("index.html", "clasica.html", "cv.html") else "index.html")}
     {flecha}
   </div>
 </header>
@@ -217,11 +225,35 @@ def a_mano(texto, tam=34, grosor=2.3):
 
 
 def boton_pizarra(lang):
-    """Botón que lleva a la pizarra 3D. Solo sale en los idiomas que tengan texto en T["btn_pizarra"]."""
-    texto = T["btn_pizarra"].get(lang)
-    if not texto:
-        return ""
-    return f'<p class="a-pizarra"><a href="{prefijo(lang)}pizarra/" aria-label="{e(texto)}: {e(T["btn_pizarra_que"][lang])}">{a_mano(texto)}</a><span>{e(T["btn_pizarra_que"][lang])}</span></p>'
+    """Botón de la web clásica que lleva a la clase en 3D."""
+    texto, que = t("btn_pizarra", lang), t("btn_pizarra_que", lang)
+    return (f'<p class="a-pizarra"><a href="{prefijo(lang)}{ruta(lang)}" aria-label="{e(texto)}: {e(que)}">{a_mano(texto)}</a>'
+            f'<span>{e(que)}</span></p>')
+
+
+# ------------------------------------------------------------------ portada: la clase en 3D
+def pagina_3d(lang):
+    """Solo el armazón: el contenido lo escribe pizarra/js/principal.js con lo que hay en pizarra/contenido.js."""
+    p = prefijo(lang)
+    cab = cabecera_html(lang, "index.html", t("titulo_web", lang), t("descripcion", lang))
+    cab = cab.replace(f'<html lang="{lang}">', f'<html lang="{lang}" class="cargando">')
+    cab = cab.replace("</head>", f"""  <link rel="preload" href="{p}pizarra/letra.json" as="fetch" crossorigin>
+  <link rel="modulepreload" href="{p}pizarra/js/three.min.js">
+  <link rel="stylesheet" href="{p}pizarra/estilo.css" blocking="render">
+  <noscript><meta http-equiv="refresh" content="0; url=clasica.html"></noscript>
+</head>""")
+    return cab + f"""<body class="clase-3d">
+<a class="saltar" href="clasica.html">{t('btn_clasica', lang)}</a>
+{barra(lang, 'index.html')}
+<canvas id="escena" aria-hidden="true"></canvas>
+<h1 class="oculto">{e(NOMBRE)}. {e(t('rol', lang))}</h1>
+<p class="espera" role="status">{e(t('espera_3d', lang))}</p>
+<main id="recorrido" data-legal="{p}avisolegal.html" data-legal-texto="{e(t('aviso_legal', lang))}"></main>
+<script src="{p}pizarra/js/vigilar.js"></script>
+<script type="module" src="{p}pizarra/js/principal.js" onerror="fallo('No se ha podido cargar la pizarra', 'Falta algún archivo de la carpeta pizarra/js')"></script>
+</body>
+</html>
+"""
 
 
 # ------------------------------------------------------------------ web
@@ -243,10 +275,10 @@ def carrusel(lang):
 
 def pagina_web(lang):
     p = prefijo(lang)
-    out = [cabecera_html(lang, "index.html", t("titulo_web", lang), t("descripcion", lang))]
+    out = [cabecera_html(lang, "clasica.html", f"{t('titulo_web', lang)} · {t('btn_clasica', lang)}", t("descripcion", lang))]
     out.append(f"""<body>
 <a class="saltar" href="#principal">↓</a>
-{barra(lang, 'index.html')}
+{barra(lang, 'clasica.html')}
 <main id="principal">
 {carrusel(lang)}
 <section id="inicio" class="hero envoltorio">
@@ -472,7 +504,8 @@ def paginas_sueltas():
 
 def main():
     for lang in IDIOMAS:
-        escribir(ruta(lang), pagina_web(lang))
+        escribir(ruta(lang), pagina_3d(lang))
+        escribir(ruta(lang, "clasica.html"), pagina_web(lang))
         escribir(ruta(lang, "cv.html"), pagina_cv(lang))
     paginas_sueltas()
     if "--pdf" in sys.argv:

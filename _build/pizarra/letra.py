@@ -21,7 +21,7 @@ ALTURA_X = 400    # todas las letras se igualan a esta altura de la «x»: así 
 EM = 420          # tamaño al que se dibuja cada letra para seguir su línea central
 CARACTERES = (
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-    "ÁÉÍÓÚÜÑÇáéíóúüñçàèò.,:;!¡?¿()[]{}<>/\\|-–_+*=#@&%'\"·ºª€"
+    "ÁÉÍÓÚÜÑÇáéíóúüñçàèòÀÈÊÂÎÔÛâêîôûëïùœ«»’….,:;!¡?¿()[]{}<>/\\|-–_+*=#@&%'\"·ºª€"
 )
 
 

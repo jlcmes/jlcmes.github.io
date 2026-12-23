@@ -3,12 +3,13 @@
    cabe, la letra se hace un poco más pequeña hasta que cabe. */
 import { CELDA, COLOR, LETRA } from '../ajustes.js';
 import { dibujar, escribir, flecha, leerDibujo, medir, raya, rodeo, subrayado } from './tinta.js';
+import { recurso } from './base.js';
 import { cargarFoto, cartas, etiqueta, ficha, foto, nota } from './objetos.js';
 import { crearPlaca } from './placa.js';
 
 const grosor = (tam) => tam * LETRA.grosor;
 const dibujos = {};
-const dibujo = (n) => (dibujos[n] ||= leerDibujo(`dibujos/${n}.svg`));
+const dibujo = (n) => (dibujos[n] ||= leerDibujo(recurso(`dibujos/${n}.svg`)));
 
 /* huecos para 1, 2 o 3 fotos: centro, tamaño y giro, de 0 a 1 dentro del área */
 const HUECOS = {
@@ -40,6 +41,8 @@ export async function componer(e, vertical, indice) {
 
   /* título + subtítulo; devuelve la y donde acaba */
   const cabecera = (x, y, ancho, k = 1, escribe = true) => {
+    k = Math.min(k, ancho / Math.max(...e.titulo.split(' ').map((p) => medir(p, L.titulo) * 1.03)));   // que quepa la palabra más larga
+    while (k > 0.78 && escribir(e.titulo, { tam: L.titulo * k, ancho }).lineas > 2) k -= 0.02;               // y en dos renglones, si se puede
     const t = escribir(e.titulo, { x, y, tam: L.titulo * k, ancho, grosor: 1.12, interlinea: 1.02 });
     let yy = y - t.h - L.titulo * k * 0.02;
     if (escribe) {
@@ -88,7 +91,7 @@ export async function componer(e, vertical, indice) {
     const cw = A.w / col, ch = (y - A.y0) / filas;
     e.grupos.forEach((g, i) => {
       const x0 = A.x0 + (i % col) * cw, y0 = y - Math.floor(i / col) * ch, ancho = cw - 0.14;
-      const tn = L.texto * (vertical ? 1.15 : 1.25);
+      const tn = Math.min(L.texto * (vertical ? 1.15 : 1.25), (cw - 0.24) / medir(g.nombre, 1));
       const t = escribir(g.nombre, { x: x0, y: y0, tam: tn, grosor: 1.15 });
       tinta([...t.trazos, ...subrayado(x0, y0 - t.h + tn * 0.06, t.w, g.color === 'amarillo' ? 'negro' : g.color, 0.014)], 0.3);
       let k = 1.45, sitio;
@@ -143,10 +146,11 @@ export async function componer(e, vertical, indice) {
     if (vertical) {
       const y = cabecera(A.x0, A.y1, e.enlaces ? A.w - nw - 0.05 : A.w) - 0.02, y0 = A.y0 + 0.05, x = A.x0 + 0.12, p = (y - y0) / n;
       tinta(flecha(x, y, x, y0 + 0.02, 0.004, e.color, 0.02), 0.4);
+      const cabe = A.x1 - 0.06 - (x + 0.24), kt = Math.min(1, ...e.hitos.map((h) => (cabe - 0.14) / (medir(h.fecha, L.sub * 1.1) + medir(h.titulo, L.texto * 1.12))));
       e.hitos.forEach((h, i) => {
         const yy = y - p * (i + 0.1);
-        const f = escribir(h.fecha, { x: x + 0.24, y: yy, tam: L.sub * 1.1, color: 'rojo', grosor: 1.1 });
-        const t = escribir(h.titulo, { x: x + 0.24 + f.w + 0.14, y: yy, tam: L.texto * 1.12, grosor: 1.1 });
+        const f = escribir(h.fecha, { x: x + 0.24, y: yy, tam: L.sub * 1.1 * kt, color: 'rojo', grosor: 1.1 });
+        const t = escribir(h.titulo, { x: x + 0.24 + f.w + 0.14, y: yy, tam: L.texto * 1.12 * kt, grosor: 1.1 });
         const d = escribir(h.texto, { x: x + 0.24, y: yy - f.h, tam: L.texto * 0.95, ancho: A.w - 0.4 });
         tinta([...rodeo(x, yy - 0.12, 0.15, 0.15, e.color, 0.02), ...f.trazos, ...t.trazos, ...d.trazos], 0.36);
       });
@@ -179,7 +183,7 @@ export async function componer(e, vertical, indice) {
 
   /* ---- proyecto ---- */
   const lista = e.fotos || [];
-  const texturas = await Promise.all(lista.map((f) => cargarFoto('fotos/' + f.archivo)));
+  const texturas = await Promise.all(lista.map((f) => cargarFoto(recurso('fotos/' + f.archivo))));
   const hayNotas = !!(e.enlaces || []).length;
   const pegar = (x0, y0, w, h) => {
     if (lista.length) {
@@ -221,14 +225,14 @@ export async function componer(e, vertical, indice) {
   } else {
     const izq = indice % 2 === 0, wf = A.w * (lista.length === 1 ? 0.46 : 0.48), wt = A.w - wf - 0.4;
     const xf = izq ? A.x0 : A.x1 - wf, xt = izq ? A.x1 - wt : A.x0, hn = hayNotas ? nh + 0.1 : 0;
-    const k = ajusta((q) => lineas(0, cabecera(0, A.y1, wt, q, false), wt, q, false), A.y0 + hn - 0.25);
+    const k = ajusta((q) => lineas(0, cabecera(0, A.y1, wt, q, false), wt, q, false), A.y0 + hn - 0.1);
     const c0 = r.reloj;
     const y1 = cabecera(xt, A.y1, wt, k);
     const yl = lineas(xt, y1, wt, k);
     const c1 = r.reloj; r.reloj = c0;
     if (e.dibujos || e.placa) await garabatos(xf, A.y0 + 0.05, wf, A.h - 0.05); else pegar(xf, A.y0 + 0.02, wf, A.h);
     r.reloj = Math.max(c1, r.reloj);
-    if (hayNotas) notas(xt + 0.05, Math.max(A.y0 + nh * 0.36, Math.min(yl - nh * 0.62, A.y0 + nh)), 0.2);
+    if (hayNotas) notas(xt + 0.05, Math.max(A.y0 + nh * 0.52, Math.min(yl - nh * 0.62, A.y0 + nh)), 0.2);
     if (e.aviso) avisar(yl, xt);
   }
   return r;

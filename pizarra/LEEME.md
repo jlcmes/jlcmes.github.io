@@ -1,8 +1,8 @@
-# La pizarra 3D
+# La clase en 3D
 
-Versión divertida de la web: los proyectos escritos con rotulador en una pizarra
-blanca que se recorre con el scroll. Se entra desde el botón «Hazlo divertido» de
-la portada.
+Es la portada de la web, en español (`index.html`), inglés (`en/`) y francés (`fr/`):
+los proyectos escritos con rotulador en una pizarra que se recorre con el scroll.
+La web de siempre está en `clasica.html`, y se llega desde la barra de arriba.
 
 ## Qué archivo toco para cada cosa
 
@@ -18,7 +18,7 @@ la portada.
 | Que las etiquetas de Tecnologías se puedan arrastrar | `arrastrarImanes`, en `ajustes.js` |
 | Lo que enseña la pantalla de la placa electrónica | `PANTALLAS`, en `js/placa.js` |
 | El tipo de letra | ver «Cambiar la letra» |
-| El botón de la portada | `btn_pizarra`, en `_build/contenido.py` |
+| La barra de arriba, el título de la página y el botón de la web clásica | `_build/contenido.py`, y después `python3 _build/build.py` |
 
 `contenido.js` explica al principio todas las opciones. Nada se coloca a mano: las
 fotos, el texto y el camino del robot se reparten solos, y si añades una parada la
@@ -53,16 +53,28 @@ repetirse:
 
 **Que escriba más despacio.** Sube `segundosEscribir` en `ajustes.js`.
 
+## Los tres idiomas
+
+Los tres salen del mismo `contenido.js`. Un texto se escribe una vez si es igual en
+todos, o uno por idioma:
+
+```js
+imanes: ['Python', { es: 'Redes', en: 'Networking', fr: 'Réseaux' }],
+titulo: { es: 'Mi proyecto', en: 'My project', fr: 'Mon projet' },
+```
+
+Si falta un idioma, sale el español.
+
 ## Verla en tu ordenador
 
-Al abrir `index.html` con doble clic no funciona, porque el navegador bloquea los
+Al abrir la página con doble clic no funciona, porque el navegador bloquea los
 módulos. Desde la carpeta del repositorio:
 
 ```
 python3 -m http.server 8000
 ```
 
-y abre http://localhost:8000/pizarra/
+y abre http://localhost:8000/. Abajo a la izquierda sale un aviso si algo de `contenido.js` no cuadra.
 
 ## Cambiar la letra
 
@@ -72,7 +84,7 @@ La letra no es una fuente normal, sino el recorrido del rotulador en cada letra
 ```
 pip install fonttools brotli pillow scikit-image numpy
 python3 _build/pizarra/letra.py otra-fuente.ttf pizarra/letra.json
-python3 _build/build.py        # el botón de la portada usa la misma letra
+python3 _build/build.py        # el botón de la web clásica usa la misma letra
 ```
 
 Funcionan mejor las fuentes de trazo uniforme, como las que imitan un rotulador. Todas
@@ -83,14 +95,17 @@ poco para que no haya dos iguales; cuánto, se cambia con `temblor` en `ajustes.
 
 | Archivo de `js/` | Qué hace |
 |---|---|
+| `base.js` | Idioma y rutas de los archivos |
 | `principal.js` | Cámara, scroll, robot, enlaces y bucle de dibujo |
 | `componer.js` | Coloca el contenido de cada parada |
 | `tinta.js` | Los trazos de rotulador |
 | `objetos.js` | Fotos, papeles, imanes, notas, teléfono y rotulador |
+| `vigilar.js`, `revisar.js` | Avisan si hay un error al editar (en tu ordenador o con `?revisar`) |
 | `robot.js`, `placa.js`, `tele.js`, `aula.js`, `luz.js` | El robot, la placa, la tele, el aula y la luz |
 | `three.min.js` | Biblioteca three.js r188, copiada aquí para no depender de nadie |
 
-- Sin tarjeta gráfica o sin WebGL sale el mismo contenido como página normal.
+- Sin WebGL sale el mismo contenido como página normal, y sin JavaScript, la web clásica.
+- Al cambiar de idioma o volver desde otra página, sigues en la misma parada.
 - Si el dispositivo pide menos movimiento, todo aparece ya escrito y la cámara no vuela.
 - En dispositivos lentos baja sola la resolución para que siga fluida.
 
