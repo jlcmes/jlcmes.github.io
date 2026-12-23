@@ -27,16 +27,16 @@ export const ENEMIGOS = {
   dosruedas: { vida: 1, velocidad: 2.5, gira: 3.4, radio: 0.36, golpe: 12, puntos: 10, mejora: 0.2, desde: 1, peso: 5 },                       // va directo a por ti
   siguelineas: { vida: 2, velocidad: 1.8, enLinea: 3.3, gira: 5, radio: 0.4, golpe: 15, puntos: 20, mejora: 0.28, desde: 2, peso: 3 },         // sigue tu línea verde
   bicho: { vida: 3, velocidad: 1.6, gira: 2.8, radio: 0.4, golpe: 18, puntos: 30, mejora: 0.35, desde: 3, peso: 2, salta: 2.6 },               // cada salta segundos, da un salto
-  jefe: { vida: 22, velocidad: 1.25, gira: 1.8, radio: 0.9, golpe: 32, puntos: 200, mejora: 1, salta: 3.2 },                                   // un bicho enorme
+  jefe: { vida: 22, velocidad: 1.25, gira: 1.8, radio: 0.9, golpe: 32, puntos: 200, mejora: 1, salta: 3.2 },                                   // el boss: un bicho enorme
 };
 
 /* Cada oleada trae más robots, y además más duros, más grandes y más rápidos */
 export const OLEADAS = {
-  primera: 5, suma: 1.6, maximo: 20,             // robots de cada oleada
-  aLaVez: [3, 12],                               // a la vez en la pizarra: al principio y como mucho
-  vida: 0.3,                                     // cuánta vida más en cada oleada (0.3 = un 30 %)
+  primera: 4, suma: 1.1, maximo: 13,             // robots de cada oleada
+  aLaVez: [2, 8],                                // a la vez en la pizarra: al principio y como mucho
+  vida: 0.38,                                    // cuánta vida más en cada oleada (0.38 = un 38 %)
   talla: 0.05, tallaTope: 1.6,
-  rapidez: 0.045, rapidezTope: 1.75,
+  rapidez: 0.055, rapidezTope: 1.9,
   golpe: 0.05,
   jefeCada: 5,
   descanso: 3,
@@ -100,7 +100,7 @@ export const TEXTOS = {
   sigue: { es: 'Seguir', en: 'Resume', fr: 'Reprendre' },
   clase: { es: 'Ir a la clase 3D', en: 'Go to the 3D class', fr: 'Aller à la classe 3D' },
   oleada: { es: 'Oleada', en: 'Wave', fr: 'Vague' },
-  jefe: { es: '¡El bicho gordo!', en: 'The big bug!', fr: 'La grosse bête !' },
+  jefe: { es: '¡Viene el boss!', en: 'Boss incoming!', fr: 'Le boss arrive !' },
   superada: { es: '¡Bien!', en: 'Nice!', fr: 'Bravo !' },
   pausa: { es: 'Pausa', en: 'Paused', fr: 'Pause' },
   fin: { es: '¡Sin pilas!', en: 'Out of battery!', fr: 'Plus de piles !' },

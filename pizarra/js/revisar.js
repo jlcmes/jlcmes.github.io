@@ -43,8 +43,8 @@ PARADAS.forEach((e, i) => {
   }
   traducciones(e, d);
 });
-for (const t of [...ROBOT.trucos, ...VISITAS.robots]) {
-  if (!['caballito', 'trompo', 'baile', 'dosruedas', 'siguelineas', 'bicho'].includes(t.que)) avisos.push(`Robot: no existe «${t.que}»`);
+for (const t of [{ que: 'pitido', melodia: ROBOT.pitido }, ...VISITAS.robots]) {
+  if (!['pitido', 'dosruedas', 'siguelineas', 'bicho'].includes(t.que)) avisos.push(`Robot: no existe «${t.que}»`);
   for (const n of t.melodia.trim().split(/\s+/)) if (!NOTA.test(n)) avisos.push(`Robot, ${t.que}: no entiendo la nota «${n}»`);
 }
 await Promise.all(pendientes);

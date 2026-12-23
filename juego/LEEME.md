@@ -1,5 +1,7 @@
 # BreakABot, el minijuego
 
+Está escondido: se entra tocando el robot 841 en la clase 3D.
+
 `juego.html` (y `en/`, `fr/`): el robot 841 se defiende en la pizarra de los demás robots
 con las ondas de su sensor de ultrasonidos. Los robots, el aula y la letra son los de la
 clase 3D: si cambias uno en `pizarra/js/`, cambia también aquí.

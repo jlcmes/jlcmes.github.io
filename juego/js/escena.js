@@ -72,8 +72,8 @@ export async function crearEscena(lienzo, quieto) {
   escena.add(sol, sol.target);
   const aula = crearAula(CAMPO.w, CAMPO.h); aula.mesas.visible = false; escena.add(aula.grupo);
 
-  const robot = crearRobot(), TAM = 1.32;
-  robot.grupo.scale.setScalar(TAM); escena.add(robot.grupo, robot.aire);
+  const robot = crearRobot({ rotulador: true }), TAM = 1.32;
+  robot.grupo.scale.setScalar(TAM); escena.add(robot.grupo);
 
   /* línea verde: cada tramo se afina con el tiempo hasta borrarse */
   const NL = 220, linea = mallaViva(NL, { iA: 2, iB: 2, iT: 1 }, `

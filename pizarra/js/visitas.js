@@ -1,4 +1,4 @@
-/* Robots pequeños que aparecen al azar en la pizarra: uno de dos ruedas, un coche
+/* Robots pequeños repartidos al azar por la pizarra: uno de dos ruedas, un coche
    siguelíneas con su placa y sus cables, y un bicho de cuatro patas con servos.
    Buscan un hueco libre en cada parada, así que nunca pasan por encima de nada
    escrito ni pegado. Se mueven despacio y, si los tocas, hacen algo. */
@@ -168,8 +168,8 @@ export function crearVisitas(paradas, compuestas, V, vertical) {
     if (!h) continue;
     const b = MODELOS[que.que](), giro = new T.Group(), g = new T.Group();
     giro.add(b.g); g.add(giro); P.g.add(g); fundir(b.g);
-    const p = cualquiera(h.puntos), v = { que, b, g, giro, P, h, x: p[0], y: p[1], a: Math.random() * 6.3, meta: null, espera: 1, t: -1, sale: 0.8 + Math.random() * 2.2, truco: -1, son: leerMelodia(que.melodia, que.pulso) };
-    g.visible = false; g.scale.setScalar(esc); g.userData.dueno = { visita: v };
+    const p = cualquiera(h.puntos), v = { que, b, g, giro, P, h, x: p[0], y: p[1], a: Math.random() * 6.3, meta: null, espera: 1 + Math.random() * 3, truco: -1, son: leerMelodia(que.melodia, que.pulso) };
+    g.scale.setScalar(esc); g.userData.dueno = { visita: v };
     v.tocar = () => { tocar(v.son, VISITAS.volumen); v.truco = 0; };
     lista.push(v); n++;
   }
@@ -177,14 +177,11 @@ export function crearVisitas(paradas, compuestas, V, vertical) {
     lista,
     animar(dt, t, s, quieto) {
       for (const v of lista) {
-        const { P, g, giro, b } = v, cerca = Math.abs(s - P.i) < 1.2;
-        if (P.t < 0) v.t = -1;                                         // la clase empieza otra vez
-        if (P.t > P.total + 0.3 && (cerca || v.t >= 0)) v.t = v.t < 0 ? 0 : v.t + dt;
-        g.visible = v.t > v.sale && cerca;
-        if (!g.visible) continue;
-        const llega = suave((v.t - v.sale) / 0.7);                      // cae sobre la pizarra, como las fotos
+        const { P, g, giro, b } = v;
+        if (v.puesto && Math.abs(s - P.i) > 1.2) continue;              // lejos de la cámara no hace falta moverlos
+        v.puesto = true;
         let d = 0, w = 0;
-        if (llega >= 1 && !quieto && v.truco < 0) {
+        if (!quieto && v.truco < 0) {
           if (v.espera > 0) {
             v.espera -= dt;
             if (v.espera <= 0) for (let i = 0; i < 12 && !v.meta; i++) { const q = cualquiera(v.h.puntos), l = Math.hypot(q[0] - v.x, q[1] - v.y); if (l > 0.25 && l < 1.6 && v.h.recto([v.x, v.y], q)) v.meta = q; }
@@ -208,8 +205,7 @@ export function crearVisitas(paradas, compuestas, V, vertical) {
           giro.rotation.z += u.rotation.z; giro.position.z += u.position.z;
           if (v.truco >= 1) { v.truco = -1; v.espera = Math.max(v.espera, 1.2); }
         }
-        g.position.set(v.x, v.y, 0.012 + (1 - llega) * 3);
-        giro.rotation.z += (1 - llega) * 1.4;
+        g.position.set(v.x, v.y, 0.012);
       }
     },
   };

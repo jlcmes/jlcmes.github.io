@@ -1,4 +1,4 @@
-/* Monta la pizarra y mueve la cámara, el robot y el rotulador con el scroll. */
+/* Monta la pizarra y mueve la cámara y el robot con el scroll. */
 import * as T from './three.min.js';
 import { ANTES, PARADAS, TEXTOS, enlace, recurso } from './base.js';
 import { CELDA, COLOR, MOVIMIENTO as M, PROPORCION } from '../ajustes.js';
@@ -6,7 +6,7 @@ import { cargarLetra, crearTinta, escribir, medir, subrayado } from './tinta.js'
 import { componer } from './componer.js';
 import { crearAula } from './aula.js';
 import { crearRobot } from './robot.js';
-import { cartel, notaIcono, rotulador } from './objetos.js';
+import { cartel, notaIcono } from './objetos.js';
 import { crearTele } from './tele.js';
 import { crearVisitas } from './visitas.js';
 import { reflejos, uBrisa, uDia } from './luz.js';
@@ -59,11 +59,9 @@ function sinPizarra(motivo) {
 }
 
 /* ---- escena ---- */
-const v1 = new T.Vector3(), v2 = new T.Vector3(), Y = new T.Vector3(0, 1, 0), q1 = new T.Quaternion();
-const LLEGADA = 0.7;                                   // segundos que tarda una foto o una nota en posarse
-const LLEGA = 0.3;                                     // segundos que tarda el rotulador en llegar a escribir
-const TUMBADO = new T.Vector3(0.998, 0.03, 0.02).normalize(), VOLANDO = new T.Vector3(0.55, 0.45, 0.7).normalize();
-let render, escena, camara, sol, aula, robot, boli, mundo = null;
+const v1 = new T.Vector3(), v2 = new T.Vector3();
+const YA = 1e6;                                        // toda la tinta está escrita desde el principio
+let render, escena, camara, sol, aula, robot, mundo = null;
 const reloj = { t: 0 }, raton = { x: 0, y: 0, sx: 0, sy: 0 };
 
 function preparar() {
@@ -94,24 +92,22 @@ async function montar(vertical) {
   const wt = 10.4, hueco = TELE >= 0 ? wt + (vertical ? 2.6 : 9) : 0;    // ancho de la tele y del sitio que ocupa con sus notas
   aula = crearAula(W, H, hueco);
   m.grupo.add(aula.grupo);
-  m.suelo = aula.suelo; m.bandeja = aula.bandeja;
+  m.suelo = aula.suelo;
 
   /* las paradas van en zigzag: izquierda a derecha, luego derecha a izquierda… */
   const centro = (i) => {
     const f = Math.floor(i / col), c = f % 2 ? col - 1 - (i % col) : i % col;
     return [(c - (col - 1) / 2) * V.paso, ((filas - 1) / 2 - f) * V.h, f % 2 ? -1 : 1];
   };
-  const compuestas = await Promise.all(PARADAS.map((e, i) => (esTele(e) ? null : componer(e, vertical, CASILLA[i]))));
-  if (TELE >= 0) compuestas[TELE] = await ponerTele(m, PARADAS[TELE], TELE, W / 2 + 0.42 + hueco / 2 - 0.1, wt);
+  const compuestas = await Promise.all(PARADAS.map((e, i) => (esTele(e) ? ponerTele(m, e, i, W / 2 + 0.42 + hueco / 2 - 0.1, wt) : componer(e, vertical, CASILLA[i]))));
   compuestas.forEach((c, i) => {
     if (i === TELE) { m.paradas.push(c); return; }
     const [cx, cy] = centro(CASILLA[i]), g = new T.Group();
     g.position.set(cx, cy, 0); m.grupo.add(g);
-    const esc = Math.max(1, c.reloj / M.segundosEscribir);         // si hay mucho texto, escribe más deprisa
-    const tinta = crearTinta(c.bloques.map((b) => ({ trazos: b.trazos, ini: b.ini / esc, dur: b.dur / esc })));
-    tinta.position.z = 0.005; g.add(tinta);
-    const P = { i, g, cx, cy, z: 0, tinta, t: -1, total: tinta.total, objetos: [] };
-    for (const o of c.objetos) colgar(m, P, { ...o, ini: o.ini / esc }, c.enlaces.find((x) => x.obj === o.obj));
+    const tinta = crearTinta(c.bloques);
+    tinta.poner(YA); tinta.position.z = 0.005; g.add(tinta);
+    const P = { i, g, cx, cy, objetos: [] };
+    for (const o of c.objetos) colgar(m, P, o, c.enlaces.find((x) => x.obj === o.obj));
     m.paradas.push(P);
   });
 
@@ -144,15 +140,9 @@ async function montar(vertical) {
   const Ls = m.curva.getLengths(1600); m.largo = Ls[1600];
   const sitio = marcas.map((k) => Ls[Math.round((k / (pts.length - 1)) * 1600)]);
   m.aparca = PARADAS.map((e, i) => sitio[Math.max(0, esTele(e) ? NC - 1 : CASILLA[i])]);   // en la tele, el robot espera
-  const linea = m.curva.getSpacedPoints(Math.round(m.largo * 16)), tr = { p: linea.flatMap((v) => [v.x, v.y]), r: 0.03, color: 'verde' };
-  m.camino = crearTinta([{ trazos: [tr], ini: 0, dur: m.largo }]);
-  m.camino.position.z = 0.004; m.camino.renderOrder = 1; m.grupo.add(m.camino);
 
-  robot = crearRobot(); m.grupo.add(robot.grupo, robot.aire);
+  robot = crearRobot(); m.grupo.add(robot.grupo);
   robot.grupo.scale.setScalar(vertical ? 0.92 : 1.12);
-  boli = rotulador(); m.grupo.add(boli);
-  boli.scale.setScalar(vertical ? 0.95 : 1.25);
-  m.boli = { p: aula.bandeja.clone(), q: new T.Quaternion().setFromUnitVectors(Y, v2.copy(TUMBADO)) };
   return m;
 }
 
@@ -164,7 +154,7 @@ function colgar(m, P, o, l) {
   o.obj.position.y = -eje;
   piv.add(o.obj); P.g.add(piv);
   const q = { ...o, piv, eje, z: piv.position.z, x0: piv.position.x, y0: piv.position.y, fase: P.objetos.length * 1.7 + P.i, brinco: 0, alzado: 0 };
-  P.total = Math.max(P.total, q.ini + Math.max(0.9, ud.tinta ? ud.tinta.total : 0));
+  if (ud.tinta) ud.tinta.poner(YA);
   P.objetos.push(q);
   ud.dueno = q;
   if (!o.iman || M.arrastrarImanes) m.tocables.push(o.obj);
@@ -182,15 +172,15 @@ async function ponerTele(m, e, i, x, w) {
   c.position.set(0, cy, 0.12); g.add(c);          // por delante del cable
   for (const q of t.trazos) for (let k = 1; k < q.p.length; k += 2) q.p[k] += cy + t.h / 2;
   const tinta = crearTinta([{ trazos: t.trazos, ini: 0, dur: 0.9 }, { trazos: subrayado(-t.w * 0.46, cy - t.h / 2 + tam * 0.06, t.w * 0.9, e.color, tam * 0.05), ini: 1, dur: 0.25 }]);
-  tinta.position.z = 0.14; g.add(tinta);
+  tinta.poner(YA); tinta.position.z = 0.14; g.add(tinta);
   tele.userData.dueno = { tele: tele.userData.tele };
   m.tocables.push(tele); m.tele = tele.userData.tele;
-  const P = { i, g, cx: x, cy: y, z: aula.fondo + 0.19, tinta, t: -1, total: tinta.total, objetos: [] };
+  const P = { i, g, cx: x, cy: y, objetos: [] };
   const notas = await Promise.all(en.map((l, n) => notaIcono(l.texto, l.icono, lado, lado * 0.2, COLOR.notas[n % COLOR.notas.length])));
   en.forEach((l, n) => {
     const primera = n < mitad, de = primera ? mitad : en.length - mitad, k = primera ? n : n - mitad, s = k - (de - 1) / 2;
     const px = v ? s * (w / de) * 0.96 : (primera ? -1 : 1) * (w / 2 + 0.75 + lado / 2) , py = v ? (primera ? 1 : -1) * (h / 2 + 0.5 + lado / 2) - (primera ? 0 : 0.15) : -s * (lado + 0.45);
-    colgar(m, P, { obj: notas[n], x: px, y: py, giro: [-0.045, 0.035, 0.03, -0.04][n % 4], ini: 0.5 + n * 0.22, alza: 0.03, boton: true }, { ...l, obj: notas[n] });
+    colgar(m, P, { obj: notas[n], x: px, y: py, giro: [-0.045, 0.035, 0.03, -0.04][n % 4], alza: 0.03, boton: true }, { ...l, obj: notas[n] });
   });
   const arriba = base + ch, abajo = v && en.length ? h / 2 + 0.65 + lado : h / 2 + 0.3;
   P.marco = { w: v ? w * 1.07 : w + 2 * (lado + 2.1), h: arriba + abajo + 0.9, dy: (arriba - abajo) / 2 };
@@ -239,13 +229,11 @@ function poseEn(s) {
   return e;
 }
 const pos = { s: 0, meta: 0 };
-let escribe = false;                                   // el rotulador está escribiendo
 let vuelo = 0;                                         // 0 = en el aula, 1 = delante de la pizarra
 export function ir(i, brusco) { scrollTo({ top: secciones[0].offsetTop + i * paso(), behavior: brusco || quieto.matches ? 'instant' : 'smooth' }); }
 const paso = () => secciones[1].offsetTop - secciones[0].offsetTop;
 
 /* ---- un fotograma ---- */
-const rebote = (k) => 1 - Math.pow(1 - k, 3);
 export function fotograma(dt) {
   const m = mundo, fijo = quieto.matches;
   reloj.t += dt; const t = reloj.t;
@@ -280,7 +268,7 @@ export function fotograma(dt) {
   sol.target.position.set(Math.round(e.x / g) * g, Math.round(e.y / g) * g, S > 20 ? 8 : 0);
   sol.position.copy(sol.target.position).add(v1.set(0.5, 0.62, 0.9).normalize().multiplyScalar(60));
 
-  /* robot y su línea */
+  /* robot */
   const i = Math.max(0, Math.min(Math.floor(pos.s), N - 2)), f = pos.s - i;
   const u = m.aparca[i] + (m.aparca[i + 1] - m.aparca[i]) * suave((f - 0.04) / 0.86), k = lim(u / m.largo, 0, 1);
   m.curva.getPointAt(k, v1); m.curva.getTangentAt(k, v2);
@@ -289,65 +277,26 @@ export function fotograma(dt) {
   robot.grupo.rotation.z = rumbo;
   robot.derecho(rumbo);
   robot.mover(u, t, fijo ? 0.016 : dt, lim(raton.sx, -1, 1) * 0.6 * -Math.cos(rumbo));
-  m.camino.poner(u + robot.cola * robot.grupo.scale.x);
+  if (globo.classList.contains('abierto')) colocaGlobo();
 
-  /* cada parada se escribe la primera vez que llegas */
-  let activa = null;
+  /* las cosas colgadas se mecen un poco; solo hace falta mover las que se ven de cerca */
   for (const P of m.paradas) {
-    const cerca = Math.abs(pos.s - P.i) < 0.42 && vuelo > 0.72;
-    if (P.t < 0 && (cerca || pos.s > P.i + 0.4)) P.t = 0;
-    if (P.t >= 0 && P.t < P.total + LLEGA + 1) P.t += Math.abs(pos.s - P.i) > 0.9 ? dt * 4 : dt;
-    if (fijo && P.t >= 0) P.t = P.total + LLEGA + 1;
-    P.tinta.visible = P.t >= 0;
-    if (P.t >= 0) P.tinta.poner(P.t - LLEGA);
-    if (Math.abs(pos.s - P.i) < 0.5) activa = P;
-    const ver = Math.abs(pos.s - P.i) < 1.6 || (TELE === N - 1 && pos.s > N - 1.95);   // camino de la tele se cruza toda la pizarra
+    if (P.puesta && Math.abs(pos.s - P.i) > 1.6) continue;
+    P.puesta = true;
     for (const o of P.objetos) {
-      const lt = P.t - o.ini;
-      o.piv.visible = lt > 0 && ver;
-      if (!o.piv.visible) continue;
-      const a = Math.min(1, lt / LLEGADA), b = rebote(a), tras = Math.max(0, lt - LLEGADA);
-      /* al posarse, el papel levanta un poco el borde de abajo y se asienta. Siempre hacia fuera: hacia dentro se hundiría en la pizarra */
-      const asienta = o.eje > 0 ? -12 * tras * tras * Math.exp(-11 * tras) : 0;
       if (o.brinco > 0) o.brinco = Math.max(0, o.brinco - dt / 0.7);
       const br = Math.sin((1 - o.brinco) * Math.PI) * (o.brinco > 0 ? 1 : 0);
       o.alzado += ((o.encima || o.arrastra ? 1 : 0) - o.alzado) * Math.min(1, dt * 12);
-      o.piv.position.set(o.x0 + (o.dx || 0) + (1 - b) * 0.25, o.y0 + (o.dy || 0) - (1 - b) * 0.45, o.z + (1 - b) * 2 - asienta * 0.14 + br * 0.5 + o.alzado * (o.boton ? 0.035 : 0.12));
+      o.piv.position.set(o.x0 + (o.dx || 0), o.y0 + (o.dy || 0), o.z + br * 0.5 + o.alzado * (o.boton ? 0.035 : 0.12));
       const aire = fijo ? 0 : Math.sin(t * 1.1 + o.fase) * 0.5 + Math.sin(t * 2.3 + o.fase * 2) * 0.25;
-      o.piv.rotation.set((1 - b) * -0.55 + asienta + (o.iman ? 0 : Math.min(0, -0.012 + aire * -0.012) - o.alzado * (o.boton ? 0.16 : 0)), (1 - b) * 0.22, o.giro + (1 - b) * 0.22 + (o.iman ? (1 - o.brinco) * (o.brinco > 0 ? Math.PI * 2 : 0) : aire * 0.0035));
-      const ti = o.obj.userData.tinta;
-      if (o.obj.userData.animar) o.obj.userData.animar(t, Math.max(0, lt), o.encima);
-      if (ti) ti.poner(Math.max(0, lt));
+      o.piv.rotation.set(o.iman ? 0 : Math.min(0, -0.012 + aire * -0.012) - o.alzado * (o.boton ? 0.16 : 0), 0, o.giro + (o.iman ? (1 - o.brinco) * (o.brinco > 0 ? Math.PI * 2 : 0) : aire * 0.0035));
+      if (o.obj.userData.animar) o.obj.userData.animar(t, t + 2.4, o.encima);
     }
   }
 
-  /* rotulador: sigue la tinta de la parada en la que estás y, al acabar, vuelve a la
-     bandeja por el aire. Así nunca se queda en el camino del robot */
-  const b = m.boli, pu = activa && activa.t >= 0 && activa.tinta.punta(Math.max(0, activa.t - LLEGA));
-  escribe = !!pu;
-  if (pu) {
-    v1.set(activa.cx + pu.x, activa.cy + pu.y, activa.z + (pu.arriba ? 0.07 : 0.006));
-    b.color = pu.color;
-    if (b.p.distanceTo(v1) > 6) b.p.set(v1.x + 3.5, v1.y - 1, 6);
-    b.p.lerp(v1, 1 - Math.exp(-dt * (b.p.distanceTo(v1) > 0.8 ? 11 : 42)));
-    if (b.p.distanceTo(v1) < 0.8) b.p.z += (v1.z - b.p.z) * 0.5;
-    const cr = lim(1 - Math.abs(v1.x - robot.grupo.position.x) / 3.2, 0, 1) * lim(1.6 - Math.abs(v1.y - robot.grupo.position.y) * 0.55, 0, 1);
-    v2.set(0.42 + Math.sin(t * 9) * 0.03, -0.5 + cr * 1.1, 0.78).normalize();                        // cerca del robot se inclina hacia arriba
-  } else {
-    const d = Math.hypot(m.bandeja.x - b.p.x, m.bandeja.y - b.p.y);
-    b.p.z += ((d > 1 ? 3.2 : m.bandeja.z + d * 2) - b.p.z) * (1 - Math.exp(-dt * 7));                // primero sube y luego va
-    const kk = (1 - Math.exp(-dt * 4)) * (d > 1 ? lim((b.p.z - 1.6) / 0.8, 0, 1) : 1);
-    b.p.x += (m.bandeja.x - b.p.x) * kk; b.p.y += (m.bandeja.y - b.p.y) * kk;
-    v2.copy(d > 1 ? VOLANDO : TUMBADO);
-  }
-  b.q.slerp(q1.setFromUnitVectors(Y, v2), 1 - Math.exp(-dt * 7));
-  if (m.boli.color) boli.userData.color(m.boli.color);
-  boli.position.copy(m.boli.p); boli.quaternion.copy(m.boli.q);
-  boli.visible = vuelo > 0.4;
-
   /* anclas sobre las notas */
   for (const l of m.enlaces) {
-    const listo = l.q.piv.visible && l.P.t - l.q.ini > 0.45 && Math.abs(pos.s - l.P.i) < 0.45;
+    const listo = vuelo > 0.9 && Math.abs(pos.s - l.P.i) < 0.45;
     if (listo !== l.listo) { l.listo = listo; l.a.classList.toggle('activa', listo); }
     if (!listo) { if (l.a.style.cssText) l.a.style.cssText = ''; continue; }
     const [w, h] = l.obj.userData.caja;
@@ -366,7 +315,35 @@ export function fotograma(dt) {
   render.render(escena, camara);
 }
 
-/* ---- tocar cosas: el robot hace trucos, la tele pasa de foto y los imanes, si quieres, se arrastran ---- */
+/* ---- el robot pregunta si quieres jugar: es la única entrada al juego ---- */
+const globo = document.createElement('div');
+globo.className = 'globo'; globo.setAttribute('role', 'dialog'); globo.setAttribute('aria-labelledby', 'globo-texto');
+globo.innerHTML = '<p id="globo-texto"></p><a class="boton lleno" href="juego.html"></a><button class="boton" type="button"></button>';
+globo.children[0].textContent = TEXTOS.juego; globo.children[1].textContent = TEXTOS.jugar; globo.children[2].textContent = TEXTOS.ahoraNo;
+globo.children[2].addEventListener('click', () => pregunta(false));
+document.body.append(globo);
+let preguntaEn = 0;
+/* mientras te lo piensas, el navegador ya va bajando el juego */
+function adelanta() {
+  if (adelanta.ya) return; adelanta.ya = true;
+  for (const [rel, href] of [['prefetch', globo.children[1].href], ['modulepreload', recurso('../juego/js/principal.js')], ['modulepreload', recurso('../juego/js/escena.js')], ['modulepreload', recurso('../juego/js/motor.js')], ['modulepreload', recurso('../juego/ajustes.js')]]) document.head.append(Object.assign(document.createElement('link'), { rel, href }));
+}
+function pregunta(si) {
+  if (si === globo.classList.contains('abierto')) return;
+  globo.classList.toggle('abierto', si); robot.atento = si; preguntaEn = pos.meta;
+  if (si) { adelanta(); robot.saluda(); colocaGlobo(); globo.children[1].focus({ preventScroll: true }); } else if (globo.contains(document.activeElement)) document.activeElement.blur();
+}
+/* encima del robot, sin salirse de la pantalla. Si te vas a otra parada, se quita */
+function colocaGlobo() {
+  if (Math.abs(pos.meta - preguntaEn) > 0.25) { pregunta(false); return; }
+  const w = globo.offsetWidth, h = globo.offsetHeight, m = 10;
+  v1.copy(robot.grupo.position); v1.y += 0.42; v1.z = 0.3; v1.project(camara);
+  const rx = ((v1.x + 1) / 2) * ancho, x = lim(rx - w / 2, m, ancho - w - m), y = lim(((1 - v1.y) / 2) * alto - h - 14, 66, alto - h - m);
+  globo.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  globo.style.setProperty('--pico', `${lim(rx - x, 26, w - 26).toFixed(1)}px`);
+}
+
+/* ---- tocar cosas: el robot pregunta, la tele pasa de foto y los imanes, si quieres, se arrastran ---- */
 const rayo = new T.Raycaster(), plano = new T.Plane(new T.Vector3(0, 0, 1), -0.06), p2 = new T.Vector2();
 function apunta(ev) { p2.set((ev.clientX / ancho) * 2 - 1, 1 - (ev.clientY / alto) * 2); rayo.setFromCamera(p2, camara); }
 function bajo(ev) {
@@ -402,7 +379,7 @@ function interaccion() {
   const suelta = () => { if (q) { q.arrastra = false; if (mov < 5) q.brinco = 1; q = null; } };
   lienzo.addEventListener('pointerup', (ev) => {
     const b = q ? null : bajo(ev);
-    if (b === 'robot') robot.saludar(escribe, quieto.matches);
+    pregunta(b === 'robot' && !globo.classList.contains('abierto'));
     if (b && b.tele) b.tele.siguiente();
     if (b && b.visita) b.visita.tocar();
     suelta();
@@ -413,6 +390,7 @@ function interaccion() {
     l.a.onpointerenter = on(true); l.a.onpointerleave = on(false); l.a.onfocus = on(true); l.a.onblur = on(false);
   }
   addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') pregunta(false);
     const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[ev.key];
     if (d && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ir(lim(Math.round(pos.meta) + d, 0, N - 1)); }
   });
@@ -427,19 +405,18 @@ function llegada() {
   return como === 'back_forward' || como === 'reload' ? recuerda() : parada(location.hash);
 }
 history.scrollRestoration = 'manual';
-addEventListener('pagehide', () => recuerda(Math.round(pos.meta)));
+addEventListener('pagehide', () => { recuerda(Math.round(pos.meta)); pregunta(false); });
 /* los enlaces a un trozo de esta página viajan por la pizarra */
 document.addEventListener('click', (ev) => {
   const a = !ev.defaultPrevented && ev.target.closest('a[href^="#"]'), i = a ? parada(a.hash) : -1;
   if (i >= 0) { ev.preventDefault(); ir(i); }
 });
-/* repetir la clase: se borra la pizarra y se vuelve a entrar por el aula */
+/* repetir la clase: se vuelve a entrar por el aula */
 function repetir(ev) {
   ev.preventDefault();
   doc.classList.add('cargando');
   setTimeout(() => {
     ir(0, true); pos.s = pos.meta = 0; vuelo = 0;
-    for (const P of mundo.paradas) P.t = -1;
     doc.classList.remove('cargando');
   }, quieto.matches ? 0 : 900);
 }
@@ -465,7 +442,6 @@ async function medida() {
     if (viejo) { escena.remove(viejo.grupo); viejo.enlaces.forEach((l) => l.a.remove()); mundo = null; }
     camara.fov = vertical ? 38 : 35;
     const nuevo = await montar(vertical);
-    if (viejo) nuevo.paradas.forEach((P, i) => { P.t = viejo.paradas[i].t; });
     escena.add(nuevo.grupo); mundo = nuevo; montando = false;
     if (viejo) for (const l of mundo.enlaces) { l.a.onpointerenter = () => { l.q.encima = true; }; l.a.onpointerleave = () => { l.q.encima = false; }; }
   }
@@ -474,14 +450,10 @@ async function medida() {
   encuadrar();
 }
 
-/* pinta una vez todo lo que irá saliendo, aún con la pantalla de espera: así las fotos ya
-   están en la tarjeta gráfica y no hay tirones cuando aparecen */
+/* manda ya las fotos a la tarjeta gráfica: así no hay tirones al llegar a cada parada */
 function calentar() {
+  mundo.grupo.traverse((o) => { for (const m of [o.material].flat()) if (m && m.map && m.map.image) render.initTexture(m.map); });
   fotograma(0.0001);
-  const m = mundo, ocultos = [];
-  m.grupo.traverse((o) => { if (!o.visible) { ocultos.push(o); o.visible = true; } });
-  render.render(escena, camara);
-  for (const o of ocultos) o.visible = false;
 }
 async function empezar() {
   try { preparar(); } catch (e) { return sinPizarra(e); }
@@ -494,7 +466,7 @@ async function empezar() {
   await render.compileAsync(escena, camara);
   calentar();
   doc.classList.remove('cargando');
-  if (new URLSearchParams(location.search).has('prueba')) { window.pizarra = { boli: () => boli, fotograma, pos, ir, mundo: () => mundo, vuela: (v) => { vuelo = v; }, render, robot: () => robot }; return; }
+  if (new URLSearchParams(location.search).has('prueba')) { window.pizarra = { pregunta, camara: () => camara, fotograma, pos, ir, mundo: () => mundo, vuela: (v) => { vuelo = v; }, render, robot: () => robot }; return; }
 
   /* si el dispositivo va justo, baja la resolución antes que la fluidez */
   let ant = performance.now(), lento = 0, n = 0;

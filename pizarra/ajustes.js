@@ -49,31 +49,16 @@ export const LETRA = {
 export const MOVIMIENTO = {
   pantallasPorParada: 1.35,       // cuánto scroll hay entre paradas
   suavidad: 5.5,                  // más alto = la cámara sigue más deprisa
-  segundosEscribir: 3.4,          // lo que tarda en escribirse una parada
   giroCamara: 0.13,               // inclinación de la cámara en cada parada
   arrastrarImanes: false,         // true = las etiquetas de Tecnologías se mueven con el dedo o el ratón
   entrada: 3.2,                   // segundos del vuelo inicial desde el aula
 };
 
-/* Lo que hace el robot al tocarlo: un truco cada vez, por orden, con su melodía.
-   que       'caballito', 'trompo' o 'baile'
-   melodia   notas separadas por espacios: do re mi fa sol la si, con # si es sostenida,
-             la octava (de 2 a 7) y, si dura más de un pulso, :pulsos. El guion es silencio
-   pulso     lo que dura un pulso, en segundos. El truco dura lo mismo que la melodía */
-export const ROBOT = {
-  volumen: 0.5,                   // de 0 (mudo) a 1
-  trucos: [
-    {                             // galope de Guillermo Tell, de Rossini
-      que: 'caballito', pulso: 0.1,
-      melodia: 'sol4 sol4 sol4:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 re5:2 mi5:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 mi5 mi5 re5:2 si4:2 sol4:2 do5:4',
-    },
-    { que: 'trompo', pulso: 0.09, melodia: 'do6 mi6 sol6:2 - mi6 do6 la5 do6 mi6 - sol6:3' },
-    {                             // Himno a la alegría, de Beethoven
-      que: 'baile', pulso: 0.13,
-      melodia: 'mi5:2 mi5:2 fa5:2 sol5:2 sol5:2 fa5:2 mi5:2 re5:2 do5:2 do5:2 re5:2 mi5:2 mi5:3 re5 re5:4',
-    },
-  ],
-};
+/* Al tocar el robot, pita y pregunta si quieres jugar a BreakABot. La pregunta está en
+   contenido.js, en TEXTOS. La melodía se escribe con el nombre de las notas: do re mi fa
+   sol la si, con # si es sostenida, la octava (de 2 a 7) y, si dura más, :pulsos.
+   El guion es silencio, y pulso, lo que dura cada nota en segundos */
+export const ROBOT = { volumen: 0.5, pulso: 0.06, pitido: 'la5 mi6' };
 
 /* Robots pequeños que aparecen al azar en los huecos libres de la pizarra. No pisan
    nada: si en una parada no caben, no salen. La melodía es la que suena al tocarlos */

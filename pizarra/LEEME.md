@@ -15,7 +15,8 @@ La web de siempre está en `clasica.html`, y se llega desde la barra de arriba.
 | Los dibujos a rotulador | carpeta `dibujos/` (SVG de líneas, de 24 × 24) |
 | Las fotos de la tele, lo que duran y las notas de alrededor | la parada `contacto` de `contenido.js` |
 | Los iconos de esas notas | carpeta `iconos/` (SVG cuadrado, de un solo color) |
-| Los trucos del robot, sus melodías y el volumen | `ROBOT`, en `ajustes.js` |
+| Lo que pregunta el robot al tocarlo | `juego`, `jugar` y `ahoraNo`, en `TEXTOS` de `contenido.js` |
+| El pitido del robot y su volumen | `ROBOT`, en `ajustes.js` |
 | Los robots pequeños: cuántos salen, cuáles y a qué velocidad | `VISITAS`, en `ajustes.js` (`cuantas: 0` los quita) |
 | Que las etiquetas de Tecnologías se puedan arrastrar | `arrastrarImanes`, en `ajustes.js` |
 | Lo que enseña la pantalla de la placa electrónica | `PANTALLAS`, en `js/placa.js` |
@@ -53,14 +54,17 @@ repetirse:
 },
 ```
 
-**Que escriba más despacio.** Sube `segundosEscribir` en `ajustes.js`.
-
-**Cambiar una melodía del robot.** En `ajustes.js`, con el nombre de las notas, la octava
-y, si dura más de un pulso, los pulsos. El truco dura lo que dure la melodía:
+**Cambiar la melodía de un robot pequeño.** En `ajustes.js`, con el nombre de las notas,
+la octava y, si dura más de un pulso, los pulsos:
 
 ```js
-{ que: 'baile', pulso: 0.13, melodia: 'do5 re5 mi5:2 - mi5 re5 do5:4' },
+{ que: 'bicho', pulso: 0.07, melodia: 'la5 re6 la5 re6 fa#6 la6:2' },
 ```
+
+## El juego escondido
+
+Al tocar el robot 841, pregunta si quieres jugar a BreakABot y abre `juego.html`. No hay
+ningún otro enlace al juego en la web. Para cambiarlo, ver [`juego/LEEME.md`](../juego/LEEME.md).
 
 ## Los tres idiomas
 

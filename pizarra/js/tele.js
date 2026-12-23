@@ -59,13 +59,15 @@ export function crearTele({ fotos, segundos = 4 }, w, xc = -w * 0.3) {   // xc: 
   };
   const listas = [];
   let act = -1, sig = -1, t = 0, fundido = 0, edad = 0, edadB = 0;
-  /* las fotos se piden de una en una, para no retrasar la entrada */
-  (async () => {
+  /* las fotos se piden de una en una y cuando ya se ve la clase, para no retrasar la entrada */
+  let pedidas = false;
+  const pide = async () => {
+    pedidas = true;
     for (const [i, f] of fotos.entries()) {
       listas[i] = await cargarFoto(recurso(f.archivo.includes('/') ? f.archivo : 'fotos/' + f.archivo));
       if (listas[i] && act < 0) { act = i; u.tA.value = listas[i]; encaja(u.vA, i, 1); }
     }
-  })();
+  };
   const cambia = () => {
     for (let k = 1; k <= fotos.length; k++) { const j = (act + k) % fotos.length; if (listas[j] && j !== act) { sig = j; u.tB.value = listas[j]; edadB = 0; fundido = 0.0001; return; } }
   };
@@ -75,6 +77,7 @@ export function crearTele({ fotos, segundos = 4 }, w, xc = -w * 0.3) {   // xc: 
     pantalla,
     siguiente() { if (act >= 0 && sig < 0) { cambia(); t = 0; } },
     animar(dt, quieto) {
+      if (!pedidas) pide();
       if (act < 0) return;
       t += dt; edad += dt; edadB += dt;
       const zoom = (e) => (quieto ? 1 : 1 + Math.min(0.09, e * 0.011));

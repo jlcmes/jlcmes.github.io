@@ -45,8 +45,14 @@ html:not(.cargando) #escena { view-transition-name: pizarra; }
 .en-final:not(.cargando) .cierre { opacity: 1; visibility: visible; transform: translate(-50%, 0); pointer-events: auto; }
 @media (max-width: 420px) { .cierre .boton { padding: 0 .85rem; font-size: .92rem; } }
 
+.globo { position: fixed; z-index: 4; left: 0; top: 0; display: grid; grid-template-columns: auto auto; justify-content: center; gap: .5rem; width: max-content; max-width: calc(100vw - 20px); padding: .8rem 1rem 1rem; border-radius: 16px; background: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .22); opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
+.globo.abierto { opacity: 1; visibility: visible; }
+.globo::after { content: ""; position: absolute; left: var(--pico, 50%); top: 100%; border: 11px solid transparent; border-top-color: #fff; border-bottom: 0; transform: translate(-50%, -1px); }
+.globo p { grid-column: 1 / -1; margin: 0 0 .15rem; text-align: center; font-weight: 500; font-size: 1.1rem; }
+.globo .boton { font-family: inherit; cursor: pointer; }
+
 /* sin WebGL: el mismo contenido, en una página normal */
-.plano #escena, .plano .cierre { display: none; }
+.plano #escena, .plano .cierre, .plano .globo { display: none; }
 .plano { background: var(--blanco); scroll-snap-type: none; }
 .plano #recorrido { pointer-events: auto; max-width: 44rem; margin: 0 auto; padding: 5rem 1.2rem 3rem; background: var(--blanco); }
 .plano #recorrido section { height: auto; padding: 1.5rem 0; border-bottom: 2px solid #d5d8d3; }
