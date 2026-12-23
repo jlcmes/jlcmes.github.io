@@ -15,14 +15,14 @@ const metal = std({ color: '#c6cacc', roughness: 0.35, metalness: 0.8 }), alu = 
 const cable = (padre, pts, c, r = 0.0065) => pon(padre, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), 12, r, 5), plastico(c, 0.5));
 
 function rueda(padre, x, y, z, r, ancho, colorLlanta) {
-  const g = new T.Group(); g.position.set(x, y, z); padre.add(g);
+  const g = new T.Group(); g.name = 'rueda'; g.position.set(x, y, z); padre.add(g);
   pon(g, new T.CylinderGeometry(r, r, ancho, 24), plastico('#1d1f22', 0.7));
   pon(g, new T.CylinderGeometry(r * 0.66, r * 0.66, ancho + 0.008, 24), plastico(colorLlanta, 0.4));
   for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; pon(g, new T.BoxGeometry(0.022, ancho + 0.012, 0.022), plastico('#1d1f22', 0.7), Math.cos(a) * r * 0.42, 0, Math.sin(a) * r * 0.42); }
   return fundir(g);
 }
 function ojos(padre, x, z) {                                         // sensor de ultrasonidos, mirando hacia delante
-  const g = new T.Group(); g.position.set(x, 0, z); padre.add(g);
+  const g = new T.Group(); g.name = 'ojos'; g.position.set(x, 0, z); padre.add(g);
   pon(g, new T.BoxGeometry(0.02, 0.2, 0.085), plastico('#20639f', 0.4));
   for (const s of [-1, 1]) {
     pon(g, new T.CylinderGeometry(0.036, 0.036, 0.05, 18).rotateZ(Math.PI / 2), alu(), 0.03, s * 0.053, 0);
@@ -32,7 +32,7 @@ function ojos(padre, x, z) {                                         // sensor d
 }
 /* placa de control: verde azulada, con chip, conectores y usb */
 function placaControl(padre, x, y, z, w, h, giro = 0) {
-  const g = new T.Group(); g.position.set(x, y, z); g.rotation.z = giro; padre.add(g);
+  const g = new T.Group(); g.name = 'placa'; g.position.set(x, y, z); g.rotation.z = giro; padre.add(g);
   pon(g, cajaRedonda(w, h, 0.014, 0.012, 0.003), plastico('#0c7f86', 0.45));
   pon(g, new T.BoxGeometry(w * 0.34, h * 0.17, 0.022), plastico('#17191c', 0.4), w * 0.12, -h * 0.12, 0.022);
   pon(g, new T.BoxGeometry(w * 0.2, h * 0.26, 0.04), alu(), -w * 0.44, h * 0.24, 0.03);
@@ -43,7 +43,7 @@ function placaControl(padre, x, y, z, w, h, giro = 0) {
 
 /* Cada robot mira hacia +x. Devuelve su grupo, sus luces y cómo se anima:
    mueve(avance, giro, t) y truco(k, t), con k de 0 a 1 */
-const MODELOS = {
+export const MODELOS = {
   dosruedas() {
     const g = new T.Group(), azul = plastico('#2f7fe0', 0.35);
     pon(g, cajaRedonda(0.36, 0.17, 0.03, 0.03, 0.006), azul, 0, 0, 0.07);
@@ -90,7 +90,7 @@ const MODELOS = {
     cable(cuerpo, [[-0.03, 0.05, 0.16], [-0.07, 0.09, 0.2], [-0.08, 0.1, 0.12]], '#d8322a'); cable(cuerpo, [[-0.03, -0.05, 0.16], [-0.07, -0.09, 0.2], [-0.08, -0.1, 0.12]], '#f28c1e');
     const patas = [];
     for (const [i, a] of [0.72, -0.72, Math.PI - 0.72, Math.PI + 0.72].entries()) {
-      const p = new T.Group(); p.position.set(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0.1); p.rotation.z = a; cuerpo.add(p);
+      const p = new T.Group(); p.name = 'pata'; p.position.set(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0.1); p.rotation.z = a; cuerpo.add(p);
       pon(p, new T.BoxGeometry(0.06, 0.032, 0.05), plastico('#2456b8', 0.4), 0.02, 0, 0);
       pon(p, new T.BoxGeometry(0.1, 0.022, 0.014), plastico('#f5f5f2', 0.5), 0.085, 0, 0.022);
       pon(p, new T.BoxGeometry(0.045, 0.03, 0.045), plastico('#2456b8', 0.4), 0.13, 0, 0.004);

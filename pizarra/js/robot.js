@@ -122,7 +122,7 @@ export function crearRobot() {
   const HACER = { caballito, trompo, baile };
 
   return {
-    grupo: raiz, aire, cola: -0.45,
+    grupo: raiz, aire, cola: -0.45, partes: { cuello, cabeza, antena, cuerpo: g },       // las usa el juego
     /* escribiendo: el rotulador está cerca, así que no se pone de pie. sinMover: solo suena */
     saludar(escribiendo, sinMover) {
       if (truco) { tocar(pitido, ROBOT.volumen); return; }

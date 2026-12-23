@@ -1,0 +1,67 @@
+/* El lienzo ocupa toda la pantalla; encima van el marcador, los mandos y los paneles.
+   La letra y la barra de arriba son las de la web (assets/site.css). */
+:root { --tinta-n: #16181b; --verde: #0b6a55; --blanco: #f7f8f6; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #dfe1dc; }
+body { color: var(--tinta-n); font-weight: 400; line-height: 1.5; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#escena, #mando { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#escena { transition: opacity .6s; }
+.cargando #escena { opacity: 0; }
+#mando { outline: none; }
+.barra { position: fixed; inset: 0 0 auto; transition: transform .3s; }
+[data-estado="juego"] .barra, [data-estado="pausa"] .barra { transform: translateY(-110%); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[hidden] { display: none !important; }
+svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+/* marcador */
+#marcador { position: fixed; z-index: 3; inset: max(.7rem, env(safe-area-inset-top)) .8rem auto; display: none; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+[data-estado="juego"] #marcador, [data-estado="pausa"] #marcador { display: flex; }
+.post { min-width: 6.2rem; padding: .35rem .8rem .45rem; background: #ffe45c; box-shadow: 0 6px 12px rgba(0, 0, 0, .18); transform: rotate(-1.6deg); }
+#puntos svg { display: block; width: auto; }
+#oleada { margin: 0; font-weight: 500; font-size: .92rem; line-height: 1.3; }
+.mejora { display: inline-flex; align-items: center; gap: .3rem; margin: .55rem .35rem 0 0; padding: .2rem .6rem .2rem .3rem; border-radius: 999px; background: rgba(255, 255, 255, .9); font-size: .95rem; }
+.mejora::before { content: ""; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--c); }
+.mejora b { font-weight: 700; }
+.redondos { display: flex; gap: .5rem; pointer-events: auto; }
+.redondos button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--tinta-n); box-shadow: 0 2px 6px rgba(0, 0, 0, .16); cursor: pointer; }
+.redondos svg { width: 24px; height: 24px; }
+.redondos path { stroke-width: 2; }
+#sonido[aria-pressed="false"] .ondas { display: none; }
+#sonido[aria-pressed="true"] .tacha { display: none; }
+
+/* mandos táctiles */
+#palanca { position: fixed; z-index: 2; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .15s; pointer-events: none; }
+#palanca.activa { opacity: 1; }
+#palanca::before { content: ""; position: absolute; inset: -62px; border-radius: 50%; border: 3px solid rgba(22, 24, 27, .3); background: rgba(255, 255, 255, .28); }
+#palanca i { position: absolute; inset: -28px; border-radius: 50%; background: var(--verde); box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
+#dispara { position: fixed; z-index: 2; right: max(1.4rem, env(safe-area-inset-right)); bottom: max(1.8rem, env(safe-area-inset-bottom)); display: none; place-items: center; width: 96px; height: 96px; border-radius: 50%; color: #fff; background: rgba(26, 71, 158, .86); box-shadow: 0 5px 0 #12336f, 0 10px 18px rgba(0, 0, 0, .25); pointer-events: none; transition: transform .07s, box-shadow .07s; }
+#dispara.pulsado { transform: translateY(4px); box-shadow: 0 1px 0 #12336f, 0 4px 8px rgba(0, 0, 0, .25); }
+#dispara svg { width: 50px; height: 50px; }
+#dispara path { stroke-width: 2.4; }
+@media (pointer: coarse) { [data-estado="juego"] #dispara { display: grid; } }
+
+/* flechas hacia los robots que no se ven */
+.flecha { position: fixed; z-index: 1; left: -11px; top: -11px; width: 22px; height: 22px; pointer-events: none; }
+.flecha::before { content: ""; position: absolute; inset: 0; background: #c3261c; clip-path: polygon(100% 50%, 12% 100%, 34% 50%, 12% 0); }
+
+/* paneles */
+.panel { position: fixed; z-index: 4; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); display: none; width: min(34rem, calc(100vw - 1.6rem)); padding: 1rem 1.2rem 1.1rem; border-radius: 18px; background: rgba(247, 248, 246, .95); text-align: center; transform: translateX(-50%); }
+[data-estado="portada"] #portada, [data-estado="pausa"] #parado, [data-estado="fin"] #fin { display: block; }
+#parado, #fin { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+.panel p { margin: 0 0 .7rem; }
+.panel h2 { display: flex; justify-content: center; margin: 0; }
+.panel h2 svg, #final svg { width: auto; max-width: 100%; }
+#final { display: flex; justify-content: center; color: var(--verde); }
+#como { font-weight: 500; }
+.botones { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.botones .boton { justify-content: center; min-height: 48px; padding: 0 1.4rem; border: 1.5px solid var(--tinta-n); background: #fff; color: var(--tinta-n); font: 500 1rem/1 var(--sans); cursor: pointer; }
+.botones .lleno { background: var(--tinta-n); color: var(--blanco); }
+.botones .boton:hover { background: var(--verde); border-color: var(--verde); color: #fff; }
+@media (max-height: 480px) and (orientation: landscape) { [data-estado="portada"] #portada { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .1rem 1.4rem; width: min(50rem, calc(100vw - 1.6rem)); padding: .6rem 1.1rem; text-align: left; } #portada p { margin: 0; font-size: .92rem; } #portada .botones { grid-area: 1 / 2 / 3 / 3; } }
+
+.espera { position: fixed; inset: 0; pointer-events: none; display: grid; place-items: center; margin: 0; background: #f2f3f0; border: clamp(10px, 2vw, 18px) solid #2c463a; color: #4c524f; font-size: 1.15rem; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
+.cargando .espera { opacity: 1; visibility: visible; }
+.fallo { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; justify-content: center; align-items: center; gap: .8rem; padding: 1.5rem; background: #f2f3f0; text-align: center; }
+.fallo p { margin: 0; }
+.sin-juego .fallo { display: flex; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

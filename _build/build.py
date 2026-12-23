@@ -172,7 +172,7 @@ def barra(lang, pagina, volver=None):
 {otra}      <a class="siempre" href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
       <a href="#contacto">{t('nav_contacto', lang)}</a>
     </nav>
-    {selector_idioma(lang, pagina if pagina in ("index.html", "clasica.html", "cv.html") else "index.html")}
+    {selector_idioma(lang, pagina if pagina in ("index.html", "clasica.html", "cv.html", "juego.html") else "index.html")}
     {flecha}
   </div>
 </header>
@@ -255,6 +255,57 @@ def pagina_3d(lang):
 <main id="recorrido" data-legal="{p}avisolegal.html" data-legal-texto="{e(t('aviso_legal', lang))}"></main>
 <script src="{p}pizarra/js/vigilar.js"></script>
 <script type="module" src="{p}pizarra/js/principal.js" onerror="fallo('No se ha podido cargar la pizarra', 'Falta algún archivo de la carpeta pizarra/js')"></script>
+</body>
+</html>
+"""
+
+
+# ------------------------------------------------------------------ minijuego
+def pagina_juego(lang):
+    """El armazón del juego. Lo demás está en juego/ (los textos, en juego/ajustes.js) y usa los modelos 3D de pizarra/js."""
+    p = prefijo(lang)
+    cab = cabecera_html(lang, "juego.html", t("titulo_juego", lang), t("desc_juego", lang))
+    cab = cab.replace(f'<html lang="{lang}">', f'<html lang="{lang}" class="cargando" data-estado="espera">')
+    cab = cab.replace("initial-scale=1", "initial-scale=1, maximum-scale=1, viewport-fit=cover")
+    cab = cab.replace("</head>", f"""  <link rel="modulepreload" href="{p}pizarra/js/three.min.js">
+  <link rel="stylesheet" href="{p}juego/estilo.css">
+</head>""")
+    onda = '<path d="M5 9v6M9.5 6.5c2 3.2 2 7.8 0 11M14 4c3.2 4.8 3.2 11.2 0 16M18.5 2c4.4 6 4.4 14 0 20"/>'
+    return cab + f"""<body>
+{barra(lang, 'juego.html')}
+<canvas id="escena" aria-hidden="true"></canvas>
+<div id="mando" aria-hidden="true"></div>
+<div id="flechas" aria-hidden="true"></div>
+<div id="palanca" aria-hidden="true"><i></i></div>
+<div id="dispara" aria-hidden="true"><svg viewBox="0 0 24 24">{onda}</svg></div>
+<div id="marcador">
+  <div>
+    <div class="post"><div id="puntos" role="img"></div><p id="oleada"></p></div>
+    <span class="mejora" id="m-rapidez" style="--c:#2f6fd6" hidden><b></b></span><span class="mejora" id="m-potencia" style="--c:#dc3b2e" hidden><b></b></span>
+  </div>
+  <div class="redondos">
+    <button id="sonido" type="button" aria-pressed="true" data-etiqueta="sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ondas" d="M15.5 9c1.4 1.8 1.4 4.2 0 6M18.5 6.5c2.8 3.4 2.8 7.6 0 11"/><path class="tacha" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button id="pausa" type="button" data-etiqueta="pausa"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  </div>
+</div>
+<main>
+  <h1 class="oculto">{e(t('titulo_juego', lang))}</h1>
+  <section class="panel" id="portada"><p id="reglas"></p><p id="como"></p><div class="botones"><button class="boton lleno" id="juega" type="button" data-texto="jugar"></button></div></section>
+  <section class="panel" id="parado"><div class="botones"><button class="boton lleno" id="sigue" type="button" data-texto="sigue"></button><a class="boton" href="index.html" data-texto="clase"></a></div></section>
+  <section class="panel" id="fin"><h2 role="img"></h2><div id="final" role="img"></div><p id="detalle"></p><div class="botones"><button class="boton lleno" id="otra" type="button" data-texto="otra"></button><a class="boton" href="index.html" data-texto="clase"></a></div></section>
+</main>
+<p class="espera" role="status">{e(t('espera_juego', lang))}</p>
+<div class="fallo"><p>{e(t('sin_juego', lang))}</p><p id="aviso"></p><a class="boton" href="clasica.html">{e(t('ir_clasica', lang))}</a></div>
+<script>
+  /* si algo impide arrancar, se dice; en tu ordenador o con ?revisar, también qué archivo y qué línea */
+  function falla(m) {{
+    const d = document.documentElement; if (!d.classList.contains('cargando')) return;
+    d.classList.replace('cargando', 'sin-juego');
+    if (m && (/^(localhost|127[.])/.test(location.hostname) || location.search.includes('revisar'))) document.getElementById('aviso').textContent = m;
+  }}
+  addEventListener('error', (e) => falla(e.message && `${{e.message}} (${{(e.filename || '').split('/').slice(-2).join('/')}}, línea ${{e.lineno}})`), true);
+</script>
+<script type="module" src="{p}juego/js/principal.js"></script>
 </body>
 </html>
 """
@@ -511,6 +562,7 @@ def main():
         escribir(ruta(lang), pagina_3d(lang))
         escribir(ruta(lang, "clasica.html"), pagina_web(lang))
         escribir(ruta(lang, "cv.html"), pagina_cv(lang))
+        escribir(ruta(lang, "juego.html"), pagina_juego(lang))
     paginas_sueltas()
     if "--pdf" in sys.argv:
         for lang in IDIOMAS:

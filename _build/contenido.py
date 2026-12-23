@@ -46,6 +46,15 @@ T = {
     "btn_pizarra_que": {"es": "Mis proyectos en una pizarra", "en": "My projects on a whiteboard", "fr": "Mes projets sur un tableau blanc"},
     # Portada en 3D: lo que no está en pizarra/contenido.js
     "btn_clasica": {"es": "Versión 2D", "en": "2D version", "fr": "Version 2D"},
+    # Minijuego (los demás textos están en juego/ajustes.js)
+    "titulo_juego": {"es": "¡Que vienen los robots! · Minijuego", "en": "The robots are coming! · Minigame", "fr": "Les robots arrivent ! · Mini-jeu"},
+    "desc_juego": {
+        "es": "Minijuego en 3D: lleva el robot 841 por la pizarra y desmonta a los robots que te persiguen con las ondas de su sensor de ultrasonidos.",
+        "en": "3D minigame: drive the 841 robot around the whiteboard and take apart the robots chasing you with its ultrasonic sensor.",
+        "fr": "Mini-jeu en 3D : pilotez le robot 841 sur le tableau et démontez les robots qui vous poursuivent grâce à son capteur à ultrasons.",
+    },
+    "sin_juego": {"es": "Este navegador no ha podido abrir el juego en 3D.", "en": "This browser couldn’t open the 3D game.", "fr": "Ce navigateur n’a pas pu ouvrir le jeu en 3D."}, "ir_clasica": {"es": "Ver la web clásica", "en": "See the classic site", "fr": "Voir le site classique"},
+    "espera_juego": {"es": "Cargando las pilas…", "en": "Charging the batteries…", "fr": "On charge les piles…"},
     "espera_3d": {"es": "Borrando la pizarra…", "en": "Wiping the board…", "fr": "On efface le tableau…"},
     "btn_cv": {"es": "Ver currículum", "en": "View résumé", "fr": "Voir le CV"},
     "btn_pdf": {"es": "Descargar PDF", "en": "Download PDF", "fr": "Télécharger le PDF"},

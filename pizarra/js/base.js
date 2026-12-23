@@ -7,7 +7,7 @@ const PIZARRA = new URL('../', import.meta.url), WEB = new URL('../', PIZARRA);
 const idioma = document.documentElement.lang || 'es';
 
 /* { es, en, fr } → el texto que toca. Recorre listas y objetos enteros */
-function traducir(v) {
+export function traducir(v) {
   if (Array.isArray(v)) return v.map(traducir);
   if (!v || typeof v !== 'object') return v;
   if ('es' in v) return traducir(v[idioma] ?? v.es);

@@ -18,11 +18,12 @@ export function leerMelodia(texto, pulso) {
 }
 
 let audio = null;
+export const sonido = () => { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); return audio; };
+/* devuelve cómo callarla antes de que acabe */
 export function tocar({ notas }, volumen) {
-  if (!(volumen > 0)) return;
+  if (!(volumen > 0)) return () => {};
   try {
-    audio ||= new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
+    sonido();
     const filtro = audio.createBiquadFilter(), salida = audio.createGain(), t0 = audio.currentTime + 0.03;
     filtro.type = 'lowpass'; filtro.frequency.value = 2800;                    // que no chirríe
     salida.gain.value = 0.16 * Math.min(1, volumen);
@@ -34,5 +35,6 @@ export function tocar({ notas }, volumen) {
       g.gain.setValueAtTime(0.8, Math.max(a + 0.01, b - 0.03)); g.gain.linearRampToValueAtTime(0, b);
       o.connect(g).connect(filtro); o.start(a); o.stop(b + 0.02);
     }
-  } catch (e) { console.warn('Sin sonido:', e); }
+    return () => { salida.gain.setTargetAtTime(0, audio.currentTime, 0.04); };
+  } catch (e) { console.warn('Sin sonido:', e); return () => {}; }
 }

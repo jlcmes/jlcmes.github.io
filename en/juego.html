@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="cargando" data-estado="espera">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>The robots are coming! · Minigame</title>
+  <meta name="description" content="3D minigame: drive the 841 robot around the whiteboard and take apart the robots chasing you with its ultrasonic sensor.">
+  <meta name="author" content="José Luis Cebrián Márquez">
+  <link rel="canonical" href="https://jlcmes.github.io/en/juego.html">
+  <link rel="alternate" hreflang="es" href="https://jlcmes.github.io/juego.html">
+  <link rel="alternate" hreflang="en" href="https://jlcmes.github.io/en/juego.html">
+  <link rel="alternate" hreflang="fr" href="https://jlcmes.github.io/fr/juego.html">
+  <link rel="alternate" hreflang="x-default" href="https://jlcmes.github.io/juego.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The robots are coming! · Minigame">
+  <meta property="og:description" content="3D minigame: drive the 841 robot around the whiteboard and take apart the robots chasing you with its ultrasonic sensor.">
+  <meta property="og:url" content="https://jlcmes.github.io/en/juego.html">
+  <meta name="theme-color" content="#f6f3ee">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/Roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@view-transition { navigation: auto; }</style>
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="modulepreload" href="../pizarra/js/three.min.js">
+  <link rel="stylesheet" href="../juego/estilo.css">
+</head>
+<body>
+<header class="barra no-imprimir">
+  <div class="envoltorio barra-in">
+    <a class="marca" href="../en/index.html">jlcmes</a>
+    <nav class="menu" aria-label="Menú">
+      <a href="../en/index.html#proyectos">Projects</a>
+      <a href="../en/index.html#trayectoria">Experience</a>
+      <a class="siempre otra" href="../en/index.html" title="Visit my 3D classroom">3D</a>
+      <a class="siempre" href="../en/cv.html">CV</a>
+      <a href="#contacto">Contact</a>
+    </nav>
+    <nav class="idiomas" aria-label="Idioma / Language / Langue"><a href="../juego.html" hreflang="es" lang="es" title="Español">ES</a><a href="../en/juego.html" hreflang="en" lang="en" aria-current="true" title="English">EN</a><a href="../fr/juego.html" hreflang="fr" lang="fr" title="Français">FR</a></nav>
+    
+  </div>
+</header>
+
+<canvas id="escena" aria-hidden="true"></canvas>
+<div id="mando" aria-hidden="true"></div>
+<div id="flechas" aria-hidden="true"></div>
+<div id="palanca" aria-hidden="true"><i></i></div>
+<div id="dispara" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9v6M9.5 6.5c2 3.2 2 7.8 0 11M14 4c3.2 4.8 3.2 11.2 0 16M18.5 2c4.4 6 4.4 14 0 20"/></svg></div>
+<div id="marcador">
+  <div>
+    <div class="post"><div id="puntos" role="img"></div><p id="oleada"></p></div>
+    <span class="mejora" id="m-rapidez" style="--c:#2f6fd6" hidden><b></b></span><span class="mejora" id="m-potencia" style="--c:#dc3b2e" hidden><b></b></span>
+  </div>
+  <div class="redondos">
+    <button id="sonido" type="button" aria-pressed="true" data-etiqueta="sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ondas" d="M15.5 9c1.4 1.8 1.4 4.2 0 6M18.5 6.5c2.8 3.4 2.8 7.6 0 11"/><path class="tacha" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button id="pausa" type="button" data-etiqueta="pausa"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  </div>
+</div>
+<main>
+  <h1 class="oculto">The robots are coming! · Minigame</h1>
+  <section class="panel" id="portada"><p id="reglas"></p><p id="como"></p><div class="botones"><button class="boton lleno" id="juega" type="button" data-texto="jugar"></button></div></section>
+  <section class="panel" id="parado"><div class="botones"><button class="boton lleno" id="sigue" type="button" data-texto="sigue"></button><a class="boton" href="index.html" data-texto="clase"></a></div></section>
+  <section class="panel" id="fin"><h2 role="img"></h2><div id="final" role="img"></div><p id="detalle"></p><div class="botones"><button class="boton lleno" id="otra" type="button" data-texto="otra"></button><a class="boton" href="index.html" data-texto="clase"></a></div></section>
+</main>
+<p class="espera" role="status">Charging the batteries…</p>
+<div class="fallo"><p>This browser couldn’t open the 3D game.</p><p id="aviso"></p><a class="boton" href="clasica.html">See the classic site</a></div>
+<script>
+  /* si algo impide arrancar, se dice; en tu ordenador o con ?revisar, también qué archivo y qué línea */
+  function falla(m) {
+    const d = document.documentElement; if (!d.classList.contains('cargando')) return;
+    d.classList.replace('cargando', 'sin-juego');
+    if (m && (/^(localhost|127[.])/.test(location.hostname) || location.search.includes('revisar'))) document.getElementById('aviso').textContent = m;
+  }
+  addEventListener('error', (e) => falla(e.message && `${e.message} (${(e.filename || '').split('/').slice(-2).join('/')}, línea ${e.lineno})`), true);
+</script>
+<script type="module" src="../juego/js/principal.js"></script>
+</body>
+</html>
