@@ -7,3 +7,6 @@
 3. Haz commit de los archivos generados.
 
 GitHub Pages ignora esta carpeta porque empieza por `_`.
+
+La pizarra 3D no se genera con este programa: tiene su propio contenido en `pizarra/contenido.js`
+y su guía en `pizarra/LEEME.md`. Aquí solo está el texto del botón que lleva a ella (`btn_pizarra`).

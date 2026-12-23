@@ -1,0 +1,395 @@
+/* Monta la pizarra y mueve la cámara, el robot y el rotulador con el scroll. */
+import * as T from './three.min.js';
+import { PARADAS, TEXTOS } from '../contenido.js';
+import { CELDA, MOVIMIENTO as M, TINTA } from '../ajustes.js';
+import { cargarLetra, crearTinta } from './tinta.js';
+import { componer } from './componer.js';
+import { crearAula } from './aula.js';
+import { crearRobot } from './robot.js';
+import { rotulador } from './objetos.js';
+import { reflejos, uBrisa, uDia } from './luz.js';
+
+const N = PARADAS.length, doc = document.documentElement;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+const lienzo = document.querySelector('#escena'), rutas = document.querySelector('#recorrido');
+const suave = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * t * (t * (t * 6 - 15) + 10); };
+const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---- el texto, también en HTML: para buscadores y lectores de pantalla ---- */
+const secciones = PARADAS.map((e) => {
+  const s = document.createElement('section'), d = document.createElement('div');
+  s.id = e.id; d.className = 'texto';
+  const pon = (tag, txt) => { const o = document.createElement(tag); o.textContent = txt; d.append(o); return o; };
+  pon('h2', e.titulo);
+  if (e.subtitulo) pon('p', e.subtitulo);
+  for (const l of e.lineas || []) pon('p', l);
+  for (const g of e.grupos || []) pon('p', `${g.nombre}: ${g.imanes.join(', ')}`);
+  for (const h of e.hitos || []) pon('p', `${h.fecha}: ${h.titulo}. ${h.texto}`);
+  for (const f of e.fotos || []) pon('p', `Foto: ${f.alt}`);
+  s.append(d); rutas.append(s);
+  return s;
+});
+const fin = document.createElement('section');
+fin.id = 'final';
+fin.innerHTML = '<div class="cierre"><p></p><a class="boton lleno" href="#hola"></a><a class="boton" href="../index.html"></a></div>';
+fin.querySelector('p').textContent = TEXTOS.final;
+fin.querySelectorAll('a')[0].textContent = TEXTOS.repetir;
+fin.querySelectorAll('a')[1].textContent = TEXTOS.volver;
+rutas.append(fin);
+
+function sinPizarra(motivo) {
+  console.warn('Pizarra 3D no disponible:', motivo);
+  doc.classList.add('plano');
+  doc.classList.remove('cargando');
+  PARADAS.forEach((e, i) => {
+    const d = secciones[i].querySelector('.texto');
+    for (const l of [...(e.enlaces || []), ...(e.tarjetas || []).map((t) => ({ texto: t.titulo, url: t.url }))]) {
+      const a = document.createElement('a'); a.href = l.url; a.textContent = l.texto; a.className = 'boton'; d.append(a);
+    }
+  });
+}
+
+/* ---- escena ---- */
+let render, escena, camara, sol, aula, robot, boli, mundo = null;
+const reloj = { t: 0 }, raton = { x: 0, y: 0, sx: 0, sy: 0 };
+
+function preparar() {
+  render = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
+  render.shadowMap.enabled = true;
+  render.shadowMap.type = T.PCFShadowMap;
+  escena = new T.Scene();
+  escena.background = new T.Color('#cfccc2');
+  escena.environment = reflejos(render);
+  escena.environmentIntensity = 0.7;
+  camara = new T.PerspectiveCamera(35, 1, 0.3, 140);
+  sol = new T.DirectionalLight('#fffaf2', 2.75);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.012; sol.shadow.radius = 3.2;
+  escena.add(sol, sol.target);
+}
+
+/* Todo lo que depende de la forma de la pantalla */
+async function montar(vertical) {
+  const V = vertical ? CELDA.alta : CELDA.ancha, col = V.columnas, filas = Math.ceil(N / col);
+  const margen = 0.5, W = col * V.w + 2 * margen, H = filas * V.h + 2 * margen;
+  const m = { vertical, V, W, H, grupo: new T.Group(), paradas: [], enlaces: [], tocables: [] };
+  aula = crearAula(W, H);
+  m.grupo.add(aula.grupo);
+  m.suelo = aula.suelo;
+
+  /* las paradas van en zigzag: izquierda a derecha, luego derecha a izquierda… */
+  const centro = (i) => {
+    const f = Math.floor(i / col), c = f % 2 ? col - 1 - (i % col) : i % col;
+    return [(c - (col - 1) / 2) * V.w, ((filas - 1) / 2 - f) * V.h, f % 2 ? -1 : 1];
+  };
+  const compuestas = await Promise.all(PARADAS.map((e, i) => componer(e, vertical, i)));
+  compuestas.forEach((c, i) => {
+    const [cx, cy] = centro(i), g = new T.Group();
+    g.position.set(cx, cy, 0); m.grupo.add(g);
+    const esc = Math.max(1, c.reloj / M.segundosEscribir);         // si hay mucho texto, escribe más deprisa
+    const tinta = crearTinta(c.bloques.map((b) => ({ trazos: b.trazos, ini: b.ini / esc, dur: b.dur / esc })));
+    tinta.position.z = 0.005; g.add(tinta);
+    const P = { i, g, cx, cy, d: centro(i)[2], tinta, t: -1, total: tinta.total, objetos: [] };
+    for (const o of c.objetos) {
+      const piv = new T.Group(), ud = o.obj.userData, eje = ud.eje || 0;
+      piv.position.set(o.x, o.y + eje, (o.alza || 0) + 0.002);
+      piv.rotation.z = o.giro;
+      o.obj.position.y = -eje;
+      piv.add(o.obj); g.add(piv);
+      const q = { ...o, piv, eje, ini: o.ini / esc, z: piv.position.z, x0: piv.position.x, y0: piv.position.y, fase: P.objetos.length * 1.7 + i, brinco: 0, alzado: 0 };
+      if (ud.tinta) P.total = Math.max(P.total, q.ini + ud.tinta.total);
+      P.total = Math.max(P.total, q.ini + 0.9);
+      P.objetos.push(q);
+      o.obj.userData.dueno = q;
+      m.tocables.push(o.obj);
+      const l = c.enlaces.find((x) => x.obj === o.obj);
+      if (l) m.enlaces.push({ ...l, q, P, a: ancla(l, i) });
+    }
+    m.paradas.push(P);
+  });
+
+  /* camino del robot, por la franja de abajo de cada parada */
+  const pts = [], marcas = [], yR = (i) => centro(i)[1] - V.h / 2 + CELDA.carril * 0.5;
+  const p3 = (x, y) => pts.push(new T.Vector3(x, y, 0));
+  for (let i = 0; i < N; i++) {
+    const [cx, , d] = centro(i), y = yR(i), primero = i % col === 0;
+    if (i === 0) { p3(cx - V.w * 0.44, y + 0.02); p3(cx - V.w * 0.36, y); }
+    else if (!primero) {                                              // un rizo al cambiar de parada
+      const bx = cx - (d * V.w) / 2, R = 0.2;
+      for (let k = 0; k <= 14; k++) { const a = -Math.PI / 2 + d * (k / 14) * Math.PI * 2; p3(bx + Math.cos(a) * R + d * (k / 14 - 0.5) * 0.34, y + R + Math.sin(a) * R); }
+    }
+    marcas.push(pts.length);
+    p3(cx - d * V.w * (vertical ? 0.2 : 0.12), y + 0.015);
+    if (i % col === col - 1 && i < N - 1) {                           // baja a la fila siguiente por el margen
+      const bx = cx + d * (V.w / 2 + margen * 0.42), y2 = yR(i + 1);
+      p3(cx + d * V.w * 0.3, y); p3(bx - d * 0.25, y - 0.12);
+      const n = 4; for (let k = 1; k < n; k++) p3(bx + Math.sin(k * 2.1) * 0.06, y + (y2 - y) * (k / n));
+      p3(bx - d * 0.25, y2 + 0.12); p3(cx + d * V.w * 0.3, y2);
+    }
+  }
+  const [ux, , ud2] = centro(N - 1);
+  p3(ux + ud2 * V.w * 0.3, yR(N - 1));
+  m.curva = new T.CatmullRomCurve3(pts, false, 'centripetal');
+  m.curva.arcLengthDivisions = 1600;
+  const Ls = m.curva.getLengths(1600); m.largo = Ls[1600];
+  m.aparca = marcas.map((k) => Ls[Math.round((k / (pts.length - 1)) * 1600)]);
+  m.aparca.push(m.largo);
+  const linea = m.curva.getSpacedPoints(Math.round(m.largo * 16)), tr = { p: linea.flatMap((v) => [v.x, v.y]), r: 0.03, color: 'verde' };
+  m.camino = crearTinta([{ trazos: [tr], ini: 0, dur: m.largo }]);
+  m.camino.position.z = 0.004; m.camino.renderOrder = 1; m.grupo.add(m.camino);
+
+  robot = crearRobot(); m.grupo.add(robot.grupo);
+  robot.grupo.scale.setScalar(vertical ? 0.92 : 1.12);
+  boli = rotulador(); m.grupo.add(boli);
+  boli.scale.setScalar(vertical ? 0.95 : 1.25);
+  m.boli = { p: new T.Vector3(0, 0, 3), q: new T.Quaternion() };
+  return m;
+}
+
+/* enlaces de verdad, colocados encima de las notas: así funcionan el teclado,
+   abrir en otra pestaña y los lectores de pantalla */
+function ancla(l, i) {
+  const a = document.createElement('a');
+  a.href = l.url; a.className = 'ancla'; a.setAttribute('aria-label', l.texto);
+  if (/^http/.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; }
+  a.addEventListener('focus', () => { if (a.matches(':focus-visible') && Math.abs(pos.s - i) > 0.5) ir(i); });
+  secciones[i].append(a);
+  return a;
+}
+
+/* ---- cámara ---- */
+let ancho = 1, alto = 1, encuadres = [];
+function encuadrar() {
+  const m = mundo, asp = ancho / alto, tan = Math.tan((camara.fov * Math.PI) / 360), barra = 52 / alto;
+  const dist = (w, h) => Math.max(h / (2 * tan * (1 - barra)), w / (2 * tan * asp));
+  encuadres = m.paradas.map((p, i) => {
+    const d = dist(m.V.w * (m.vertical ? 1.0 : 1.02), m.V.h * 1.02);
+    return { x: p.cx, y: p.cy + tan * d * barra, d, yaw: (i % 2 ? 1 : -1) * M.giroCamara * (m.vertical ? 0.55 : 1), pit: 0.035 };
+  });
+  const dF = dist(m.W * 1.1, m.H * 1.1);
+  encuadres.push({ x: m.vertical ? 0 : -0.8, y: -m.H * (m.vertical ? 0.075 : 0.075), d: dF * (m.vertical ? 1.13 : 1.06), yaw: m.vertical ? 0.05 : -0.2, pit: m.vertical ? 0 : 0.05 });
+  m.aula = { x: m.vertical ? 0.6 : 2.4, y: -m.H * (m.vertical ? 0.16 : 0.13), d: dF * (m.vertical ? 1.3 : 1.22), yaw: m.vertical ? 0.2 : 0.42, pit: m.vertical ? 0.03 : 0.09 };
+  aula.mesas.position.z = Math.max(0, dF - 34);
+}
+const mezcla = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, d: a.d + (b.d - a.d) * k, yaw: a.yaw + (b.yaw - a.yaw) * k, pit: a.pit + (b.pit - a.pit) * k });
+function poseEn(s) {
+  const i = Math.min(Math.floor(s), N - 1), f = s - i, k = suave((f - 0.12) / 0.78), e = mezcla(encuadres[i], encuadres[i + 1], k);
+  if (i < N - 1) {                                    // al viajar se aleja un poco y mira hacia donde va
+    const o = Math.sin(k * Math.PI);
+    e.d *= 1 + o * 0.22; e.pit += o * 0.05;
+    e.yaw += o * -0.12 * Math.sign(encuadres[i + 1].x - encuadres[i].x);
+  }
+  return e;
+}
+const pos = { s: 0, meta: 0 };
+let vuelo = 0;                                         // 0 = en el aula, 1 = delante de la pizarra
+export function ir(i, brusco) { scrollTo({ top: secciones[0].offsetTop + i * paso(), behavior: brusco || quieto.matches ? 'auto' : 'smooth' }); }
+const paso = () => secciones[1].offsetTop - secciones[0].offsetTop;
+
+/* ---- un fotograma ---- */
+const v1 = new T.Vector3(), v2 = new T.Vector3(), Y = new T.Vector3(0, 1, 0), q1 = new T.Quaternion();
+const rebote = (k) => 1 - Math.pow(1 - k, 3);
+export function fotograma(dt) {
+  const m = mundo, fijo = quieto.matches;
+  reloj.t += dt; const t = reloj.t;
+  uBrisa.value = fijo ? 0 : t;
+  if (vuelo < 1) vuelo = fijo ? 1 : Math.min(1, vuelo + dt / M.entrada);
+  pos.meta = lim((scrollY - secciones[0].offsetTop) / paso(), 0, N);
+  if (fijo) pos.s = Math.round(pos.meta);
+  else pos.s += (pos.meta - pos.s) * (1 - Math.exp(-dt * M.suavidad));
+  if (Math.abs(pos.meta - pos.s) < 0.0004) pos.s = pos.meta;
+  uDia.value = pos.s * 0.018;
+
+  /* cámara */
+  raton.sx += (raton.x - raton.sx) * Math.min(1, dt * 4); raton.sy += (raton.y - raton.sy) * Math.min(1, dt * 4);
+  let e = poseEn(pos.s);
+  if (vuelo < 1) e = mezcla(m.aula, e, suave(vuelo));
+  const yaw = e.yaw + raton.sx * 0.07 + (fijo ? 0 : Math.sin(t * 0.35) * 0.006), pit = e.pit - raton.sy * 0.045 + (fijo ? 0 : Math.sin(t * 0.27) * 0.004);
+  camara.position.set(e.x + Math.sin(yaw) * Math.cos(pit) * e.d, Math.max(m.suelo + 6.2, e.y + Math.sin(pit) * e.d), Math.cos(yaw) * Math.cos(pit) * e.d);
+  camara.lookAt(e.x, e.y, 0);
+  camara.updateMatrixWorld();
+
+  /* sol: la zona con sombras sigue a la cámara */
+  const S = e.d > 22 ? 34 : e.d > 13 ? 16 : 8.5;
+  if (sol.shadow.camera.right !== S) {
+    Object.assign(sol.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 120 });
+    sol.shadow.camera.updateProjectionMatrix();
+    sol.shadow.radius = 3.4 * 8.5 / S;
+  }
+  const g = S / 16;
+  sol.target.position.set(Math.round(e.x / g) * g, Math.round(e.y / g) * g, S > 20 ? 8 : 0);
+  sol.position.copy(sol.target.position).add(v1.set(0.5, 0.62, 0.9).normalize().multiplyScalar(60));
+
+  /* robot y su línea */
+  const i = Math.min(Math.floor(pos.s), N - 1), f = pos.s - i;
+  const u = m.aparca[i] + (m.aparca[i + 1] - m.aparca[i]) * suave((f - 0.04) / 0.86), k = lim(u / m.largo, 0, 1);
+  m.curva.getPointAt(k, v1); m.curva.getTangentAt(k, v2);
+  robot.grupo.position.set(v1.x, v1.y, 0.012);
+  const rumbo = Math.atan2(v2.y, v2.x);
+  robot.grupo.rotation.z = rumbo;
+  robot.derecho(rumbo);
+  robot.mover(u, t, fijo ? 0.016 : dt, lim(raton.sx, -1, 1) * 0.6 * -Math.cos(rumbo));
+  m.camino.poner(u + robot.cola * robot.grupo.scale.x);
+
+  /* cada parada se escribe la primera vez que llegas */
+  let activa = null;
+  for (const P of m.paradas) {
+    const cerca = Math.abs(pos.s - P.i) < 0.42 && vuelo > 0.72;
+    if (P.t < 0 && (cerca || pos.s > P.i + 0.4)) P.t = 0;
+    if (P.t >= 0 && P.t < P.total + 1) P.t += Math.abs(pos.s - P.i) > 0.9 ? dt * 4 : dt;
+    if (fijo && P.t >= 0) P.t = P.total + 1;
+    P.tinta.visible = P.t >= 0;
+    if (P.t >= 0) P.tinta.poner(P.t);
+    if (Math.abs(pos.s - P.i) < 0.5) activa = P;
+    const ver = Math.abs(pos.s - P.i) < 1.6 || pos.s > N - 1.05;
+    for (const o of P.objetos) {
+      const lt = P.t - o.ini;
+      o.piv.visible = lt > 0 && ver;
+      if (!o.piv.visible) continue;
+      const a = Math.min(1, lt / 0.5), b = rebote(a), golpe = a < 1 ? 0 : Math.exp(-(lt - 0.5) * 9) * Math.sin((lt - 0.5) * 34) * 0.05;
+      if (o.brinco > 0) o.brinco = Math.max(0, o.brinco - dt / 0.7);
+      const br = Math.sin((1 - o.brinco) * Math.PI) * (o.brinco > 0 ? 1 : 0);
+      o.alzado += ((o.encima || o.arrastra ? 1 : 0) - o.alzado) * Math.min(1, dt * 12);
+      o.piv.position.set(o.x0 + (o.dx || 0) + (1 - b) * 0.5, o.y0 + (o.dy || 0) - (1 - b) * 0.9, o.z + (1 - b) * 3.4 + br * 0.5 + o.alzado * (o.boton ? 0.035 : 0.12));
+      const aire = fijo ? 0 : Math.sin(t * 1.1 + o.fase) * 0.5 + Math.sin(t * 2.3 + o.fase * 2) * 0.25;
+      o.piv.rotation.set((1 - b) * -0.9 + golpe + (o.iman ? 0 : Math.min(0, -0.012 + aire * -0.012) - o.alzado * (o.boton ? 0.16 : 0)), (1 - b) * 0.5, o.giro + (1 - b) * 0.5 + (o.iman ? (1 - o.brinco) * (o.brinco > 0 ? Math.PI * 2 : 0) : aire * 0.0035));
+      const ti = o.obj.userData.tinta;
+      if (o.obj.userData.animar) o.obj.userData.animar(t, Math.max(0, lt));
+      if (ti) ti.poner(Math.max(0, lt));
+    }
+  }
+
+  if (pos.s > N - 0.5) activa = m.paradas[N - 1];
+
+  /* rotulador: sigue la tinta de la parada en la que estás */
+  const pu = activa && activa.t >= 0 && activa.tinta.punta(activa.t);
+  if (pu) {
+    v1.set(activa.cx + pu.x, activa.cy + pu.y, pu.arriba ? 0.07 : 0.006);
+    m.boli.color = pu.color;
+    v2.set(0.42 + Math.sin(t * 9) * 0.03, -0.5, 0.78).normalize();
+  } else if (activa) {                                  // en reposo, pegado abajo a la derecha
+    v1.set(activa.cx + (activa.d > 0 ? m.V.w / 2 - (m.vertical ? 1.5 : 1.95) : -m.V.w / 2 + 0.25), activa.cy - m.V.h / 2 + 0.42, 0.125);
+    v2.set(0.985, 0.08, 0.02).normalize();
+  } else { v1.copy(m.boli.p); v1.z = 0.9; v2.set(0.5, -0.4, 0.75).normalize(); }
+  if (m.boli.p.distanceTo(v1) > 6) m.boli.p.set(v1.x + 2, v1.y - 1.5, 3);
+  m.boli.p.lerp(v1, 1 - Math.exp(-dt * (pu ? 42 : 5)));
+  if (pu) m.boli.p.z += (v1.z - m.boli.p.z) * 0.5;
+  m.boli.q.slerp(q1.setFromUnitVectors(Y, v2), 1 - Math.exp(-dt * 7));
+  if (m.boli.color) boli.userData.color(m.boli.color);
+  boli.position.copy(m.boli.p); boli.quaternion.copy(m.boli.q);
+  boli.visible = vuelo > 0.4;
+
+  /* anclas sobre las notas */
+  for (const l of m.enlaces) {
+    const listo = l.q.piv.visible && l.P.t - l.q.ini > 0.45 && Math.abs(pos.s - l.P.i) < 0.45;
+    if (listo !== l.listo) { l.listo = listo; l.a.classList.toggle('activa', listo); }
+    if (!listo) { if (l.a.style.cssText) l.a.style.cssText = ''; continue; }
+    const [w, h] = l.obj.userData.caja;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    l.obj.updateWorldMatrix(true, false);
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      v1.set(a * w / 2, b * h / 2, 0).applyMatrix4(l.obj.matrixWorld).project(camara);
+      const X = (v1.x + 1) / 2 * ancho, Yy = (1 - v1.y) / 2 * alto;
+      x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Yy); y1 = Math.max(y1, Yy);
+    }
+    l.a.style.cssText = `transform:translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px);width:${(x1 - x0).toFixed(1)}px;height:${(y1 - y0).toFixed(1)}px`;
+  }
+  doc.classList.toggle('en-final', pos.s > N - 0.35);
+  doc.classList.toggle('empezado', pos.s > 0.15);
+  render.render(escena, camara);
+}
+
+/* ---- tocar cosas: los imanes se arrastran y el robot saluda ---- */
+const rayo = new T.Raycaster(), plano = new T.Plane(new T.Vector3(0, 0, 1), -0.06), p2 = new T.Vector2();
+function apunta(ev) { p2.set((ev.clientX / ancho) * 2 - 1, 1 - (ev.clientY / alto) * 2); rayo.setFromCamera(p2, camara); }
+function bajo(ev) {
+  apunta(ev);
+  if (rayo.intersectObject(robot.grupo, true).length) return 'robot';
+  const c = rayo.intersectObjects(mundo.tocables.filter((o) => o.parent.visible), true)[0];
+  let o = c && c.object;
+  while (o && !o.userData.dueno) o = o.parent;
+  return o ? o.userData.dueno : null;
+}
+function interaccion() {
+  let q = null, dx = 0, dy = 0, mov = 0;
+  addEventListener('pointermove', (ev) => {
+    if (ev.pointerType === 'mouse') { raton.x = (ev.clientX / ancho) * 2 - 1; raton.y = (ev.clientY / alto) * 2 - 1; }
+    if (!mundo) return;
+    if (q) {
+      apunta(ev);
+      if (rayo.ray.intersectPlane(plano, v1)) { q.dx = v1.x - dx; q.dy = v1.y - dy; mov += Math.abs(ev.movementX) + Math.abs(ev.movementY); }
+    } else if (ev.pointerType === 'mouse') {
+      const b = ev.target === lienzo || ev.target.closest('#recorrido') ? bajo(ev) : null;
+      doc.classList.toggle('cogible', b === 'robot' || !!(b && b.iman));
+    }
+  }, { passive: true });
+  lienzo.addEventListener('pointerdown', (ev) => {
+    const b = bajo(ev); mov = 0;
+    if (b && b.iman) {
+      q = b; q.arrastra = true;
+      if (rayo.ray.intersectPlane(plano, v1)) { dx = v1.x - (q.dx || 0); dy = v1.y - (q.dy || 0); }
+      lienzo.setPointerCapture(ev.pointerId);
+    }
+  });
+  const suelta = () => { if (q) { q.arrastra = false; if (mov < 5) q.brinco = 1; q = null; } };
+  lienzo.addEventListener('pointerup', (ev) => { if (!q && bajo(ev) === 'robot') robot.saludar(); suelta(); });
+  lienzo.addEventListener('pointercancel', () => { if (q) { q.arrastra = false; q = null; } });
+  for (const l of mundo.enlaces) {
+    const on = (v) => () => { l.q.encima = v; };
+    l.a.onpointerenter = on(true); l.a.onpointerleave = on(false); l.a.onfocus = on(true); l.a.onblur = on(false);
+  }
+  addEventListener('keydown', (ev) => {
+    const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[ev.key];
+    if (d && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ir(lim(Math.round(pos.meta) + d, 0, N)); }
+  });
+}
+
+/* ---- arranque ---- */
+let calidad = Math.min(devicePixelRatio || 1, 2), montando = false;
+async function medida() {
+  ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
+  const vertical = ancho / alto < 0.95;
+  if (!mundo || mundo.vertical !== vertical) {
+    if (montando) return;
+    montando = true;
+    const viejo = mundo;
+    if (viejo) { escena.remove(viejo.grupo); viejo.enlaces.forEach((l) => l.a.remove()); mundo = null; }
+    camara.fov = vertical ? 38 : 35;
+    const nuevo = await montar(vertical);
+    if (viejo) nuevo.paradas.forEach((P, i) => { P.t = viejo.paradas[i].t; });
+    escena.add(nuevo.grupo); mundo = nuevo; montando = false;
+    if (viejo) for (const l of mundo.enlaces) { l.a.onpointerenter = () => { l.q.encima = true; }; l.a.onpointerleave = () => { l.q.encima = false; }; }
+  }
+  camara.aspect = ancho / alto; camara.updateProjectionMatrix();
+  render.setPixelRatio(calidad); render.setSize(ancho, alto, false);
+  encuadrar();
+}
+
+async function empezar() {
+  try { preparar(); } catch (e) { return sinPizarra(e); }
+  await cargarLetra('letra.json');
+  await medida();
+  interaccion();
+  const h = secciones.findIndex((s) => '#' + s.id === location.hash);
+  if (h > 0) { ir(h, true); pos.s = h; vuelo = 1; }
+  new ResizeObserver(() => medida()).observe(lienzo);
+  await render.compileAsync(escena, camara);
+  doc.classList.remove('cargando');
+  if (new URLSearchParams(location.search).has('prueba')) { window.pizarra = { fotograma, pos, ir, mundo: () => mundo, vuela: (v) => { vuelo = v; }, render, robot: () => robot }; return; }
+
+  /* si el dispositivo va justo, baja la resolución antes que la fluidez */
+  let ant = performance.now(), lento = 0, n = 0;
+  render.setAnimationLoop((ahora) => {
+    const dt = Math.min(0.05, (ahora - ant) / 1000), ms = ahora - ant; ant = ahora;
+    if (!mundo || document.hidden) return;
+    fotograma(dt);
+    if (ms < 200) { n++; if (ms > 25) lento++; }
+    if (n === 90) {
+      if (lento > 45 && calidad > 0.9) { calidad = Math.max(0.9, calidad * 0.8); render.setPixelRatio(calidad); render.setSize(ancho, alto, false); }
+      else if (lento > 45 && sol.castShadow && sol.shadow.mapSize.x > 1024) { sol.shadow.mapSize.set(1024, 1024); sol.shadow.map?.dispose(); sol.shadow.map = null; }
+      n = lento = 0;
+    }
+  });
+}
+empezar().catch(sinPizarra);

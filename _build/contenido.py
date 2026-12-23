@@ -41,6 +41,9 @@ T = {
     "nav_trayectoria": {"es": "Trayectoria", "en": "Experience", "fr": "Parcours"},
     "nav_cv": {"es": "CV", "en": "Résumé", "fr": "CV"},
     "nav_contacto": {"es": "Contacto", "en": "Contact", "fr": "Contact"},
+    # Botón de la pizarra 3D: solo aparece en los idiomas que estén aquí
+    "btn_pizarra": {"es": "Hazlo divertido"},
+    "btn_pizarra_que": {"es": "Mis proyectos en una pizarra 3D"},
     "btn_cv": {"es": "Ver currículum", "en": "View résumé", "fr": "Voir le CV"},
     "btn_pdf": {"es": "Descargar PDF", "en": "Download PDF", "fr": "Télécharger le PDF"},
     "btn_imprimir": {"es": "Imprimir", "en": "Print", "fr": "Imprimer"},

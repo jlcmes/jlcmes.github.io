@@ -6,6 +6,7 @@ Uso:
     python3 _build/build.py --pdf    # HTML + PDF del CV (necesita Google Chrome o Chromium)
 """
 import html
+import json
 import os
 import shutil
 import subprocess
@@ -199,6 +200,30 @@ def botonera(lang):
     return f'<nav class="botonera" aria-label="{e(t("nav_contacto", lang))}">{enl}</nav>'
 
 
+def a_mano(texto, tam=34, grosor=2.3):
+    """Texto escrito con los mismos trazos de rotulador que la pizarra 3D, en SVG."""
+    letras = json.load(open(os.path.join(RAIZ, "pizarra", "letra.json"), encoding="utf-8"))
+    x, trazos = 3.0, []
+    for c in texto:
+        g = letras.get(c, letras[" "])
+        for tr in g["t"]:
+            pts = [f"{x + tr[i] * tam / 1000:.1f} {tam * .86 - tr[i + 1] * tam / 1000:.1f}" for i in range(0, len(tr), 2)]
+            trazos.append("M" + "L".join(pts))
+        x += g["a"] * tam / 1000
+    ancho, alto = x + 3, tam * 1.16
+    caminos = "".join(f'<path pathLength="1" style="--i:{i}" d="{d}"/>' for i, d in enumerate(trazos))
+    return (f'<svg viewBox="0 0 {ancho:.0f} {alto:.0f}" width="{ancho:.0f}" height="{alto:.0f}" aria-hidden="true" fill="none" '
+            f'stroke="currentColor" stroke-width="{grosor}" stroke-linecap="round" stroke-linejoin="round">{caminos}</svg>')
+
+
+def boton_pizarra(lang):
+    """Botón que lleva a la pizarra 3D. Solo sale en los idiomas que tengan texto en T["btn_pizarra"]."""
+    texto = T["btn_pizarra"].get(lang)
+    if not texto:
+        return ""
+    return f'<p class="a-pizarra"><a href="{prefijo(lang)}pizarra/" aria-label="{e(texto)}: {e(T["btn_pizarra_que"][lang])}">{a_mano(texto)}</a><span>{e(T["btn_pizarra_que"][lang])}</span></p>'
+
+
 # ------------------------------------------------------------------ web
 def carrusel(lang):
     p = prefijo(lang)
@@ -231,6 +256,7 @@ def pagina_web(lang):
   </div>
   <h1>{e(NOMBRE)}</h1>
   <p class="entradilla">{e(t('hero', lang))}</p>
+  {boton_pizarra(lang)}
   {botonera(lang)}
 </section>
 
