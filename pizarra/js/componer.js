@@ -19,7 +19,7 @@ const HUECOS = {
   },
   ancho: {
     1: [[0, 0, 0.94, 1, -0.03]],
-    2: [[-0.23, 0, 0.5, 1, -0.05], [0.24, -0.01, 0.48, 0.98, 0.045]],
+    2: [[-0.25, 0, 0.5, 1, -0.05], [0.3, -0.01, 0.46, 0.94, 0.045]],
     3: [[-0.22, 0.23, 0.56, 0.52, -0.04], [0.27, 0.0, 0.46, 0.84, 0.055], [-0.19, -0.27, 0.54, 0.51, 0.025]],
   },
 };
@@ -155,12 +155,17 @@ export async function componer(e, vertical, indice) {
     }
     const y = cabecera(A.x0, A.y1, A.w), eje = (y + A.y0) / 2 - 0.02, p = (A.w - 1.75) / Math.max(1, n - 1);
     tinta(flecha(A.x0, eje, A.x1, eje + 0.05, 0.006, e.color, 0.026), 0.4);
+    const hito = (h, i, k) => {
+      const x = A.x0 + 0.15 + p * i, ancho = i === n - 1 ? 1.7 : p * 1.85;
+      const f = escribir(h.fecha, { x, y: 0, tam: L.sub * 1.25 * k, color: 'rojo', grosor: 1.1 });
+      const t = escribir(h.titulo, { x, y: 0, tam: L.texto * 1.08 * k, ancho, grosor: 1.1 });
+      const d = escribir(h.texto, { x, y: 0, tam: L.texto * 0.92 * k, ancho });
+      return { x, f, t, d, alto: f.h + t.h + d.h };
+    };
+    let k = 1.04;                                      // la misma letra en todos, y que quepa entre el título y el robot
+    do k -= 0.04; while (k > 0.6 && e.hitos.some((h, i) => hito(h, i, k).alto > (i % 2 ? eje - 0.3 - A.y0 - 0.04 : y - eje - 0.3)));
     e.hitos.forEach((h, i) => {
-      const x = A.x0 + 0.15 + p * i, arriba = i % 2 === 0, ancho = i === n - 1 ? 1.7 : p * 1.85;
-      const f = escribir(h.fecha, { x, y: 0, tam: L.sub * 1.25, color: 'rojo', grosor: 1.1 });
-      const t = escribir(h.titulo, { x, y: 0, tam: L.texto * 1.08, ancho, grosor: 1.1 });
-      const d = escribir(h.texto, { x, y: 0, tam: L.texto * 0.92, ancho });
-      const alto = f.h + t.h + d.h, base = arriba ? eje + 0.3 + alto : eje - 0.3;
+      const arriba = i % 2 === 0, { x, f, t, d, alto } = hito(h, i, k), base = arriba ? eje + 0.3 + alto : eje - 0.3;
       const mueve = (tr, dy) => { for (const q of tr) for (let j = 1; j < q.p.length; j += 2) q.p[j] += dy; return tr; };
       tinta([
         ...rodeo(x + 0.1, eje, 0.17, 0.17, e.color, 0.024),
@@ -169,19 +174,6 @@ export async function componer(e, vertical, indice) {
       ], 0.38);
     });
     if (e.enlaces) notas(A.x1, A.y1 - nh * 0.52, 0.16, true);
-    return r;
-  }
-
-  if (e.tipo === 'contacto') {
-    let y = cabecera(A.x0, A.y1, A.w, vertical ? 1.35 : 1.5);
-    y = lineas(A.x0, y - 0.04, vertical ? A.w : A.w * 0.72, 1.1, true, false) - 0.12;
-    const en = e.enlaces, col = vertical ? 2 : en.length, filas = Math.ceil(en.length / col);
-    const cw = A.w / col, ch = (y - A.y0) / filas, lado = Math.min(cw - 0.22, ch - 0.16, vertical ? 1.4 : 1.6);
-    en.forEach((l, i) => {
-      const o = nota(l.texto, lado, lado * 0.94, L.nota * 1.6, COLOR.notas[i % COLOR.notas.length]);
-      poner(o, A.x0 + (i % col + 0.5) * cw, y - (Math.floor(i / col) + 0.5) * ch, [-0.05, 0.035, -0.025, 0.05][i % 4], 1.1 + i * 0.16, { boton: true });
-      enlazar(o, l);
-    });
     return r;
   }
 

@@ -67,10 +67,16 @@ export function escribir(texto, { x = 0, y = 0, tam, ancho = 0, color = 'negro',
       const g = glifo(c);
       const giro = (rnd() - 0.5) * 0.07 * k, esc = 1 + (rnd() - 0.5) * 0.07 * k;
       const dy = (rnd() - 0.5) * 0.035 * tam * k + (cx - x0) * cuesta;
+      // la mano no repite nunca la misma letra: cada una se deforma un poco, sin quebrarse
+      const [f1, f2, f3, f4] = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], am = 19 * k;
       const co = Math.cos(giro) * esc * tam / 1000, se = Math.sin(giro) * esc * tam / 1000;
       for (const t of g.t) {
         const p = [];
-        for (let j = 0; j < t.length; j += 2) p.push(cx + t[j] * co - t[j + 1] * se, base + dy + t[j] * se + t[j + 1] * co);
+        for (let j = 0; j < t.length; j += 2) {
+          const u = t[j] + am * (Math.sin(t[j + 1] * 0.006 + f1) + 0.5 * Math.sin(t[j] * 0.011 + f2));
+          const v = t[j + 1] + am * (Math.sin(t[j] * 0.006 + f3) + 0.5 * Math.sin(t[j + 1] * 0.011 + f4));
+          p.push(cx + u * co - v * se, base + dy + u * se + v * co);
+        }
         trazos.push({ p, r: r * (0.93 + rnd() * 0.14), color });
       }
       cx += (g.a * tam) / 1000 * (1 + (rnd() - 0.5) * 0.03 * k);

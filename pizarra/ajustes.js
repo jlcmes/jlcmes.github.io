@@ -26,19 +26,24 @@ export const COLOR = {
   robot: '#f4c21a',               // el amarillo de las camisetas
 };
 
-/* Tamaño de cada trozo de pizarra, en unidades 3D (1 ≈ 16 cm) */
+/* Tamaño de cada trozo de pizarra, en unidades 3D (1 ≈ 16 cm).
+   paso: lo que hay del centro de un trozo al del siguiente */
 export const CELDA = {
-  ancha: { w: 8, h: 5, columnas: 3 },          // ordenador
-  alta: { w: 3.7, h: 6.9, columnas: 3 },       // móvil en vertical
+  ancha: { w: 8, h: 5, paso: 8 },              // ordenador
+  alta: { w: 3.7, h: 6.9, paso: 5.4 },         // móvil en vertical
   carril: 0.95,                                // franja de abajo para el robot
 };
+
+/* La pizarra es siempre horizontal: el número de columnas se elige solo para que
+   el ancho sea entre 1,4 y 3,2 veces el alto y queden los menos huecos posibles */
+export const PROPORCION = [1.4, 3.2];
 
 /* Letra, en las mismas unidades */
 export const LETRA = {
   ancha: { titulo: 0.56, sub: 0.25, texto: 0.25, nota: 0.2, iman: 0.225 },
   alta: { titulo: 0.43, sub: 0.2, texto: 0.205, nota: 0.17, iman: 0.17 },
   grosor: 0.052,                  // grosor del trazo respecto al tamaño de la letra
-  temblor: 1,                     // 0 = letra perfecta, 2 = muy irregular
+  temblor: 1,                     // 0 = todas las letras iguales, 2 = muy irregular
 };
 
 export const MOVIMIENTO = {
@@ -46,5 +51,6 @@ export const MOVIMIENTO = {
   suavidad: 5.5,                  // más alto = la cámara sigue más deprisa
   segundosEscribir: 3.4,          // lo que tarda en escribirse una parada
   giroCamara: 0.13,               // inclinación de la cámara en cada parada
+  arrastrarImanes: false,         // true = las etiquetas de Tecnologías se mueven con el dedo o el ratón
   entrada: 3.2,                   // segundos del vuelo inicial desde el aula
 };

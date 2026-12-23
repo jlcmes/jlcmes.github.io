@@ -8,13 +8,13 @@ const COMUN = `
   vec2 en(vec2 uv, vec4 v) { return v.xy + uv * v.zw; }`;
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 
-export function crearTele({ fotos, segundos = 4 }, w) {
+export function crearTele({ fotos, segundos = 4 }, w, xc = -w * 0.3) {   // xc: por dónde baja el cable
   const h = (w * 9) / 16, g = new T.Group(), negro = plastico('#121416', 0.35);
   const pon = (geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   pon(cajaRedonda(w + 0.42, h + 0.42, 0.42, 0.14, 0.05), negro, 0, -0.04, 0.12);
   pon(new T.BoxGeometry(w * 0.4, h * 0.4, 0.2), negro, 0, 0, 0.02);
   pon(new T.BoxGeometry(1.5, 0.09, 0.03), plastico('#2c3034', 0.5), 0, -h / 2 - 0.12, 0.545);
-  const cable = new T.CatmullRomCurve3([[-w * 0.3, h / 2 - 0.5, 0.05], [-w * 0.31, h / 2 + 0.8, 0.06], [-w * 0.29, h / 2 + 2.4, 0.05], [-w * 0.3, h / 2 + 5, 0.05]].map((p) => new T.Vector3(...p)));
+  const cable = new T.CatmullRomCurve3([[xc, h / 2 - 0.5, 0.05], [xc - 0.1, h / 2 + 0.8, 0.06], [xc + 0.1, h / 2 + 2.4, 0.05], [xc, h / 2 + 5, 0.05], [xc + 0.05, h / 2 + 11, 0.05]].map((p) => new T.Vector3(...p)));
   pon(new T.TubeGeometry(cable, 30, 0.045, 6), negro, 0, 0, 0);
   fundir(g);
   pon(new T.CircleGeometry(0.035, 12), new T.MeshBasicMaterial({ color: '#5dff8f' }), w / 2 - 0.1, -h / 2 - 0.12, 0.546).castShadow = false;

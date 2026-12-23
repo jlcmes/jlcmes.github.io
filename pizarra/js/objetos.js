@@ -160,13 +160,35 @@ function telefono(g, t, w, a) {
 }
 
 /* ---- notas adhesivas y fichas ---- */
-export function nota(texto, w, h, tam, color) {
+/* un SVG de iconos/ como si estuviera pintado con rotulador */
+async function pintura(nombre) {
+  const im = new Image(); im.src = `iconos/${nombre}.svg`;
+  try { await im.decode(); } catch { return null; }
+  const c = document.createElement('canvas'), x = c.getContext('2d'), n = 256, m = 10;
+  c.width = c.height = n;
+  x.drawImage(im, m, m, n - 2 * m, n - 2 * m);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = TINTA.negro; x.fillRect(0, 0, n, n);
+  x.globalCompositeOperation = 'source-atop'; x.lineCap = 'round';             // pasadas del rotulador
+  for (let i = -4; i < 24; i++) { x.strokeStyle = `rgba(255,255,255,${0.05 + 0.05 * Math.abs(Math.sin(i * 2.7))})`; x.lineWidth = 3 + 2 * Math.sin(i * 1.9); x.beginPath(); x.moveTo(i * 15 - 20, n); x.lineTo(i * 15 + 80, 0); x.stroke(); }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+export async function notaIcono(texto, icono, lado, tam, color) {
+  const p = await pintura(icono);
+  if (!p) return nota(texto, lado, lado * 0.96, tam, color);
+  const h = lado * 0.96, g = nota(texto, lado, h, tam, color, -h * 0.29), s = lado * 0.5, y = h * 0.12;
+  const m = new T.Mesh(hoja(s, s, (a, b) => g.userData.comba(a, b + y) + 0.007, 4, 10), conSol(std({ map: p, transparent: true, roughness: 0.6, depthWrite: false })));
+  m.position.y = y; m.renderOrder = 1; m.receiveShadow = true; m.rotation.z = 0.03;
+  g.add(m);
+  return g;
+}
+export function nota(texto, w, h, tam, color, dy = 0) {
   const g = new T.Group();
   const comba = (x, y) => 0.008 + 0.13 * Math.pow(Math.max(0, 0.5 - y / h), 2.6);
   g.add(sombra(new T.Mesh(hoja(w, h, comba, 4, 10), conSol(std({ color, roughness: 0.82, side: T.DoubleSide })))));
   let k = tam, tx;
   do { tx = escribir(texto, { x: 0, y: 0, tam: k, ancho: w * 0.88, centro: true }); k *= 0.94; } while ((tx.h > h * 0.82 || tx.w > w * 0.93) && k > 0.04);
-  for (const t of tx.trazos) for (let i = 1; i < t.p.length; i += 2) t.p[i] += tx.h / 2 + k * 0.05;
+  for (const t of tx.trazos) for (let i = 1; i < t.p.length; i += 2) t.p[i] += tx.h / 2 + k * 0.05 + dy;
   const tinta = crearTinta([{ trazos: tx.trazos, ini: 0.35, dur: 0.7 }], (x, y) => comba(x, y) + 0.008);
   g.add(tinta);
   g.userData = { caja: [w, h], tinta, eje: h / 2, comba };

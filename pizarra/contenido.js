@@ -13,8 +13,8 @@
      'imanes'        grupos de etiquetas magnéticas
      'tarjetas'      fichas pequeñas, cada una con su enlace
      'cronologia'    línea del tiempo
-     'contacto'      notas adhesivas grandes con enlaces
-     'television'    la tele del aula, que pasa fotos sola (una como mucho)
+     'contacto'      la tele del aula, que pasa fotos sola, con notas adhesivas de
+                     enlaces alrededor. Va fuera de la pizarra: solo una, y la última
 
    Colores de rotulador: 'negro', 'azul', 'rojo', 'verde' (se definen en ajustes.js)
 
@@ -38,15 +38,14 @@ export const PARADAS = [
   {
     id: 'hola',
     titulo: 'José Luis Cebrián',
-    subtitulo: 'Profesor de Informática e ingeniero',
     color: 'verde',
     lineas: [
-      'Enseño Informática en Elche, en el IES Severo Ochoa',
-      'Antes, siete años de profe bilingüe en California',
-      'Y antes de eso, desarrollador web y móvil',
+      'Profesor de Informática en la GVA (Elche, España)',
+      'Profesor bilingüe en Estados Unidos (California)',
+      'Desarrollador multiplataforma',
     ],
     fotos: [
-      { archivo: 'nasa-robotics.jpg', alt: 'José Luis delante del camión del Robotics Alliance Project de la NASA', pie: 'El camión de robótica de la NASA' },
+      { archivo: 'nasa-robotics.jpg', alt: 'José Luis delante del camión del Robotics Alliance Project de la NASA' },
     ],
     aviso: 'Baja y sigue al robot',
   },
@@ -54,13 +53,13 @@ export const PARADAS = [
   {
     id: 'tecnologias',
     tipo: 'imanes',
-    titulo: 'Con esto trabajo',
+    titulo: 'Tecnologías',
     color: 'azul',
     grupos: [
       { nombre: 'Programar', color: 'azul', imanes: ['Python', 'Java', 'JavaScript', 'HTML y CSS', 'PHP', 'Kotlin', 'Android', 'C'] },
       { nombre: 'Robótica', color: 'rojo', imanes: ['WPILib', 'RobotC', 'VEX', 'mBot', 'micro:bit', 'Raspberry Pi'] },
       { nombre: 'Sistemas', color: 'verde', imanes: ['Linux', 'LliureX', 'Windows', 'Redes', 'Hardware'] },
-      { nombre: 'Aula digital', color: 'amarillo', imanes: ['Moodle', 'Aules', 'SCORM', 'Microsoft 365', 'IA'] },
+      { nombre: 'Aula digital', color: 'amarillo', imanes: ['Moodle', 'SCORM', 'Microsoft 365', 'IA'] },
     ],
   },
 
@@ -85,7 +84,7 @@ export const PARADAS = [
           { punto: [.227, .572], grosor: .0115 }, { punto: [.106, .595], grosor: .0115 },
           { punto: [.187, .619], grosor: .0115 }, { punto: [.106, .642], grosor: .0115 },
           { punto: [.227, .665], grosor: .0115 }, { punto: [.146, .688], grosor: .0115 },
-          { texto: '9', x: .87, y: .408, tam: .13, color: 'rojo' },
+          { texto: '9', x: .82, y: .408, tam: .13, color: 'rojo' },
         ],
       },
       { archivo: 'corrector-movil.jpg', como: 'movil', alt: 'La aplicación leyendo una hoja con la cámara: nota, 9' },
@@ -152,9 +151,9 @@ export const PARADAS = [
       'RobotC en español para los robots VEX',
     ],
     fotos: [
-      { archivo: 'team-841-pit.jpg', alt: 'El robot del Team 841 en el pit durante una competición', pie: 'El 841 en el pit' },
-      { archivo: 'robot-vex.jpg', alt: 'Robot VEX con cuatro ruedas, brazo y pinza, junto a su mando', pie: 'Robot VEX' },
-      { archivo: 'team-841-competicion.jpg', alt: 'José Luis ajustando el robot con el equipo en una competición', pie: 'Ajustes de última hora' },
+      { archivo: 'team-841-pit.jpg', alt: 'El robot del Team 841 en el pit durante una competición' },
+      { archivo: 'robot-vex.jpg', alt: 'Robot VEX con cuatro ruedas, brazo y pinza, junto a su mando' },
+      { archivo: 'team-841-competicion.jpg', alt: 'José Luis ajustando el robot con el equipo en una competición' },
     ],
     enlaces: [
       { texto: 'Team 841 en GitHub', url: 'https://github.com/Team841' },
@@ -180,7 +179,7 @@ export const PARADAS = [
   {
     id: 'trayectoria',
     tipo: 'cronologia',
-    titulo: 'Cómo he llegado aquí',
+    titulo: 'Experiencia profesional',
     color: 'azul',
     hitos: [
       { fecha: '2004–08', titulo: 'Primeros empleos', texto: 'Web, diseño y e-learning' },
@@ -194,32 +193,24 @@ export const PARADAS = [
   },
 
   {
-    id: 'estados-unidos',
-    tipo: 'television',
-    titulo: 'Mis años en Estados Unidos',
-    color: 'azul',
+    id: 'contacto',
+    tipo: 'contacto',
+    titulo: '¿Hablamos?',
+    color: 'verde',
+    enlaces: [                         // icono: SVG de la carpeta iconos/
+      { texto: 'Correo', icono: 'correo', url: 'mailto:cebrianmarquez@gmail.com' },
+      { texto: 'LinkedIn', icono: 'linkedin', url: 'https://www.linkedin.com/in/jlcmes/' },
+      { texto: 'GitHub', icono: 'github', url: 'https://github.com/jlcmes' },
+      { texto: 'YouTube', icono: 'youtube', url: 'https://www.youtube.com/@jlcmes' },
+    ],
+    // Lo que pasa por la tele: las mismas fotos del carrusel de la portada. Si pones solo el
+    // nombre, la busca en fotos/. foco: el punto que no se debe cortar (0 a 1, desde arriba a la izquierda)
     segundos: 4,                       // lo que dura cada foto
-    // Son las mismas fotos del carrusel de la portada. Si pones solo el nombre, la
-    // busca en fotos/. foco: el punto que no se debe cortar (0 a 1, desde arriba a la izquierda)
     fotos: [
       { archivo: '../img/carrusel/01-nasa-robotics-1600.jpg', foco: [0.3, 0.75], alt: 'José Luis delante del camión del Robotics Alliance Project de la NASA' },
       { archivo: '../img/carrusel/02-bay-area-science-festival-1600.jpg', foco: [0.4, 0.4], alt: 'José Luis con bata de laboratorio, expositor en el Bay Area Science Festival' },
       { archivo: '../img/carrusel/03-team-841-pit-1600.jpg', foco: [0.5, 0.5], alt: 'El robot del Team 841 en el pit de competición' },
       { archivo: '../img/carrusel/04-team-841-competicion-1600.jpg', foco: [0.35, 0.7], alt: 'José Luis ajustando el robot con el equipo en una competición FRC' },
-    ],
-  },
-
-  {
-    id: 'contacto',
-    tipo: 'contacto',
-    titulo: '¿Hablamos?',
-    color: 'verde',
-    lineas: ['Si quieres usar algo de esto en tu centro o tienes una propuesta, escríbeme.'],
-    enlaces: [
-      { texto: 'Correo', url: 'mailto:cebrianmarquez@gmail.com' },
-      { texto: 'LinkedIn', url: 'https://www.linkedin.com/in/jlcmes/' },
-      { texto: 'GitHub', url: 'https://github.com/jlcmes' },
-      { texto: 'YouTube', url: 'https://www.youtube.com/@jlcmes' },
     ],
   },
 ];

@@ -14,8 +14,10 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from skimage.measure import label
 from skimage.morphology import skeletonize
 
+ALTURA_X = 400    # todas las letras se igualan a esta altura de la «x»: así no hay que retocar tamaños
 EM = 420          # tamaño al que se dibuja cada letra para seguir su línea central
 CARACTERES = (
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
@@ -217,7 +219,13 @@ def letra(ch, fuente):
             p = p[::-1]                    # los verticales, de arriba abajo
         p = simplifica(p, 0.0035)
         res.append(p)
-    puntos = [np.array([[x / EM, y / EM]]) for x, y in []]
+    # los puntos muy redondos no tienen línea central: se marcan en su centro
+    puntos, manchas = [], label(m)
+    for n in range(1, manchas.max() + 1):
+        ys, xs = np.nonzero(manchas == n)
+        a, b, c, d = [(v - x0) / EM for v in (xs.min(), xs.max())] + [(y0 - v) / EM for v in (ys.max(), ys.min())]
+        if len(ys) > 30 and not any(((p[:, 0] >= a) & (p[:, 0] <= b) & (p[:, 1] >= c) & (p[:, 1] <= d)).any() for p in res):
+            puntos.append(np.array([[(a + b) / 2, (c + d) / 2]]))
     # primero los trazos largos de izquierda a derecha; tildes y puntos al final
     cuerpo = max((largo(p) for p in res), default=0)
     res.sort(key=lambda p: (largo(p) < cuerpo * 0.22, round(p[:, 0].min(), 1), -p[0, 1]))
@@ -232,6 +240,16 @@ def main():
         t = letra(ch, fuente)
         if t:
             letras[ch] = {"a": round(fuente.getlength(ch) / EM * 1000), "t": t}
+    if "1" in letras and len(letras["1"]["t"]) == 1:      # el uno, con su rabito, para que no parezca una ele
+        uno = letras["1"]
+        q = uno["t"][0]
+        if min(q[::2]) > q[0] - 150:
+            uno["t"][0] = [q[0] - 165, q[1] - 170] + q
+            uno["t"] = [[v + (80 if i % 2 == 0 else 0) for i, v in enumerate(uno["t"][0])]]
+            uno["a"] += 80
+    ys = [v for q in letras["x"]["t"] for v in q[1::2]]
+    k = ALTURA_X / (max(ys) - min(ys))
+    letras = {c: {"a": round(g["a"] * k), "t": [[round(v * k) for v in q] for q in g["t"]]} for c, g in letras.items()}
     with open(salida, "w", encoding="utf-8") as fh:
         json.dump(letras, fh, ensure_ascii=False, separators=(",", ":"))
     print(len(letras), "letras ->", salida)

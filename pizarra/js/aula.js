@@ -85,13 +85,13 @@ export function crearAula(W, H, hueco = 0) {
 
   /* bandeja con rotuladores y borrador */
   const ban = new T.Group(); ban.position.set(0, -H / 2 - 0.36, 0.1); g.add(ban);
-  const alu = std({ color: '#c4c8c8', roughness: 0.35, metalness: 0.8 }), bw = Math.min(W * 0.5, 9);
+  const alu = std({ color: '#c4c8c8', roughness: 0.35, metalness: 0.8 }), bw = 10.5;
   caja(bw, 0.07, 0.75, alu, 0, 0, 0.38, ban); caja(bw, 0.2, 0.06, alu, 0, 0.07, 0.75, ban);
   ['negro', 'azul', 'rojo', 'verde'].forEach((c, i) => {
     const r = rotulador(); for (let k = 0; k < 40; k++) r.userData.color(c);
-    r.rotation.set(0, 0, -Math.PI / 2); r.position.set(-bw * 0.4 + i * 1.15 + (bw < 7 ? i * -0.25 : i * 0.2), 0.14, 0.32 + (i % 2) * 0.16); ban.add(r);
+    r.rotation.set(0, 0, -Math.PI / 2); r.position.set(-bw * 0.47 + i * 1.05, 0.14, 0.32 + (i % 2) * 0.16); ban.add(r);
   });
-  const bor = new T.Group(); bor.position.set(bw * 0.36, 0.05, 0.36); ban.add(bor);
+  const bor = new T.Group(); bor.position.set(bw * 0.41, 0.05, 0.36); ban.add(bor);
   caja(1.1, 0.16, 0.42, std({ color: '#3b3f45', roughness: 1 }), 0, 0.08, 0, bor);
   const lomo = new T.Mesh(cajaRedonda(1.06, 0.4, 0.2, 0.06), plastico('#1f63b5', 0.4)); lomo.rotation.x = -Math.PI / 2; lomo.position.set(0, 0.16, 0); lomo.castShadow = true; bor.add(lomo);
 
@@ -144,5 +144,5 @@ export function crearAula(W, H, hueco = 0) {
     o.castShadow = o.receiveShadow = true; o.frustumCulled = false; mesas.add(o);
   }
   for (const o of [g, ban, bor, ven, cor]) fundir(o);
-  return { grupo: g, mesas, suelo, fondo };
+  return { grupo: g, mesas, suelo, fondo, bandeja: new T.Vector3(bw * 0.05, -H / 2 - 0.36 + 0.17, 0.1 + 0.42) };   // bandeja: donde se deja el rotulador
 }
