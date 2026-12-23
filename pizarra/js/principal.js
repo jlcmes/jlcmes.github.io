@@ -60,6 +60,7 @@ function sinPizarra(motivo) {
 
 /* ---- escena ---- */
 const v1 = new T.Vector3(), v2 = new T.Vector3(), Y = new T.Vector3(0, 1, 0), q1 = new T.Quaternion();
+const LLEGADA = 0.7;                                   // segundos que tarda una foto o una nota en posarse
 const LLEGA = 0.3;                                     // segundos que tarda el rotulador en llegar a escribir
 const TUMBADO = new T.Vector3(0.998, 0.03, 0.02).normalize(), VOLANDO = new T.Vector3(0.55, 0.45, 0.7).normalize();
 let render, escena, camara, sol, aula, robot, boli, mundo = null;
@@ -305,13 +306,15 @@ export function fotograma(dt) {
       const lt = P.t - o.ini;
       o.piv.visible = lt > 0 && ver;
       if (!o.piv.visible) continue;
-      const a = Math.min(1, lt / 0.5), b = rebote(a), golpe = a < 1 ? 0 : Math.exp(-(lt - 0.5) * 9) * Math.sin((lt - 0.5) * 34) * 0.05;
+      const a = Math.min(1, lt / LLEGADA), b = rebote(a), tras = Math.max(0, lt - LLEGADA);
+      /* al posarse, el papel levanta un poco el borde de abajo y se asienta. Siempre hacia fuera: hacia dentro se hundiría en la pizarra */
+      const asienta = o.eje > 0 ? -12 * tras * tras * Math.exp(-11 * tras) : 0;
       if (o.brinco > 0) o.brinco = Math.max(0, o.brinco - dt / 0.7);
       const br = Math.sin((1 - o.brinco) * Math.PI) * (o.brinco > 0 ? 1 : 0);
       o.alzado += ((o.encima || o.arrastra ? 1 : 0) - o.alzado) * Math.min(1, dt * 12);
-      o.piv.position.set(o.x0 + (o.dx || 0) + (1 - b) * 0.5, o.y0 + (o.dy || 0) - (1 - b) * 0.9, o.z + (1 - b) * 3.4 + br * 0.5 + o.alzado * (o.boton ? 0.035 : 0.12));
+      o.piv.position.set(o.x0 + (o.dx || 0) + (1 - b) * 0.25, o.y0 + (o.dy || 0) - (1 - b) * 0.45, o.z + (1 - b) * 2 - asienta * 0.14 + br * 0.5 + o.alzado * (o.boton ? 0.035 : 0.12));
       const aire = fijo ? 0 : Math.sin(t * 1.1 + o.fase) * 0.5 + Math.sin(t * 2.3 + o.fase * 2) * 0.25;
-      o.piv.rotation.set((1 - b) * -0.9 + golpe + (o.iman ? 0 : Math.min(0, -0.012 + aire * -0.012) - o.alzado * (o.boton ? 0.16 : 0)), (1 - b) * 0.5, o.giro + (1 - b) * 0.5 + (o.iman ? (1 - o.brinco) * (o.brinco > 0 ? Math.PI * 2 : 0) : aire * 0.0035));
+      o.piv.rotation.set((1 - b) * -0.55 + asienta + (o.iman ? 0 : Math.min(0, -0.012 + aire * -0.012) - o.alzado * (o.boton ? 0.16 : 0)), (1 - b) * 0.22, o.giro + (1 - b) * 0.22 + (o.iman ? (1 - o.brinco) * (o.brinco > 0 ? Math.PI * 2 : 0) : aire * 0.0035));
       const ti = o.obj.userData.tinta;
       if (o.obj.userData.animar) o.obj.userData.animar(t, Math.max(0, lt), o.encima);
       if (ti) ti.poner(Math.max(0, lt));
@@ -471,6 +474,15 @@ async function medida() {
   encuadrar();
 }
 
+/* pinta una vez todo lo que irá saliendo, aún con la pantalla de espera: así las fotos ya
+   están en la tarjeta gráfica y no hay tirones cuando aparecen */
+function calentar() {
+  fotograma(0.0001);
+  const m = mundo, ocultos = [];
+  m.grupo.traverse((o) => { if (!o.visible) { ocultos.push(o); o.visible = true; } });
+  render.render(escena, camara);
+  for (const o of ocultos) o.visible = false;
+}
 async function empezar() {
   try { preparar(); } catch (e) { return sinPizarra(e); }
   await cargarLetra(recurso('letra.json'));
@@ -480,6 +492,7 @@ async function empezar() {
   if (h > 0) { ir(h, true); pos.s = h; vuelo = 1; }
   new ResizeObserver(() => medida()).observe(lienzo);
   await render.compileAsync(escena, camara);
+  calentar();
   doc.classList.remove('cargando');
   if (new URLSearchParams(location.search).has('prueba')) { window.pizarra = { boli: () => boli, fotograma, pos, ir, mundo: () => mundo, vuela: (v) => { vuelo = v; }, render, robot: () => robot }; return; }
 
