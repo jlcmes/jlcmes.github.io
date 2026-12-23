@@ -7,6 +7,7 @@ body { background: none; color: var(--negro); font-weight: 400; line-height: 1.5
 ::view-transition-group(pizarra) { animation-duration: .55s; animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
 #escena { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; display: block; touch-action: pan-y; transition: opacity .7s; }
 .cargando #escena { opacity: 0; }
+.se-ve { position: fixed; top: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
 .cogible #escena { cursor: grab; }
 .pulsable #escena { cursor: pointer; }
 html:not(.cargando) #escena { view-transition-name: pizarra; }
@@ -45,6 +46,14 @@ html:not(.cargando) #escena { view-transition-name: pizarra; }
 .en-final:not(.cargando) .cierre { opacity: 1; visibility: visible; transform: translate(-50%, 0); pointer-events: auto; }
 @media (max-width: 420px) { .cierre .boton { padding: 0 .85rem; font-size: .92rem; } }
 
+.barra { transition: transform .3s; }
+/* mientras se juega a BreakABot solo queda la pizarra */
+.jugando { overflow: hidden; overscroll-behavior: none; }
+.jugando .barra { transform: translateY(-110%); }
+.jugando #recorrido, .jugando .cierre { visibility: hidden; }
+.jugando .ancla.activa { visibility: visible; }      /* al acabar la partida, los pósits de la tele */
+
+/* lo que pregunta el robot */
 .globo { position: fixed; z-index: 4; left: 0; top: 0; display: grid; grid-template-columns: auto auto; justify-content: center; gap: .5rem; width: max-content; max-width: calc(100vw - 20px); padding: .8rem 1rem 1rem; border-radius: 16px; background: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .22); opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
 .globo.abierto { opacity: 1; visibility: visible; }
 .globo::after { content: ""; position: absolute; left: var(--pico, 50%); top: 100%; border: 11px solid transparent; border-top-color: #fff; border-bottom: 0; transform: translate(-50%, -1px); }

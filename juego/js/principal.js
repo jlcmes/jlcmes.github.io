@@ -1,16 +1,36 @@
-/* Une las reglas (motor.js), el dibujo (escena.js), el sonido y los mandos. */
+/* BreakABot. Une las reglas (motor.js), el dibujo (escena.js), el sonido y los mandos.
+   Se juega dentro de la clase 3D: pizarra/js/principal.js carga este archivo cuando el
+   robot pregunta si quieres jugar, y le presta la escena, el robot y la pizarra. */
 import { recurso, traducir } from '../../pizarra/js/base.js';
-import { cargarLetra, escribir } from '../../pizarra/js/tinta.js';
+import { escribir } from '../../pizarra/js/tinta.js';
+import { Vector3 } from '../../pizarra/js/three.min.js';
 import { TEXTOS } from '../ajustes.js';
 import { crearEscena } from './escena.js';
 import { crearPartida } from './motor.js';
 import { despierta, musica, otraMusica, queSuena, silencio, suena } from './sonidos.js';
 
-const $ = (q) => document.querySelector(q), doc = document.documentElement, X = traducir(TEXTOS);
-const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, tactil = matchMedia('(pointer: coarse)').matches, prueba = new URLSearchParams(location.search).has('prueba');
-const lienzo = $('#escena');
-let escena, partida, estado = 'espera', record = 0;
+const X = traducir(TEXTOS), raiz = document.createElement('div'), $ = (q) => raiz.querySelector(q);
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, tactil = matchMedia('(pointer: coarse)').matches;
+let escena, partida, estado = '', record = 0, alSalir = () => {}, ancho = 1, alto = 1;
 try { record = +localStorage.getItem('juego-record') || 0; } catch { /* sin récord guardado */ }
+
+/* ---- lo que va encima de la pizarra: marcador, mandos y paneles ---- */
+raiz.id = 'juego';
+raiz.innerHTML = `
+  <div id="mando"></div><div id="flechas"></div><div id="palanca"><i></i></div>
+  <div id="dispara"><svg viewBox="0 0 24 24"><path d="M5 9v6M9.5 6.5c2 3.2 2 7.8 0 11M14 4c3.2 4.8 3.2 11.2 0 16M18.5 2c4.4 6 4.4 14 0 20"/></svg></div>
+  <div id="marcador">
+    <div>
+      <div class="post"><div id="puntos" role="img"></div><p id="oleada"></p></div>
+      <span class="mejora" id="m-rapidez" style="--c:#2f6fd6" hidden><b></b></span><span class="mejora" id="m-potencia" style="--c:#dc3b2e" hidden><b></b></span>
+    </div>
+    <div class="redondos">
+      <button id="sonido" type="button" aria-label="${X.sonido}"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ondas" d="M15.5 9c1.4 1.8 1.4 4.2 0 6M18.5 6.5c2.8 3.4 2.8 7.6 0 11"/><path class="tacha" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button id="pausa" type="button" aria-label="${X.pausa}"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    </div>
+  </div>
+  <section class="panel" id="parado"><p>${tactil ? X.tactil : X.teclas}</p><div class="botones"><button class="boton lleno" id="sigue" type="button">${X.sigue}</button><button class="boton vuelve" type="button">${X.clase}</button></div></section>
+  <section class="panel" id="fin"><h2 role="img"></h2><div id="final" role="img"></div><p id="detalle"></p><div class="botones"><button class="boton lleno" id="otra" type="button">${X.otra}</button><button class="boton vuelve" type="button">${X.clase}</button></div></section>`;
 
 /* textos con la letra del rotulador, en SVG */
 function manuscrito(el, texto, tam = 34, grosor = 1.25) {
@@ -35,11 +55,12 @@ function lee() {
   boton.classList.toggle('pulsado', tiro);
 }
 addEventListener('keydown', (e) => {
+  if (!estado) return;
   if (e.code === 'KeyP' || e.code === 'Escape') { if (estado === 'juego') pausa(); else if (estado === 'pausa') sigue(); return; }
   if (estado !== 'juego') return;
   if (TECLAS[e.code] || e.code === 'Space') { e.preventDefault(); teclas.add(e.code); lee(); }
 });
-addEventListener('keyup', (e) => { teclas.delete(e.code); lee(); });
+addEventListener('keyup', (e) => { if (teclas.delete(e.code)) lee(); });
 const zona = $('#mando');
 zona.addEventListener('pointerdown', (e) => {
   if (estado !== 'juego') return;
@@ -66,20 +87,23 @@ zona.addEventListener('pointermove', (e) => {
 /* sin tocarla, la palanca espera abajo a la izquierda, a la altura del botón de disparo */
 function reposa() { palanca.classList.remove('activa'); palanca.style.transform = `translate(92px, ${innerHeight - 96}px)`; palanca.firstElementChild.style.transform = ''; }
 const suelta = (e) => { teclas.delete('raton'); const d = dedos.get(e.pointerId); dedos.delete(e.pointerId); if (d && d.que === 'mueve') reposa(); lee(); };
-zona.addEventListener('pointerup', suelta); zona.addEventListener('pointercancel', suelta); addEventListener('mouseup', () => { teclas.delete('raton'); lee(); });
+zona.addEventListener('pointerup', suelta); zona.addEventListener('pointercancel', suelta); addEventListener('mouseup', () => { if (teclas.delete('raton')) lee(); });
 zona.addEventListener('contextmenu', (e) => e.preventDefault());
 const sueltaTodo = () => { teclas.clear(); dedos.clear(); reposa(); lee(); };
 
 /* ---- pantallas ---- */
-function cambia(a) { estado = a; doc.dataset.estado = a; if (a !== 'juego') sueltaTodo(); }
-/* se empieza a jugar nada más abrir. La primera vez, el nombre se escribe en la pizarra antes de la primera oleada */
-let primera = true;
-function juega() {
-  escena.vacia(); partida = crearPartida(); visto = {}; cambia('juego'); marcador(true);
-  if (primera) {
-    primera = false; partida.entre = 2.6; const v = escena.vista, ancho = v.w * 0.86;
-    escena.rotula(X.titulo, { x: 0, y: partida.j.y + v.h * 0.22, tam: Math.min(2.1, ancho / 4.6), ancho, escribe: quieto ? 0.01 : 0.9, dura: quieto ? 1.9 : 1, color: 'negro' });
-  } else suena.nota('superada');
+function cambia(a) { estado = a; raiz.dataset.estado = a; if (a !== 'juego') sueltaTodo(); }
+/* o: { robot, W, H, vecinos } para la primera partida desde la clase; sin nada, otra partida donde estés */
+let sitio = null;
+function juega(o) {
+  const nueva = !!o, { x, y, a } = nueva ? { x: o.robot.grupo.position.x, y: o.robot.grupo.position.y, a: o.robot.grupo.rotation.z } : partida.j;
+  if (nueva) { sitio = { W: o.W, H: o.H }; escena.prepara(o); } else escena.vacia();
+  partida = crearPartida({ ...sitio, inicio: { x, y, a }, vecinos: nueva ? o.vecinos : [] }); visto = {}; cambia('juego'); marcador(true);
+  if (nueva) {                                                            // el nombre se escribe en la pizarra y luego llega la primera oleada
+    partida.entre = 2.8; escena.enfoca(partida.j);
+    const v = escena.vista, w = v.w * 0.86;
+    escena.rotula(X.titulo, { x: escena.foco.x, y: escena.foco.y + v.h * 0.2, tam: Math.min(2.1, w / 4.6), ancho: w, escribe: quieto ? 0.01 : 0.9, dura: quieto ? 1.9 : 1.1, color: 'negro', z: 0.5 });
+  } else { partida.entre = 1.8; suena.nota('superada'); }
 }
 function pausa() { if (estado !== 'juego') return; cambia('pausa'); musica(false); $('#sigue').focus(); }
 function sigue() { cambia('juego'); }
@@ -87,9 +111,9 @@ function acaba() {
   cambia('fin'); musica(false); suena.nota('fin');
   const p = Math.round(partida.puntos), nuevo = p > record;
   if (nuevo) { record = p; try { localStorage.setItem('juego-record', p); } catch { /* no se guarda */ } }
-  manuscrito($('#fin h2'), X.fin, 40); manuscrito($('#final'), `${p} ${X.puntos}`, 52);
+  manuscrito($('#fin h2'), X.fin, 32); manuscrito($('#final'), `${p} ${X.puntos}`, 32);
   $('#detalle').textContent = `${X.oleada} ${partida.oleada}. ${nuevo ? X.nuevo : `${X.record}: ${record}`}`;
-  setTimeout(() => $('#otra').focus(), 600);
+  setTimeout(() => { if (estado === 'fin') $('#otra').focus(); }, 600);
 }
 
 /* ---- marcador ---- */
@@ -104,11 +128,13 @@ function marcador(todo) {
 }
 /* flechas en el borde hacia los robots que no se ven */
 const flechas = Array.from({ length: 8 }, () => { const f = document.createElement('i'); f.className = 'flecha'; f.hidden = true; $('#flechas').append(f); return f; });
-function avisa() {
-  let n = 0; const W = escena.ancho, H = escena.alto, m = 26;
+const v3 = new Vector3();
+function avisa(camara) {
+  let n = 0; const W = ancho, H = alto, m = 26;
   if (estado === 'juego') for (const e of partida.enemigos) {
     if (n >= flechas.length) break;
-    const [x, y] = escena.pantalla(e.x, e.y); if (x > -10 && x < W + 10 && y > -10 && y < H + 10) continue;
+    v3.set(e.x, e.y, 0.2).project(camara);
+    const x = ((v3.x + 1) / 2) * W, y = ((1 - v3.y) / 2) * H; if (x > -10 && x < W + 10 && y > -10 && y < H + 10) continue;
     const f = flechas[n++], a = Math.atan2(y - H / 2, x - W / 2);
     f.hidden = false; f.style.transform = `translate(${Math.min(W - m, Math.max(m, x))}px, ${Math.min(H - m, Math.max(m, y))}px) rotate(${a}rad)`;
   }
@@ -122,48 +148,44 @@ function oye(lista) {
     else if (q.que === 'superada') { suena.nota('superada'); escena.rotula(X.superada, { x: escena.foco.x, y: escena.foco.y + escena.vista.h * 0.2, tam: Math.min(1.5, escena.vista.w / 6.5), color: 'verde', escribe: 0.35, dura: 1 }); }
     else if (q.que === 'coge') suena.nota('as');
     else if (q.que === 'desmonta') suena.rompe();
-    else if (q.que === 'fin') setTimeout(acaba, prueba ? 0 : 900);
+    else if (q.que === 'fin') { const esta = partida; setTimeout(() => { if (estado === 'juego' && partida === esta) acaba(); }, 900); }
     else if (suena[q.que]) suena[q.que]();
   }
   escena.sucesos(lista, X);
 }
-function paso(dt) {
+/* k: 0 en la clase, 1 ya jugando */
+function paso(dt, k) {
   if (estado === 'juego' && !partida.fin) {
     const n = Math.ceil(dt / 0.0168); for (let i = 0; i < n; i++) oye(partida.actualiza(dt / n, mando));
     marcador();
   }
-  escena.dibuja(estado === 'pausa' ? 0 : dt, partida, true);
-  avisa();
-  if (!prueba) musica(estado === 'juego' && !partida.fin && partida.oleada > 0, Math.min(1.35, 1 + partida.oleada * 0.02));
+  escena.dibuja(estado === 'pausa' ? 0 : dt, partida, k, !!estado);
+  musica(estado === 'juego' && !partida.fin && partida.oleada > 0, Math.min(1.35, 1 + partida.oleada * 0.02));
 }
 
-let calidad = Math.min(devicePixelRatio || 1, 2);
-async function empezar() {
-  $('.barra').classList.add('sobre');
-  await cargarLetra(recurso('letra.json'));
-  escena = await crearEscena(lienzo, quieto);
-  const mide = () => escena.medida(lienzo.clientWidth, lienzo.clientHeight, calidad);
-  mide(); new ResizeObserver(mide).observe(lienzo);
-  partida = crearPartida(); escena.calienta(partida);
-  document.querySelectorAll('[data-texto]').forEach((b) => { b.textContent = X[b.dataset.texto]; });
-  document.querySelectorAll('[data-etiqueta]').forEach((b) => b.setAttribute('aria-label', X[b.dataset.etiqueta]));
-  $('#como').textContent = tactil ? X.tactil : X.teclas;
-  for (const q of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(q, despierta, true);
-  $('#otra').addEventListener('click', juega); $('#sigue').addEventListener('click', sigue); $('#pausa').addEventListener('click', pausa);
+/* ---- lo que usa la clase ---- */
+export async function crearJuego({ grupo, camara, render, mundo, salir }) {
+  const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: recurso('../juego/estilo.css') });
+  const puesto = new Promise((si) => { css.onload = css.onerror = si; });
+  document.head.append(css); alSalir = salir;
+  escena = crearEscena(quieto); grupo.add(escena.grupo);
+  await Promise.all([puesto, render.compileAsync(escena.grupo, camara, mundo)]);
+  document.body.append(raiz);
+  for (const q of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(q, () => { if (estado) despierta(); }, true);
+  $('#otra').addEventListener('click', () => juega()); $('#sigue').addEventListener('click', sigue); $('#pausa').addEventListener('click', pausa);
+  raiz.querySelectorAll('.vuelve').forEach((b) => b.addEventListener('click', () => alSalir()));
   const s = $('#sonido'), ponSonido = (m) => { silencio(m); s.setAttribute('aria-pressed', String(!m)); try { localStorage.setItem('juego-mudo', m ? 1 : ''); } catch { /* nada */ } };
   let mudo = ''; try { mudo = localStorage.getItem('juego-mudo'); } catch { /* nada */ }
   ponSonido(!!mudo); s.addEventListener('click', () => { ponSonido(!silencio()); s.blur(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(); }); addEventListener('blur', () => { if (!prueba) pausa(); });
-  juega(); reposa(); addEventListener('resize', reposa); doc.classList.remove('cargando');
-  /* ?prueba: el juego avanza a mano desde la consola, para probarlo por programa */
-  if (prueba) { window.juego = { paso, escena, juega, acaba, mando, X, queSuena, get partida() { return partida; }, set estado(v) { cambia(v); }, get estado() { return estado; } }; escena.dibuja(0.016, partida, true); return; }
-  let ant = performance.now(), n = 0, lento = 0;
-  escena.render.setAnimationLoop((ahora) => {
-    const ms = Math.max(0, ahora - ant); ant = ahora;                      // la primera vez puede salir negativo
-    if (document.hidden) return;
-    paso(Math.min(0.05, ms / 1000));
-    if (ms < 200) { n++; if (ms > 24) lento++; }                         // si va justo, menos resolución antes que menos fluidez
-    if (n === 80) { if (lento > 36 && calidad > 0.85) { calidad = Math.max(0.85, calidad * 0.8); mide(); } n = lento = 0; }
-  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(); }); addEventListener('blur', pausa);
+  return {
+    get activo() { return !!estado; },
+    get acabada() { return estado === 'fin'; }, panel: () => $('#fin').offsetHeight,        // al acabar, la clase enfoca la tele
+    pose: escena.pose, get sombra() { return escena.sombra; }, get lugar() { return partida.j; },
+    medida(w, h) { ancho = w; alto = h; escena.medida(w, h, camara.fov); reposa(); },
+    empieza(o) { despierta(); juega(o); }, paso, avisa: () => avisa(camara),
+    para() { cambia(''); musica(false); avisa(camara); },                 // deja de jugar: la clase vuelve a su sitio…
+    recoge() { escena.recoge(); },                                        // …y al llegar se quita todo lo del juego
+    prueba: { mando, X, acaba, queSuena, escena, get partida() { return partida; }, get estado() { return estado; } },
+  };
 }
-empezar().catch((e) => { console.warn('El juego no puede arrancar:', e); window.falla(e.message); });

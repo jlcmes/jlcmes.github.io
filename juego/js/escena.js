@@ -1,19 +1,17 @@
-/* Dibuja la partida con los mismos modelos de la clase en 3D: el robot 841, los
-   robots de visita con sus piezas, el aula y la tinta de rotulador. */
+/* Dibuja la partida encima de la pizarra de la clase: su robot 841, los robots pequeños
+   con sus piezas y la tinta de rotulador. La cámara, la luz y el aula las pone la clase. */
 import * as T from '../../pizarra/js/three.min.js';
 import { TINTA } from '../../pizarra/ajustes.js';
-import { crearAula } from '../../pizarra/js/aula.js';
-import { reflejos, uBrisa } from '../../pizarra/js/luz.js';
+import { conSol } from '../../pizarra/js/luz.js';
 import { iman, plastico } from '../../pizarra/js/objetos.js';
-import { crearRobot } from '../../pizarra/js/robot.js';
-import { crearTinta, escribir, medir, rodeo } from '../../pizarra/js/tinta.js';
+import { crearTinta, escribir, rodeo } from '../../pizarra/js/tinta.js';
 import { MODELOS } from '../../pizarra/js/visitas.js';
-import { CAMPO, DISPARO } from '../ajustes.js';
+import { DISPARO, FONDO, LANZADAS } from '../ajustes.js';
 
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), suave = (k) => { k = lim(k, 0, 1); return k * k * (3 - 2 * k); };
-const MODELO = { dosruedas: 'dosruedas', siguelineas: 'siguelineas', bicho: 'bicho', jefe: 'bicho' };
-const TALLA = { dosruedas: 1.5, siguelineas: 1.5, bicho: 1.62, jefe: 4 };
-const TODOS = 26;                                                       // robots de un tipo a la vez, entre enteros y desmontados
+const MODELO = { dosruedas: 'dosruedas', lanzador: 'dosruedas', siguelineas: 'siguelineas', bicho: 'bicho', jefe: 'bicho' };
+const TALLA = { dosruedas: 1.5, lanzador: 1.6, siguelineas: 1.5, bicho: 1.62, jefe: 4 };
+const TODOS = 44;                                                       // robots de un tipo a la vez, entre enteros y desmontados
 
 /* ---- los modelos, por piezas ----
    Cada robot de la clase se separa en cuerpo, ruedas, patas, placa y ojos. Todas las piezas
@@ -60,20 +58,13 @@ function mallaViva(n, campos, vert, frag, uniforms) {
 const RUIDO = `float az(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float ru(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(az(i), az(i + vec2(1, 0)), f.x), mix(az(i + vec2(0, 1)), az(i + vec2(1, 1)), f.x), f.y); }`;
 
-export async function crearEscena(lienzo, quieto) {
-  const render = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
-  render.shadowMap.enabled = true; render.shadowMap.type = T.PCFShadowMap;
-  const escena = new T.Scene();
-  escena.background = new T.Color('#cfccc2');
-  escena.environment = reflejos(render); escena.environmentIntensity = 0.7;
-  const camara = new T.PerspectiveCamera(36, 1, 0.5, 140);
-  const sol = new T.DirectionalLight('#fffaf2', 3.25);
-  sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.014; sol.shadow.radius = 3;
-  escena.add(sol, sol.target);
-  const aula = crearAula(CAMPO.w, CAMPO.h); aula.mesas.visible = false; escena.add(aula.grupo);
-
-  const robot = crearRobot({ rotulador: true }), TAM = 1.32;
-  robot.grupo.scale.setScalar(TAM); escena.add(robot.grupo);
+export function crearEscena(quieto) {
+  /* todo lo del juego va en este grupo, justo encima de lo escrito, que al jugar se queda plano */
+  const escena = new T.Group(), TAM = 1.32, ALTO = 0.06; escena.position.z = ALTO; escena.visible = false;
+  let robot = null, W = 26, H = 15, tam0 = 1;
+  /* un velo blanco aclara lo escrito para que se distinga lo que se mueve */
+  const velo = new T.Mesh(new T.PlaneGeometry(1, 1), conSol(new T.MeshStandardMaterial({ color: '#f6f7f5', roughness: 0.35, envMapIntensity: 0.32, transparent: true, opacity: 0, depthWrite: false })));
+  velo.position.z = -0.004; velo.renderOrder = 3; velo.receiveShadow = true; escena.add(velo);
 
   /* línea verde: cada tramo se afina con el tiempo hasta borrarse */
   const NL = 220, linea = mallaViva(NL, { iA: 2, iB: 2, iT: 1 }, `
@@ -92,7 +83,7 @@ export async function crearEscena(lienzo, quieto) {
       gl_FragColor = vec4(uC * (.9 + .35 * ru(vM * 14.)), a * .95);
       #include <colorspace_fragment>
     }`, { uT: { value: 0 }, uC: { value: new T.Color(TINTA.verde) } });
-  linea.m.position.z = 0.006; linea.m.renderOrder = 1; escena.add(linea.m);
+  linea.m.position.z = 0.006; linea.m.renderOrder = 4; escena.add(linea.m);
   let il = 0, ultimo = null;
 
   /* ondas: tres arcos a rotulador que se abren al avanzar */
@@ -118,11 +109,11 @@ export async function crearEscena(lienzo, quieto) {
       gl_FragColor = vec4(vC, a * .95);
       #include <colorspace_fragment>
     }`, { uAbre: { value: DISPARO.abre }, uLejos: { value: DISPARO.alcance } });
-  ondas.m.position.z = 0.32; ondas.m.renderOrder = 4; escena.add(ondas.m);
+  ondas.m.position.z = 0.32; ondas.m.renderOrder = 8; escena.add(ondas.m);
   const azul = new T.Color(TINTA.azul), rojo = new T.Color(TINTA.rojo);
 
   /* anillos: la vida del 841 a su alrededor, la de los robots tocados y el aviso de las mejoras */
-  const NA = 40, anillos = mallaViva(NA, { iP: 3, iD: 3, iC: 3 }, `
+  const NA = 64, anillos = mallaViva(NA, { iP: 3, iD: 3, iC: 3 }, `
     attribute vec3 iP, iD, iC; varying vec2 vP; varying vec3 vD, vC;
     void main() {
       if (iD.x <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; }
@@ -136,7 +127,7 @@ export async function crearEscena(lienzo, quieto) {
       gl_FragColor = vec4(mix(vec3(.62, .64, .63), vC, lleno), a * mix(.4, .96, lleno));
       #include <colorspace_fragment>
     }`, {});
-  anillos.m.renderOrder = 5; escena.add(anillos.m);
+  anillos.m.renderOrder = 9; escena.add(anillos.m);
   let na = 0; const c1 = new T.Color();
   const anillo = (x, y, z, radio, grosor, valor, color) => { if (na >= NA) return; c1.set(color); anillos.at.iP.setXYZ(na, x, y, z); anillos.at.iD.setXYZ(na, radio, grosor, valor); anillos.at.iC.setXYZ(na, c1.r, c1.g, c1.b); na++; };
 
@@ -145,13 +136,13 @@ export async function crearEscena(lienzo, quieto) {
   for (const tipo of ['dosruedas', 'siguelineas', 'bicho']) {
     modelos[tipo] = porPiezas(tipo);
     for (const [parte, g] of Object.entries(modelos[tipo].grupos)) {
-      const m = new T.InstancedMesh(g.geo, pinta, TODOS * g.sitios.length + 4);
+      const m = new T.InstancedMesh(g.geo, pinta, TODOS * g.sitios.length + (parte === 'rueda' ? 60 : 4));
       m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, c1.set('#fff')); m.instanceColor.setUsage(T.DynamicDrawUsage); escena.add(m);
       mallas[tipo + parte] = m;
     }
   }
   const leds = new T.InstancedMesh(new T.SphereGeometry(0.02, 8, 6), new T.MeshBasicMaterial(), TODOS * 3); leds.frustumCulled = false; leds.count = 0; leds.setColorAt(0, c1.set('#fff')); escena.add(leds);
-  const mt = new T.Matrix4(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v3 = new T.Vector3(), v4 = new T.Vector3(), BLANCO = new T.Color(1, 1, 1), TOCADO = new T.Color(2.1, 0.95, 0.85);
+  const mt = new T.Matrix4(), m1 = new T.Matrix4(), m2 = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v3 = new T.Vector3(), v4 = new T.Vector3(), BLANCO = new T.Color(1, 1, 1), TOCADO = new T.Color(2.1, 0.95, 0.85), TINTE = { lanzador: new T.Color(1.5, 0.62, 0.3) };      // el que lanza piezas es naranja
   const suma = (m, mat, color) => { if (m.count >= m.instanceMatrix.count) return; m.setMatrixAt(m.count, mat); m.setColorAt(m.count, color); m.count++; };
 
   /* un robot entero: x, y, z, rumbo, tamaño, lo andado (u) y el paso de las patas */
@@ -170,12 +161,18 @@ export async function crearEscena(lienzo, quieto) {
   }
   /* una pieza suelta: salta, da vueltas y se queda tumbada */
   const TUMBADA = { cuerpo: [0, 0, 0], rueda: [Math.PI / 2, 0, 0.026], placa: [0, 0, 0.012], ojos: [0, -Math.PI / 2, 0.02], pata: [0, 0, 0.05] };
-  function pintaPieza(q) {
-    const tipo = MODELO[q.tipo], tam = TALLA[q.tipo] * q.talla, [rx, ry, rz] = TUMBADA[q.parte], k = suave(q.t / 0.55), aire = Math.sin(lim(q.t / 0.5, 0, 1) * Math.PI) * (q.parte === 'cuerpo' ? 0.5 : 1.1), cae = q.cae === -2;
+  function pintaPieza(q, queda) {
+    const tipo = MODELO[q.tipo], tam = TALLA[q.tipo] * q.talla * queda, [rx, ry, rz] = TUMBADA[q.parte], k = suave(q.t / 0.55), aire = Math.sin(lim(q.t / 0.5, 0, 1) * Math.PI) * (q.parte === 'cuerpo' ? 0.5 : 1.1), cae = q.cae === -2;
     q.vueltas = (q.vueltas || 0) + (cae ? 0.12 : 0);
     eu.set(rx + (1 - k) * 5 * (q.id % 2 ? 1 : -1) + q.vueltas, ry + (1 - k) * 3 + (q.parte === 'cuerpo' ? ((q.id % 5) - 2) * 0.05 * k : 0), q.a, 'ZYX');
     mt.compose(v3.set(q.x, q.y, 0.014 + rz * tam + aire + (q.id % 7) * 0.006 + (cae ? 0.75 : 0)), qt.setFromEuler(eu), v4.set(tam, tam, tam)); eu.order = 'XYZ';
-    suma(mallas[tipo + q.parte], mt, BLANCO);
+    suma(mallas[tipo + q.parte], mt, TINTE[q.tipo] && q.parte === 'cuerpo' ? TINTE[q.tipo] : BLANCO);
+  }
+  /* una rueda lanzada: vuela girando, con un cerco rojo debajo para verla venir */
+  function pintaTiro(q, t, queda) {
+    const tam = TALLA[q.tipo] * q.talla * 1.25 * queda;
+    mt.compose(v3.set(q.x, q.y, 0.34), qt.setFromEuler(eu.set(Math.PI / 2 + Math.sin(t * 9 + q.id) * 0.5, t * 14, 0)), v4.set(tam, tam, tam));
+    suma(mallas[MODELO[q.tipo] + 'rueda'], mt, BLANCO); anillo(q.x, q.y, 0.03, 0.3, 0.05, 1, TINTA.rojo);
   }
 
   /* mejoras: una pila, una rueda y un sensor, sobre un imán de su color */
@@ -197,30 +194,45 @@ export async function crearEscena(lienzo, quieto) {
 
   /* rótulos escritos en la pizarra, que luego se borran deshaciendo el trazo */
   const rotulos = [];
-  function rotula(texto, { x = 0, y = 0, tam = 1, ancho = 0, color = 'negro', escribe = 0.4, dura = 0.9, borra = 0.3, z = 0.008, giro = 0, extra = [] }) {
+  function rotula(texto, { x = 0, y = 0, tam = 1, ancho = 0, color = 'negro', escribe = 0.4, dura = 0.9, borra = 0.3, z = 0.008, giro = 0 }) {
     const t = escribir(texto, { x: 0, y: 0, tam, ancho, color, centro: true, grosor: 1.15 }), g = new T.Group();
     for (const q of t.trazos) for (let i = 1; i < q.p.length; i += 2) q.p[i] += t.h / 2;
-    const m = crearTinta([{ trazos: [...t.trazos, ...extra], ini: 0, dur: escribe }]);
-    m.renderOrder = z > 0.1 ? 6 : 1; g.add(m); g.position.set(x, y, z); g.rotation.z = giro; escena.add(g);
+    /* con un borde blanco, para que se lea encima de lo que haya en la pizarra */
+    const m = [t.trazos.map((q) => ({ ...q, r: q.r * 2.7, color: 'blanco' })), t.trazos].map((trazos) => crearTinta([{ trazos, ini: 0, dur: escribe }]));
+    m.forEach((x, i) => { x.renderOrder = (z > 0.1 ? 10 : 5) + i; g.add(x); }); g.position.set(x, y, z); g.rotation.z = giro; escena.add(g);
     const r = { g, m, t: 0, escribe, dura, borra }; rotulos.push(r); return r;
   }
   function marca(x, y, r) {                                             // redondel donde va a caer un robot
     const m = crearTinta([{ trazos: rodeo(0, 0, r * 2.6, r * 2.6, 'rojo', 0.03), ini: 0, dur: 0.3 }]), g = new T.Group();
-    m.renderOrder = 1; g.add(m); g.position.set(x, y, 0.007); escena.add(g); rotulos.push({ g, m, t: 0, escribe: 0.3, dura: 0.55, borra: 0.2 });
+    m.renderOrder = 4; g.add(m); g.position.set(x, y, 0.007); escena.add(g); rotulos.push({ g, m: [m], t: 0, escribe: 0.3, dura: 0.55, borra: 0.2 });
   }
 
   const visto = new WeakMap(), ve = (e) => { let r = visto.get(e); if (!r) visto.set(e, r = { u: Math.random() * 9, paso: Math.random() * 6, pega: 0 }); return r; };
 
-  const s = { render, escena, camara, robot, tiempo: 0, temblor: 0, foco: new T.Vector3(0, 0, 0), ancho: 1, alto: 1, vista: { w: 10, h: 10 }, rotula };
+  const s = { grupo: escena, tiempo: 0, temblor: 0, foco: new T.Vector3(), vista: { w: 10, h: 10 }, sombra: 12, pose: { x: 0, y: 0, d: 20, yaw: 0, pit: -0.4 }, rotula };
   let u = 0, girando = 0, luces = 0, vidaV = 1;
 
-  s.medida = (ancho, alto, calidad) => {
-    s.ancho = ancho; s.alto = alto; camara.aspect = ancho / alto;
-    camara.updateProjectionMatrix(); render.setPixelRatio(calidad); render.setSize(ancho, alto, false);
-    const tan = Math.tan((camara.fov * Math.PI) / 360);
-    s.d = Math.max(10.4 / (2 * tan), 9.2 / (2 * tan * camara.aspect));       // se ven al menos 9,2 de ancho y 10,4 de alto
-    s.vista = { w: 2 * tan * s.d * camara.aspect, h: 2 * tan * s.d };
+  /* fov: el de la cámara de la clase. Se ven al menos 9,2 de ancho y 10,4 de alto */
+  s.medida = (ancho, alto, fov) => {
+    const tan = Math.tan((fov * Math.PI) / 360), asp = ancho / alto, d = Math.max(10.4 / (2 * tan), 9.2 / (2 * tan * asp));
+    s.pose.d = d; s.vista = { w: 2 * tan * d * asp, h: 2 * tan * d }; s.sombra = Math.min(17, Math.max(s.vista.w, s.vista.h) * 0.62);
   };
+  /* antes de cada partida: el robot de la clase y el tamaño de la pizarra */
+  s.prepara = (o) => { robot = o.robot; W = o.W; H = o.H; tam0 = robot.grupo.scale.x; velo.scale.set(W, H, 1); escena.visible = true; u = 0; };
+  /* al volver a la clase, todo queda como estaba */
+  s.recoge = () => {
+    s.vacia(); escena.visible = false;
+    for (const r of rotulos.splice(0)) quita(r);
+    const { cuello, cuerpo } = robot.partes;
+    cuello.scale.setScalar(1); cuerpo.rotation.z = 0; girando = luces = s.temblor = 0; robot.grupo.visible = true; robot.grupo.scale.setScalar(tam0);
+  };
+  const quita = (r) => { escena.remove(r.g); for (const m of r.m) { m.geometry.dispose(); m.material.dispose(); } };
+  /* hacia dónde mira la cámara: sigue al 841 sin salirse mucho de la pizarra */
+  const centra = (j) => {
+    const mx = Math.max(0, W / 2 + 0.9 - s.vista.w / 2), my = Math.max(0, H / 2 + 1.4 - s.vista.h / 2);
+    return [lim(j.x + (j.vx || 0) * 0.22, -mx, mx), lim(j.y + (j.vy || 0) * 0.16, -my, my)];
+  };
+  s.enfoca = (j) => { [s.foco.x, s.foco.y] = centra(j); };
 
   s.vacia = () => {
     for (const [, q] of enMesa) q.g.visible = false;
@@ -241,44 +253,49 @@ export async function crearEscena(lienzo, quieto) {
         const gordo = q.e.tipo === 'jefe';
         rotula(textos.rompe[(Math.random() * textos.rompe.length) | 0], { x: q.e.x, y: q.e.y + 0.9 * q.e.talla, tam: gordo ? 1.7 : 0.66, color: ['rojo', 'azul', 'negro'][(Math.random() * 3) | 0], escribe: 0.13, dura: gordo ? 1.2 : 0.5, borra: 0.22, z: 0.6, giro: (Math.random() - 0.5) * 0.4 });
         if (gordo) s.temblor = 1;
-      } else if (q.que === 'golpe') { s.temblor = 0.75; girando = 1; }
+      } else if (q.que === 'desvia') rotula(textos.rompe[(Math.random() * textos.rompe.length) | 0], { x: q.t.x, y: q.t.y + 0.5, tam: 0.5, color: 'negro', escribe: 0.1, dura: 0.35, borra: 0.18, z: 0.6 });
+      else if (q.que === 'golpe') { s.temblor = 0.75; girando = 1; }
       else if (q.que === 'aterriza' && q.e.tipo === 'jefe') s.temblor = Math.max(s.temblor, 0.5);
       else if (q.que === 'mejora') { const g = premios[q.c.que].find((x) => !x.visible); if (g) { g.visible = true; enMesa.set(q.c.id, { g, c: q.c, t: 0 }); } }
       else if (q.que === 'coge') rotula(textos.mejoras[q.c.que], { x: q.c.x, y: q.c.y + 1.3, tam: 0.75, color: MEJORA[q.c.que].tinta, escribe: 0.18, dura: 0.8, z: 0.9 });
     }
   };
 
-  /* p: partida. jugando: false solo al calentar, antes de empezar */
-  s.dibuja = (dt, p, jugando) => {
-    s.tiempo += dt; const t = s.tiempo, j = p.j;
-    uBrisa.value = t;
+  /* p: partida. k: 0 en la clase, 1 ya jugando. activo: false mientras se vuelve a la clase */
+  s.dibuja = (dt, p, k, activo) => {
+    s.tiempo += dt; const t = s.tiempo, j = p.j, queda = activo ? 1 : k;
+    velo.material.opacity = FONDO.velo * k;
+    robot.grupo.scale.setScalar(tam0 + (TAM - tam0) * k);
     /* el 841 */
-    const mueve = jugando ? j.avance || 0 : 0; u += mueve;
-    robot.grupo.position.set(j.x, j.y, 0.012); robot.grupo.rotation.z = j.a; robot.derecho(j.a);
-    robot.mover(u / TAM, t, Math.max(dt, 0.001), 0);
-    const { cuello, cabeza, cuerpo } = robot.partes;
-    cuello.rotation.z = j.cabeza - j.a; cabeza.rotation.y = 0;
-    luces = Math.max(0, luces - dt * 5);
-    cuello.scale.setScalar(1.35 + luces * 0.25);
-    if (girando > 0) { girando = Math.max(0, girando - dt / 0.7); cuerpo.rotation.z = suave(1 - girando) * Math.PI * 4; cuerpo.position.z += Math.sin(girando * Math.PI) * 0.3; }
-    robot.grupo.visible = !(j.inv > 0 && !p.fin && Math.floor(t * 11) % 2);
+    if (activo) {
+      u += j.avance || 0;
+      robot.grupo.position.set(j.x, j.y, 0.012 + ALTO * k); robot.grupo.rotation.z = j.a; robot.derecho(j.a);
+      robot.mover(u / TAM, t, Math.max(dt, 0.001), 0);
+      const { cuello, cabeza, cuerpo } = robot.partes;
+      cuello.rotation.z = j.cabeza - j.a; cabeza.rotation.y = 0;
+      luces = Math.max(0, luces - dt * 5);
+      cuello.scale.setScalar(1 + (0.35 + luces * 0.25) * k);
+      if (girando > 0) { girando = Math.max(0, girando - dt / 0.7); cuerpo.rotation.z = suave(1 - girando) * Math.PI * 4; cuerpo.position.z += Math.sin(girando * Math.PI) * 0.3; }
+      robot.grupo.visible = !(j.inv > 0 && !p.fin && Math.floor(t * 11) % 2);
+    } else { robot.grupo.visible = true; robot.partes.cuello.scale.setScalar(1 + 0.35 * k); robot.partes.cuerpo.rotation.z = 0; }
     na = 0; for (const m of Object.values(mallas)) m.count = 0; leds.count = 0;
     /* los demás */
     for (const e of p.enemigos) {
-      const r = ve(e), k = suave(e.cae), al = Math.sin(lim(e.salto, 0, 1) * Math.PI) * (e.tipo === 'jefe' ? 1.5 : 0.9), tam = TALLA[e.tipo] * e.talla;
-      r.pega = Math.max(0, r.pega - dt * 6); r.u += e.avance / tam; r.paso += (e.avance / tam + Math.abs(e.giro) * 0.12) * 34 + (e.salto > 0 ? dt * 20 : 0);
-      if (!jugando) r.paso += dt * 2;
-      const enciende = c1.set(r.pega > 0 ? '#ff3b2a' : (t * 1.8 + e.id * 0.37) % 1 < 0.45 ? '#ff5a4a' : '#40464a');
-      pintaRobot(MODELO[e.tipo], e.x, e.y, 0.012 + (1 - k) * 7 + al, e.a + (1 - k) * 3 + Math.sin(r.pega * 9) * r.pega * 0.3, tam * (1 + r.pega * 0.1), 1 - r.pega * 0.25, r.u, r.paso, r.pega > 0.35 ? TOCADO : BLANCO, enciende);
+      const r = ve(e), cae = suave(e.cae), al = Math.sin(lim(e.salto, 0, 1) * Math.PI) * (e.tipo === 'jefe' ? 1.5 : 0.9), tam1 = TALLA[e.tipo] * e.talla, tam = (e.tam0 ? e.tam0 + (tam1 - e.tam0) * k : tam1) * queda;
+      r.pega = Math.max(0, r.pega - dt * 6); r.u += e.avance / tam1; r.paso += (e.avance / tam1 + Math.abs(e.giro) * 0.12) * 34 + (e.salto > 0 ? dt * 20 : 0);
+      const enciende = c1.set(r.pega > 0 || e.carga > 0 ? '#ff3b2a' : (t * 1.8 + e.id * 0.37) % 1 < 0.45 ? '#ff5a4a' : '#40464a');
+      pintaRobot(MODELO[e.tipo], e.x, e.y, 0.012 + (1 - cae) * 7 + al, e.a + (1 - cae) * 3 + Math.sin(r.pega * 9) * r.pega * 0.3, tam * (1 + r.pega * 0.1), 1 - r.pega * 0.25, r.u, r.paso, r.pega > 0.35 ? TOCADO : TINTE[e.tipo] || BLANCO, enciende);
+      if (e.carga > 0) { const q = 1 - e.carga / LANZADAS.avisa; anillo(e.x, e.y, 0.03, e.c.radio * (2.6 - q * 1.3), 0.05 + q * 0.05, 1, TINTA.rojo); }   // avisa de que va a lanzar
       if (e.cae >= 1 && e.vida < e.c.vida) anillo(e.x, e.y, 0.02, e.c.radio * 1.3 + 0.12, 0.035, lim(e.vida / e.c.vida, 0, 1), TINTA.rojo);
     }
-    for (const q of p.piezas) pintaPieza(q);
+    for (const q of p.piezas) pintaPieza(q, queda);
+    for (const q of p.tiros) pintaTiro(q, t, queda);
     for (const m of [...Object.values(mallas), leds]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     /* la vida, alrededor del 841 */
-    if (jugando) {
+    if (activo) {
       vidaV += (j.vida / j.tope - vidaV) * Math.min(1, dt * 9);
       const poca = j.vida / j.tope < 0.3, late = poca ? 1 + Math.sin(t * 9) * 0.035 : 1;
-      anillo(j.x, j.y, 0.3, 1.02 * late, 0.075, vidaV, vidaV > 0.6 ? '#1f9070' : vidaV > 0.3 ? '#e09a00' : '#c3261c');
+      anillo(j.x, j.y, 0.3, 1.02 * late * k, 0.075 * k, vidaV, vidaV > 0.6 ? '#1f9070' : vidaV > 0.3 ? '#e09a00' : '#c3261c');
     }
     /* ondas */
     const o = ondas.at; o.iR.array.fill(0);
@@ -290,38 +307,23 @@ export async function crearEscena(lienzo, quieto) {
       q.t += dt;
       if (!p.mejoras.includes(q.c)) { q.g.visible = false; enMesa.delete(id); continue; }
       const sube = suave(q.t / 0.45), acaba = q.c.queda < 3 && Math.floor(t * 7) % 2;
-      q.g.position.set(q.c.x, q.c.y, 0.06 + (1 - sube) * 2.4 + Math.abs(Math.sin(t * 2.6 + id)) * 0.14); q.g.rotation.z = Math.sin(t * 1.3 + id) * 0.35 + (1 - sube) * 5; q.g.scale.setScalar(acaba ? 0.85 : 1.08);
+      q.g.position.set(q.c.x, q.c.y, 0.06 + (1 - sube) * 2.4 + Math.abs(Math.sin(t * 2.6 + id)) * 0.14); q.g.rotation.z = Math.sin(t * 1.3 + id) * 0.35 + (1 - sube) * 5; q.g.scale.setScalar((acaba ? 0.85 : 1.08) * queda + 0.001);
       anillo(q.c.x, q.c.y, 0.02, 0.66 + Math.sin(t * 4 + id) * 0.05, 0.04, 1, MEJORA[q.c.que].color);
     }
     anillos.at.iD.array.fill(0, na * 3); for (const k of ['iP', 'iD', 'iC']) anillos.at[k].needsUpdate = true;
     for (let i = rotulos.length - 1; i >= 0; i--) {
       const r = rotulos[i]; r.t += dt;
       const b = r.t - r.escribe - r.dura;
-      r.m.poner(b > 0 ? r.m.total * (1 - b / r.borra) : r.t);
-      if (b > r.borra) { escena.remove(r.g); r.m.geometry.dispose(); r.m.material.dispose(); rotulos.splice(i, 1); }
+      for (const m of r.m) m.poner(b > 0 ? m.total * (1 - b / r.borra) : r.t);
+      if (b > r.borra) { quita(r); rotulos.splice(i, 1); }
     }
 
-    /* cámara: detrás y un poco por debajo, sin salirse mucho de la pizarra */
-    const mx = Math.max(0, CAMPO.w / 2 + 0.9 - s.vista.w / 2), my = Math.max(0, CAMPO.h / 2 + 1.4 - s.vista.h / 2), q = 1 - Math.exp(-dt * 5);
-    const px = jugando ? lim(j.x + (j.vx || 0) * 0.22, -mx, mx) : 0, py = jugando ? lim(j.y + (j.vy || 0) * 0.16, -my, my) : 0;
+    /* hacia dónde mira la cámara: lo sigue con suavidad y tiembla con los golpes */
+    const [px, py] = centra(j), q = 1 - Math.exp(-dt * 5);
     s.foco.x += (px - s.foco.x) * q; s.foco.y += (py - s.foco.y) * q;
     s.temblor = Math.max(0, s.temblor - dt * 1.9);
-    const te = quieto ? 0 : s.temblor ** 2 * 0.28, cx = s.foco.x + Math.sin(t * 61) * te, cy = s.foco.y + Math.cos(t * 53) * te, IN = 0.4;
-    camara.position.set(cx, cy - Math.sin(IN) * s.d, Math.cos(IN) * s.d); camara.lookAt(cx, cy, 0);
-    const S = Math.min(17, Math.max(s.vista.w, s.vista.h) * 0.62);
-    if (sol.shadow.camera.right !== S) { Object.assign(sol.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 90 }); sol.shadow.camera.updateProjectionMatrix(); }
-    const paso = S / 16; sol.target.position.set(Math.round(s.foco.x / paso) * paso, Math.round(s.foco.y / paso) * paso, 0);
-    sol.position.copy(sol.target.position).add(v3.set(0.62, 0.86, 0.8).normalize().multiplyScalar(45));
-    render.render(escena, camara);
-  };
-  /* dónde queda en pantalla un punto de la pizarra */
-  s.pantalla = (x, y) => { v3.set(x, y, 0.2).project(camara); return [((v3.x + 1) / 2) * s.ancho, ((1 - v3.y) / 2) * s.alto]; };
-  /* pinta una vez todo lo que irá saliendo, para que no haya tirones */
-  s.calienta = (p) => {
-    const tipos = ['dosruedas', 'siguelineas', 'bicho'];
-    p = { ...p, enemigos: tipos.map((tipo, i) => ({ id: i, tipo, talla: 1, c: { radio: 0.4, vida: 2 }, vida: 1, x: i - 1, y: 1, a: 0, cae: 1, salto: 0, avance: 0, giro: 0 })), piezas: [] };
-    const oc = []; escena.traverse((x) => { if (!x.visible && x !== aula.mesas) { oc.push(x); x.visible = true; } });
-    s.dibuja(0.001, p, false); for (const x of oc) x.visible = false;
+    const te = quieto ? 0 : s.temblor ** 2 * 0.28;
+    s.pose.x = s.foco.x + Math.sin(t * 61) * te; s.pose.y = s.foco.y + Math.cos(t * 53) * te;
   };
   return s;
 }

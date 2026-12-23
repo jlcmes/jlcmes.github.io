@@ -41,6 +41,8 @@ export const suena = {
   dispara() { tono('sine', 1500, 2700, 0.11, 0.12); },
   toca() { tono('square', 420, 190, 0.07, 0.09); },
   rompe() { golpe(0.32, 3200, 0.42); tono('square', 520, 70, 0.26, 0.09); },
+  lanza() { tono('triangle', 340, 150, 0.16, 0.16); },
+  desvia() { golpe(0.1, 2600, 0.24); tono('square', 700, 320, 0.08, 0.07); },
   cae() { golpe(0.12, 900, 0.22); },
   aterriza() { golpe(0.14, 600, 0.24); },
   golpe() { golpe(0.4, 1500, 0.55); tono('sawtooth', 240, 50, 0.45, 0.2); },

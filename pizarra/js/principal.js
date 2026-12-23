@@ -141,6 +141,11 @@ async function montar(vertical) {
   const sitio = marcas.map((k) => Ls[Math.round((k / (pts.length - 1)) * 1600)]);
   m.aparca = PARADAS.map((e, i) => sitio[Math.max(0, esTele(e) ? NC - 1 : CASILLA[i])]);   // en la tele, el robot espera
 
+  /* la línea verde que va dejando */
+  const linea = m.curva.getSpacedPoints(Math.round(m.largo * 16)), tr = { p: linea.flatMap((v) => [v.x, v.y]), r: 0.03, color: 'verde' };
+  m.camino = crearTinta([{ trazos: [tr], ini: 0, dur: m.largo }]);
+  m.camino.position.z = 0.004; m.camino.renderOrder = 1; m.grupo.add(m.camino);
+
   robot = crearRobot(); m.grupo.add(robot.grupo);
   robot.grupo.scale.setScalar(vertical ? 0.92 : 1.12);
   return m;
@@ -200,17 +205,22 @@ function ancla(l, i) {
 
 /* ---- cámara ---- */
 let ancho = 1, alto = 1, encuadres = [];
+/* en el móvil, la barra del navegador tapa un trozo del lienzo por abajo: esto mide lo que se ve seguro */
+const seVe = document.createElement('div');
+seVe.className = 'se-ve'; document.body.append(seVe);
+const tapado = (px = 0) => (Math.max(0, alto - (seVe.offsetHeight || alto)) + px) / alto;   // lo que no se ve por abajo, de 0 a 1
 function encuadrar() {
   const m = mundo, asp = ancho / alto, tan = Math.tan((camara.fov * Math.PI) / 360), barra = 58 / alto;
-  /* abajo: parte de la pantalla que tapan los botones; solo en la última parada */
+  /* abajo: parte de la pantalla que tapan la barra del navegador y, en la última parada, los botones */
   const dist = (w, h, abajo = 0) => Math.max(h / (2 * tan * (1 - barra - abajo)), w / (2 * tan * asp));
-  encuadres = m.paradas.map((p, i) => {
-    const abajo = i === N - 1 ? (cierre.offsetHeight + 14) / alto : 0, tele = p.marco;
+  m.marco = (i, abajo) => {
+    const p = m.paradas[i], tele = p.marco;
     const d = tele ? dist(tele.w, tele.h, abajo) : dist(m.V.w * (m.vertical ? 1.0 : 1.02), m.V.h * 1.02, abajo);
     const y = p.cy + (tele ? tele.dy : 0) + tan * d * (barra - abajo);
     return tele ? { x: p.cx, y, d, yaw: -M.giroCamara * (m.vertical ? 0.4 : 1.1), pit: 0.02 }
       : { x: p.cx, y, d, yaw: (i % 2 ? 1 : -1) * M.giroCamara * (m.vertical ? 0.55 : 1), pit: 0.035 };
-  });
+  };
+  encuadres = m.paradas.map((p, i) => m.marco(i, tapado(i === N - 1 ? cierre.offsetHeight + 24 : 0)));
   /* el aula entera, de donde sale el vuelo de entrada. En el móvil la pizarra va arriba y debajo se ve la clase */
   const dF = dist(m.W * 1.1, m.H * 1.1);
   m.aula = m.vertical ? { x: 0.6, y: -tan * dF * 0.32, d: dF * 1.1, yaw: 0.2, pit: 0.15 }
@@ -245,20 +255,33 @@ export function fotograma(dt) {
   if (Math.abs(pos.meta - pos.s) < 0.0004) pos.s = pos.meta;
   uDia.value = pos.s * 0.018;
 
+  /* si se está jugando, manda el juego: la cámara y el robot pasan de un sitio al otro sin cortes */
+  const J = juego && (juego.activo || entra > 0) ? juego : null;
+  if (J) entra = fijo ? +J.activo : lim(entra + (J.activo ? dt / 1.1 : -dt / 0.9), 0, 1);
+  const k = J ? suave(entra) : 0;
+  if (J) J.paso(dt, k);
+  aula.mesas.visible = !J;                             // las mesas quedarían delante de la cámara del juego
+
   /* cámara */
   raton.sx += (raton.x - raton.sx) * Math.min(1, dt * 4); raton.sy += (raton.y - raton.sy) * Math.min(1, dt * 4);
   let e = poseEn(pos.s);
   if (vuelo < 1) e = mezcla(m.aula, e, suave(vuelo));
-  const yaw = e.yaw + raton.sx * 0.07 + (fijo ? 0 : Math.sin(t * 0.35) * 0.006), pit = e.pit - raton.sy * 0.045 + (fijo ? 0 : Math.sin(t * 0.27) * 0.004);
-  camara.position.set(e.x + Math.sin(yaw) * Math.cos(pit) * e.d, Math.max(m.suelo + 6.2, e.y + Math.sin(pit) * e.d), Math.cos(yaw) * Math.cos(pit) * e.d);
+  if (J) {                                             // al acabar la partida, la cámara se va a la tele con sus fotos y sus pósits
+    if (J.activo) alFin = fijo ? +(J.acabada && TELE >= 0) : lim(alFin + (J.acabada && TELE >= 0 ? dt / 1.6 : -dt / 1.1), 0, 1);
+    e = mezcla(e, alFin > 0 ? mezcla(J.pose, m.marco(TELE, tapado((J.panel() || panel) + 24)), suave(alFin)) : J.pose, k);
+    panel = J.panel() || panel;
+  }
+  const mece = 1 - k, yaw = e.yaw + (raton.sx * 0.07 + (fijo ? 0 : Math.sin(t * 0.35) * 0.006)) * mece, pit = e.pit + (-raton.sy * 0.045 + (fijo ? 0 : Math.sin(t * 0.27) * 0.004)) * mece;
+  camara.position.set(e.x + Math.sin(yaw) * Math.cos(pit) * e.d, Math.max(m.suelo + 6.2 - k * 9, e.y + Math.sin(pit) * e.d), Math.cos(yaw) * Math.cos(pit) * e.d);
   camara.lookAt(e.x, e.y, 0);
   camara.updateMatrixWorld();
 
   if (m.tele) m.tele.animar(dt, fijo);
-  m.visitas.animar(dt, t, pos.s, fijo);
+  if (k < 1) m.visitas.animar(dt, t, pos.s, fijo);
+  if (J) for (const v of m.visitas.lista) { v.g.visible = !J.activo && k < 0.5; v.g.scale.setScalar(v.escala * suave(1 - k * 2) + 0.001); }   // se han ido a jugar
 
   /* sol: la zona con sombras sigue a la cámara */
-  const S = e.d > 22 ? 34 : e.d > 13 ? 16 : 8.5;
+  const S = k > 0.5 && alFin < 0.5 ? J.sombra : e.d > 22 ? 34 : e.d > 13 ? 16 : 8.5;
   if (sol.shadow.camera.right !== S) {
     Object.assign(sol.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 120 });
     sol.shadow.camera.updateProjectionMatrix();
@@ -268,20 +291,25 @@ export function fotograma(dt) {
   sol.target.position.set(Math.round(e.x / g) * g, Math.round(e.y / g) * g, S > 20 ? 8 : 0);
   sol.position.copy(sol.target.position).add(v1.set(0.5, 0.62, 0.9).normalize().multiplyScalar(60));
 
-  /* robot */
+  /* robot y su línea */
   const i = Math.max(0, Math.min(Math.floor(pos.s), N - 2)), f = pos.s - i;
-  const u = m.aparca[i] + (m.aparca[i + 1] - m.aparca[i]) * suave((f - 0.04) / 0.86), k = lim(u / m.largo, 0, 1);
-  m.curva.getPointAt(k, v1); m.curva.getTangentAt(k, v2);
-  robot.grupo.position.set(v1.x, v1.y, 0.012);
-  const rumbo = Math.atan2(v2.y, v2.x);
-  robot.grupo.rotation.z = rumbo;
-  robot.derecho(rumbo);
-  robot.mover(u, t, fijo ? 0.016 : dt, lim(raton.sx, -1, 1) * 0.6 * -Math.cos(rumbo));
+  const u = m.aparca[i] + (m.aparca[i + 1] - m.aparca[i]) * suave((f - 0.04) / 0.86);
+  if (!J || !J.activo) {
+    const kr = lim(u / m.largo, 0, 1); m.curva.getPointAt(kr, v1); m.curva.getTangentAt(kr, v2);
+    let rumbo = Math.atan2(v2.y, v2.x);
+    if (J) { const j = J.lugar; v1.x += (j.x - v1.x) * k; v1.y += (j.y - v1.y) * k; rumbo += Math.atan2(Math.sin(j.a - rumbo), Math.cos(j.a - rumbo)) * k; }
+    robot.grupo.position.set(v1.x, v1.y, 0.012 + k * 0.06);
+    robot.grupo.rotation.z = rumbo;
+    robot.derecho(rumbo);
+    robot.mover(u, t, fijo ? 0.016 : dt, lim(raton.sx, -1, 1) * 0.6 * -Math.cos(rumbo));
+    m.camino.poner(u + robot.cola * robot.grupo.scale.x);
+  }
   if (globo.classList.contains('abierto')) colocaGlobo();
 
   /* las cosas colgadas se mecen un poco; solo hace falta mover las que se ven de cerca */
   for (const P of m.paradas) {
-    if (P.puesta && Math.abs(pos.s - P.i) > 1.6) continue;
+    if (J && P.i !== TELE) P.g.scale.z = 1 - 0.9 * k;                    // al jugar, todo se queda plano para poder pasar por encima
+    if (P.puesta && !(alFin > 0 && P.i === TELE) && (k === 1 || Math.abs(pos.s - P.i) > 1.6)) continue;
     P.puesta = true;
     for (const o of P.objetos) {
       if (o.brinco > 0) o.brinco = Math.max(0, o.brinco - dt / 0.7);
@@ -296,7 +324,7 @@ export function fotograma(dt) {
 
   /* anclas sobre las notas */
   for (const l of m.enlaces) {
-    const listo = vuelo > 0.9 && Math.abs(pos.s - l.P.i) < 0.45;
+    const listo = J ? J.acabada && alFin > 0.95 && l.P.i === TELE : vuelo > 0.9 && Math.abs(pos.s - l.P.i) < 0.45;
     if (listo !== l.listo) { l.listo = listo; l.a.classList.toggle('activa', listo); }
     if (!listo) { if (l.a.style.cssText) l.a.style.cssText = ''; continue; }
     const [w, h] = l.obj.userData.caja;
@@ -312,26 +340,24 @@ export function fotograma(dt) {
   doc.classList.toggle('en-final', pos.s > N - 1.3);
   doc.classList.toggle('empezado', pos.s > 0.15);
   apuntaIdiomas();
+  if (J) J.avisa();
+  if (J && !J.activo && entra === 0) finJuego();
   render.render(escena, camara);
 }
 
 /* ---- el robot pregunta si quieres jugar: es la única entrada al juego ---- */
 const globo = document.createElement('div');
 globo.className = 'globo'; globo.setAttribute('role', 'dialog'); globo.setAttribute('aria-labelledby', 'globo-texto');
-globo.innerHTML = '<p id="globo-texto"></p><a class="boton lleno" href="juego.html"></a><button class="boton" type="button"></button>';
+globo.innerHTML = '<p id="globo-texto"></p><button class="boton lleno" type="button"></button><button class="boton" type="button"></button>';
 globo.children[0].textContent = TEXTOS.juego; globo.children[1].textContent = TEXTOS.jugar; globo.children[2].textContent = TEXTOS.ahoraNo;
+globo.children[1].addEventListener('click', jugar);
 globo.children[2].addEventListener('click', () => pregunta(false));
 document.body.append(globo);
 let preguntaEn = 0;
-/* mientras te lo piensas, el navegador ya va bajando el juego */
-function adelanta() {
-  if (adelanta.ya) return; adelanta.ya = true;
-  for (const [rel, href] of [['prefetch', globo.children[1].href], ['modulepreload', recurso('../juego/js/principal.js')], ['modulepreload', recurso('../juego/js/escena.js')], ['modulepreload', recurso('../juego/js/motor.js')], ['modulepreload', recurso('../juego/ajustes.js')]]) document.head.append(Object.assign(document.createElement('link'), { rel, href }));
-}
 function pregunta(si) {
   if (si === globo.classList.contains('abierto')) return;
   globo.classList.toggle('abierto', si); robot.atento = si; preguntaEn = pos.meta;
-  if (si) { adelanta(); robot.saluda(); colocaGlobo(); globo.children[1].focus({ preventScroll: true }); } else if (globo.contains(document.activeElement)) document.activeElement.blur();
+  if (si) { preparaJuego().catch(() => {}); robot.saluda(); colocaGlobo(); globo.children[1].focus({ preventScroll: true }); } else if (globo.contains(document.activeElement)) document.activeElement.blur();
 }
 /* encima del robot, sin salirse de la pantalla. Si te vas a otra parada, se quita */
 function colocaGlobo() {
@@ -342,6 +368,41 @@ function colocaGlobo() {
   globo.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   globo.style.setProperty('--pico', `${lim(rx - x, 26, w - 26).toFixed(1)}px`);
 }
+
+/* ---- BreakABot: se juega en esta misma pizarra, encima de lo escrito ----
+   También se puede entrar directamente con la dirección acabada en #breakabot */
+const AQUI = '#breakabot';
+let juego = null, preparando = null, entra = 0, alFin = 0, panel = 180, conSombra = [];
+/* se va cargando mientras te piensas la respuesta, así que la web no pesa más por tener el juego */
+function preparaJuego() {
+  return preparando ||= import('../../juego/js/principal.js')
+    .then((x) => x.crearJuego({ grupo: escena, camara, render, mundo: escena, salir }))
+    .then((j) => { j.medida(ancho, alto); return (juego = j); });
+}
+async function jugar() {
+  try { await preparaJuego(); } catch (e) {
+    preparando = null; console.warn('BreakABot:', e);
+    globo.children[0].textContent = TEXTOS.sinJuego + (window.revisando ? `. Revisa juego/ajustes.js: ${e.message}` : ''); globo.children[1].hidden = true;
+    pregunta(true); return;
+  }
+  pregunta(false);
+  if (juego.activo || !mundo || montando) return;
+  if (entra > 0) finJuego();
+  if (location.hash !== AQUI) history.pushState({ juego: true }, '', AQUI);
+  doc.classList.add('jugando');
+  for (const P of mundo.paradas) if (P.i !== TELE) P.g.traverse((o) => { if (o.castShadow) { o.castShadow = false; conSombra.push(o); } });   // planos no hacen sombra
+  juego.empieza({ robot, W: mundo.W, H: mundo.H, vecinos: mundo.visitas.lista.map((v) => ({ tipo: v.que.que, x: v.P.cx + v.x, y: v.P.cy + v.y, a: v.a, tam: v.escala })) });
+}
+/* volver: con el botón del juego o con el de atrás del navegador */
+function salir() { if (history.state?.juego) history.back(); else { history.replaceState(null, '', location.pathname + location.search); dejaJuego(); } }
+function dejaJuego() { if (juego?.activo) { juego.para(); doc.classList.remove('jugando'); } }
+function finJuego() {
+  entra = alFin = 0; juego.recoge();
+  for (const o of conSombra) o.castShadow = true;
+  conSombra = [];
+  medida();                                                              // por si se ha girado el móvil jugando
+}
+addEventListener('popstate', () => { if (location.hash === AQUI) jugar(); else dejaJuego(); });
 
 /* ---- tocar cosas: el robot pregunta, la tele pasa de foto y los imanes, si quieres, se arrastran ---- */
 const rayo = new T.Raycaster(), plano = new T.Plane(new T.Vector3(0, 0, 1), -0.06), p2 = new T.Vector2();
@@ -379,6 +440,7 @@ function interaccion() {
   const suelta = () => { if (q) { q.arrastra = false; if (mov < 5) q.brinco = 1; q = null; } };
   lienzo.addEventListener('pointerup', (ev) => {
     const b = q ? null : bajo(ev);
+    if (juego?.activo) { if (b && b.tele) b.tele.siguiente(); return; }
     pregunta(b === 'robot' && !globo.classList.contains('abierto'));
     if (b && b.tele) b.tele.siguiente();
     if (b && b.visita) b.visita.tocar();
@@ -390,6 +452,7 @@ function interaccion() {
     l.a.onpointerenter = on(true); l.a.onpointerleave = on(false); l.a.onfocus = on(true); l.a.onblur = on(false);
   }
   addEventListener('keydown', (ev) => {
+    if (juego?.activo) return;
     if (ev.key === 'Escape') pregunta(false);
     const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[ev.key];
     if (d && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ir(lim(Math.round(pos.meta) + d, 0, N - 1)); }
@@ -435,7 +498,7 @@ let calidad = Math.min(devicePixelRatio || 1, 2), montando = false;
 async function medida() {
   ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
   const vertical = ancho / alto < 0.95;
-  if (!mundo || mundo.vertical !== vertical) {
+  if (!mundo || (mundo.vertical !== vertical && !(juego && (juego.activo || entra > 0)))) {   // la pizarra no cambia de forma a media partida
     if (montando) return;
     montando = true;
     const viejo = mundo;
@@ -447,6 +510,7 @@ async function medida() {
   }
   camara.aspect = ancho / alto; camara.updateProjectionMatrix();
   render.setPixelRatio(calidad); render.setSize(ancho, alto, false);
+  if (juego) juego.medida(ancho, alto);
   encuadrar();
 }
 
@@ -466,7 +530,8 @@ async function empezar() {
   await render.compileAsync(escena, camara);
   calentar();
   doc.classList.remove('cargando');
-  if (new URLSearchParams(location.search).has('prueba')) { window.pizarra = { pregunta, camara: () => camara, fotograma, pos, ir, mundo: () => mundo, vuela: (v) => { vuelo = v; }, render, robot: () => robot }; return; }
+  if (location.hash === AQUI) jugar();
+  if (new URLSearchParams(location.search).has('prueba')) { window.pizarra = { pregunta, jugar, salir, juego: () => juego, entra: () => entra, camara: () => camara, fotograma, pos, ir, mundo: () => mundo, vuela: (v) => { vuelo = v; }, render, robot: () => robot }; return; }
 
   /* si el dispositivo va justo, baja la resolución antes que la fluidez */
   let ant = performance.now(), lento = 0, n = 0;

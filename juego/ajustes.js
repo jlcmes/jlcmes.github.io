@@ -1,10 +1,12 @@
 /* ============================================================================
    AJUSTES DEL JUEGO
-   Dificultad, textos y música. Los modelos 3D son los de la clase (pizarra/js).
+   Dificultad, textos y música. Se juega en la pizarra de la clase, con sus modelos 3D (pizarra/js).
    Distancias en unidades de pizarra (1 ≈ 16 cm) y tiempos en segundos.
    ========================================================================== */
 
-export const CAMPO = { w: 26, h: 15 };           // tamaño de la pizarra
+export const FONDO = {
+  velo: 0.5,                                     // cuánto se aclara lo escrito al jugar: 0 = nada, 1 = pizarra en blanco
+};
 
 export const JUGADOR = {
   vida: 100,
@@ -22,22 +24,24 @@ export const DISPARO = {
 
 /* Los perseguidores, tal como son en la oleada 1.
    desde: oleada en la que empieza a salir. peso: cuántos salen respecto a los demás.
-   golpe: vida que te quita. mejora: probabilidad de que suelte una */
+   golpe: vida que te quita. mejora: probabilidad de que suelte una.
+   tira: cada cuántos segundos lanza piezas, y piezas, cuántas de una vez */
 export const ENEMIGOS = {
-  dosruedas: { vida: 1, velocidad: 2.5, gira: 3.4, radio: 0.36, golpe: 12, puntos: 10, mejora: 0.2, desde: 1, peso: 5 },                       // va directo a por ti
-  siguelineas: { vida: 2, velocidad: 1.8, enLinea: 3.3, gira: 5, radio: 0.4, golpe: 15, puntos: 20, mejora: 0.28, desde: 2, peso: 3 },         // sigue tu línea verde
-  bicho: { vida: 3, velocidad: 1.6, gira: 2.8, radio: 0.4, golpe: 18, puntos: 30, mejora: 0.35, desde: 3, peso: 2, salta: 2.6 },               // cada salta segundos, da un salto
-  jefe: { vida: 22, velocidad: 1.25, gira: 1.8, radio: 0.9, golpe: 32, puntos: 200, mejora: 1, salta: 3.2 },                                   // el boss: un bicho enorme
+  dosruedas: { vida: 1, velocidad: 2.7, gira: 3.6, radio: 0.36, golpe: 14, puntos: 10, mejora: 0.18, desde: 1, peso: 5 },                      // va directo a por ti
+  lanzador: { vida: 2, velocidad: 2.3, gira: 4.5, radio: 0.38, golpe: 12, puntos: 25, mejora: 0.26, desde: 2, peso: 3, tira: 2.6, piezas: 1 }, // guarda las distancias y te lanza ruedas
+  siguelineas: { vida: 2, velocidad: 1.9, enLinea: 3.6, gira: 5, radio: 0.4, golpe: 16, puntos: 20, mejora: 0.24, desde: 3, peso: 3 },         // sigue tu línea verde
+  bicho: { vida: 3, velocidad: 1.7, gira: 2.8, radio: 0.4, golpe: 20, puntos: 30, mejora: 0.3, desde: 4, peso: 2, salta: 2.4 },                // cada salta segundos, da un salto
+  jefe: { vida: 26, velocidad: 1.35, gira: 1.9, radio: 0.9, golpe: 34, puntos: 200, mejora: 1, salta: 3.4, tira: 3.2, piezas: 5 },             // el boss: un bicho enorme que lanza cinco ruedas
 };
 
 /* Cada oleada trae más robots, y además más duros, más grandes y más rápidos */
 export const OLEADAS = {
-  primera: 4, suma: 1.1, maximo: 13,             // robots de cada oleada
-  aLaVez: [2, 8],                                // a la vez en la pizarra: al principio y como mucho
-  vida: 0.38,                                    // cuánta vida más en cada oleada (0.38 = un 38 %)
+  primera: 5, suma: 1.3, maximo: 15,             // robots de cada oleada
+  aLaVez: [2, 9],                                // a la vez en la pizarra: al principio y como mucho
+  vida: 0.7,                                     // cuánta vida más en cada oleada (0.7 = un 70 %)
   talla: 0.05, tallaTope: 1.6,
-  rapidez: 0.055, rapidezTope: 1.9,
-  golpe: 0.05,
+  rapidez: 0.08, rapidezTope: 2.35,
+  golpe: 0.08,
   jefeCada: 5,
   descanso: 3,
 };
@@ -47,13 +51,20 @@ export const MEJORAS = {
   duran: 14,                                     // segundos que esperan en la pizarra
   vida: 25,                                      // vida que recupera la pila
   rapidez: 0.07, rapidezTope: 6,                 // cada rueda, un 7 % más rápido. Como mucho, seis
-  potencia: 0.5, potenciaTope: 8,                // cada sensor, medio punto más de daño
+  potencia: 0.4, potenciaTope: 6,                // cada sensor, un poco más de daño
   cadencia: 0.05,                                // y dispara un 5 % más seguido
   dobles: [3, 6],                                // con tres sensores dispara doble, y con seis, triple
 };
 
 /* Las piezas de los robots desmontados estorban: cuánto frenan y cuánto cuesta empujarlas */
 export const PIEZAS = { frena: 0.5, empuja: 0.6 };
+
+/* Las piezas que te lanzan. Se pueden esquivar o tumbar con tus ondas, y luego se quedan estorbando */
+export const LANZADAS = {
+  avisa: 0.6,                                    // segundos que se prepara antes de lanzar
+  velocidad: 6, alcance: 10,
+  golpe: 9,                                      // vida que quitan, más el extra de cada oleada
+};
 
 export const SONIDO = {
   efectos: 0.6, musica: 0.22,                    // de 0 a 1
@@ -90,7 +101,6 @@ export const MUSICA_JEFE = { nombre: 'En la gruta del rey de la montaña, de Gri
     la3 si3 do4 re4 mi4 do4 mi4:2 re#4 si3 re#4:2 re4 la#3 re4:2 la3 si3 do4 re4 mi4 do4 mi4 la4 sol4 mi4 do4 mi4 sol4:4
     la4 si4 do5 re5 mi5 do5 mi5:2 re#5 si4 re#5:2 re5 la#4 re5:2 la4 si4 do5 re5 mi5 do5 mi5 la5 sol5 mi5 do5 mi5 sol5:4` };
 
-/* El título de la pestaña y la descripción para buscadores están en _build/contenido.py */
 export const TEXTOS = {
   titulo: 'BreakABot',
   /* los mandos: se leen en la pausa */
@@ -98,7 +108,7 @@ export const TEXTOS = {
   teclas: { es: 'Mueve con WASD o las flechas y dispara con la barra espaciadora o el ratón.', en: 'Move with WASD or the arrow keys and shoot with the space bar or the mouse.', fr: 'Déplacez-vous avec ZQSD, WASD ou les flèches et tirez avec la barre d’espace ou la souris.' },
   otra: { es: 'Otra partida', en: 'Play again', fr: 'Rejouer' },
   sigue: { es: 'Seguir', en: 'Resume', fr: 'Reprendre' },
-  clase: { es: 'Ir a la clase 3D', en: 'Go to the 3D class', fr: 'Aller à la classe 3D' },
+  clase: { es: 'Volver a la clase', en: 'Back to the class', fr: 'Retour à la classe' },
   oleada: { es: 'Oleada', en: 'Wave', fr: 'Vague' },
   jefe: { es: '¡Viene el boss!', en: 'Boss incoming!', fr: 'Le boss arrive !' },
   superada: { es: '¡Bien!', en: 'Nice!', fr: 'Bravo !' },

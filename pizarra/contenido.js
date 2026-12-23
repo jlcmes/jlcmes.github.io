@@ -227,6 +227,7 @@ export const TEXTOS = {
   /* lo que pregunta el robot al tocarlo */
   juego: { es: '¿Jugamos a BreakABot?', en: 'Shall we play BreakABot?', fr: 'On joue à BreakABot ?' },
   jugar: { es: 'Jugar', en: 'Play', fr: 'Jouer' },
+  sinJuego: { es: 'El juego no ha podido arrancar', en: 'The game couldn’t start', fr: 'Le jeu n’a pas pu démarrer' },
   ahoraNo: { es: 'Ahora no', en: 'Not now', fr: 'Pas maintenant' },
 };
 

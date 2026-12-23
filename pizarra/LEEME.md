@@ -63,8 +63,9 @@ la octava y, si dura más de un pulso, los pulsos:
 
 ## El juego escondido
 
-Al tocar el robot 841, pregunta si quieres jugar a BreakABot y abre `juego.html`. No hay
-ningún otro enlace al juego en la web. Para cambiarlo, ver [`juego/LEEME.md`](../juego/LEEME.md).
+Al tocar el robot 841, pregunta si quieres jugar a BreakABot, y se juega en la misma
+pizarra, encima de lo escrito. No hay ningún otro enlace. Con la dirección acabada en
+`#breakabot` se entra directamente. Para cambiarlo, ver [`juego/LEEME.md`](../juego/LEEME.md).
 
 ## Los tres idiomas
 

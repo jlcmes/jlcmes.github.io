@@ -170,6 +170,7 @@ export function crearVisitas(paradas, compuestas, V, vertical) {
     giro.add(b.g); g.add(giro); P.g.add(g); fundir(b.g);
     const p = cualquiera(h.puntos), v = { que, b, g, giro, P, h, x: p[0], y: p[1], a: Math.random() * 6.3, meta: null, espera: 1 + Math.random() * 3, truco: -1, son: leerMelodia(que.melodia, que.pulso) };
     g.scale.setScalar(esc); g.userData.dueno = { visita: v };
+    v.escala = esc;
     v.tocar = () => { tocar(v.son, VISITAS.volumen); v.truco = 0; };
     lista.push(v); n++;
   }

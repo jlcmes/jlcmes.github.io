@@ -1,10 +1,9 @@
 # BreakABot, el minijuego
 
-Está escondido: se entra tocando el robot 841 en la clase 3D.
-
-`juego.html` (y `en/`, `fr/`): el robot 841 se defiende en la pizarra de los demás robots
-con las ondas de su sensor de ultrasonidos. Los robots, el aula y la letra son los de la
-clase 3D: si cambias uno en `pizarra/js/`, cambia también aquí.
+Está escondido en la clase 3D: al tocar el robot 841, pregunta si quieres jugar. Se juega
+en la misma pizarra, con lo escrito de fondo, y los robots pequeños que ya estaban en ella
+son los primeros en ir a por ti. Al acabar, la cámara enfoca la tele con las fotos y los
+pósits. Para compartirlo: `https://jlcmes.github.io/#breakabot`.
 
 ## Quiero cambiar…
 
@@ -17,11 +16,11 @@ Todo está en [`ajustes.js`](ajustes.js). Al guardarlo en `master`, en un par de
 | Tu vida y tu velocidad | `JUGADOR` |
 | El disparo: alcance, cadencia, anchura | `DISPARO` |
 | Cuánto estorban las piezas | `PIEZAS` |
-| Tamaño de la pizarra | `CAMPO` |
+| Las ruedas que te lanzan: velocidad, daño y aviso | `LANZADAS`. Quién lanza y cada cuánto, `tira` y `piezas` en `ENEMIGOS` |
+| Cuánto se aclara lo escrito al jugar | `FONDO` |
 | La música | `MUSICA`: una melodía por oleada, en orden. Para añadir otra, copia un bloque. La del jefe es `MUSICA_JEFE` |
 | El volumen y cuántas veces se repite cada melodía | `SONIDO` |
 | El nombre y los textos, en tres idiomas | `TEXTOS` |
-| Título de la pestaña y descripción | `titulo_juego` y `desc_juego` en `_build/contenido.py`, y generar la web |
 
 Ejemplos:
 
@@ -39,7 +38,7 @@ Ejemplos:
 | `js/principal.js` | Teclado, táctil, marcador y paneles |
 | `estilo.css` | El aspecto del marcador, los mandos y los paneles |
 
-Con `juego.html?prueba` el juego no corre solo: se avanza desde la consola con
-`juego.paso(1/60)`, y así se puede probar por programa.
+La cámara, la luz, el robot y la pizarra los pone `pizarra/js/principal.js`, que carga
+todo esto solo cuando alguien toca el robot: la web no tarda más por tener el juego.
 
 El récord se guarda solo en el navegador de cada persona.

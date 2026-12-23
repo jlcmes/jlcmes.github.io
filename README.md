@@ -12,7 +12,7 @@ depender de ningún servicio externo.
 | Las fotos de la pizarra | carpeta `pizarra/fotos/`, y su nombre en `contenido.js` | Nada |
 | Las fotos de la tele | carpeta `img/carrusel/`, y su nombre en `contenido.js` | Nada |
 | Colores, velocidad, tamaño de la letra y robots pequeños | [`pizarra/ajustes.js`](pizarra/ajustes.js) | Nada |
-| BreakABot, el minijuego (`juego.html`): dificultad, textos y música | [`juego/ajustes.js`](juego/ajustes.js) | Nada |
+| BreakABot, el juego que esconde el robot: dificultad, textos y música | [`juego/ajustes.js`](juego/ajustes.js) | Nada |
 | La versión clásica, el CV y la barra de arriba | [`_build/contenido.py`](_build/contenido.py) | Generar |
 | Páginas sueltas: traducciones, Eyes Shield, aviso legal | carpeta `_build/paginas/` | Generar |
 
@@ -25,7 +25,7 @@ necesita Python; para los PDF del CV, además, Chrome.
 python3 _build/build.py --pdf
 ```
 
-No edites a mano `index.html`, `clasica.html`, `cv.html`, `juego.html` ni las carpetas `en/` y
+No edites a mano `index.html`, `clasica.html`, `cv.html` ni las carpetas `en/` y
 `fr/`: se vuelven a crear cada vez que se genera la web.
 
 ## Cambiar un texto desde GitHub, sin instalar nada

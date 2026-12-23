@@ -1,5 +1,5 @@
 /* El robot que recorre la pizarra. Mira hacia +x y su «arriba» es +z.
-   En el juego lleva un rotulador verde detrás, con el que dibuja su rastro. */
+   Lleva un rotulador verde detrás, con el que dibuja su camino. */
 import * as T from './three.min.js';
 import { COLOR, ROBOT, TINTA } from '../ajustes.js';
 import { leerMelodia, tocar } from './musica.js';
@@ -19,7 +19,7 @@ function chapa(w, h, paso = 0.062) {
   return new T.ExtrudeGeometry(s, { depth: 0.014, bevelEnabled: false });
 }
 
-export function crearRobot({ rotulador = false } = {}) {
+export function crearRobot() {
   const raiz = new T.Group(), g = new T.Group(); raiz.add(g);
   const alu = std({ color: '#c9cdcf', roughness: 0.34, metalness: 0.85 });
   const amarillo = plastico(COLOR.robot, 0.38), negro = plastico('#1b1d20', 0.5), rojo = std({ color: COLOR.parachoques, roughness: 0.85 });
@@ -65,11 +65,10 @@ export function crearRobot({ rotulador = false } = {}) {
   const antena = new T.Group(); antena.position.set(-0.24, 0.12, 0.12); g.add(antena);
   pon(new T.CylinderGeometry(0.006, 0.008, 0.34, 8).rotateX(Math.PI / 2), alu, 0, 0, 0.17, antena);
   pon(new T.SphereGeometry(0.03, 14, 10), rojo, 0, 0, 0.35, antena);
-  if (rotulador) {
-    pon(new T.CylinderGeometry(0.035, 0.035, 0.22, 16).rotateX(Math.PI / 2), plastico('#f3f4f2', 0.3), -0.45, 0, 0.17);
-    pon(new T.CylinderGeometry(0.036, 0.012, 0.06, 16).rotateX(Math.PI / 2), plastico(TINTA.verde, 0.4), -0.45, 0, 0.03);
-    pon(new T.BoxGeometry(0.09, 0.06, 0.04), alu, -0.41, 0, 0.16);
-  }
+  /* rotulador de cola */
+  pon(new T.CylinderGeometry(0.035, 0.035, 0.22, 16).rotateX(Math.PI / 2), plastico('#f3f4f2', 0.3), -0.45, 0, 0.17);
+  pon(new T.CylinderGeometry(0.036, 0.012, 0.06, 16).rotateX(Math.PI / 2), plastico(TINTA.verde, 0.4), -0.45, 0, 0.03);
+  pon(new T.BoxGeometry(0.09, 0.06, 0.04), alu, -0.41, 0, 0.16);
 
   led.userData.suelto = true;
   for (const o of ojos) o.userData.suelto = true;
@@ -79,7 +78,7 @@ export function crearRobot({ rotulador = false } = {}) {
   let ant = 0, mira = 0, alza = 0, atento = 0;
 
   return {
-    grupo: raiz, partes: { cuello, cabeza, antena, cuerpo: g },       // las partes las mueve el juego
+    grupo: raiz, cola: -0.45, partes: { cuello, cabeza, antena, cuerpo: g },       // las partes las mueve el juego
     /* al tocarlo: pita y levanta la vista mientras espera la respuesta */
     saluda() { tocar(pitido, ROBOT.volumen); },
     set atento(v) { atento = v ? 1 : 0; },
