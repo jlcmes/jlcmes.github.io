@@ -39,7 +39,7 @@ T = {
     },
     "nav_proyectos": {"es": "Proyectos", "en": "Projects", "fr": "Projets"},
     "nav_trayectoria": {"es": "Trayectoria", "en": "Experience", "fr": "Parcours"},
-    "nav_cv": {"es": "CV", "en": "Résumé", "fr": "CV"},
+    "nav_cv": {"es": "CV", "en": "CV", "fr": "CV"},
     "nav_contacto": {"es": "Contacto", "en": "Contact", "fr": "Contact"},
     # Botón de la web clásica que lleva a la clase en 3D
     "btn_pizarra": {"es": "Visita mi clase 3D", "en": "Visit my 3D classroom", "fr": "Visitez ma classe en 3D"},

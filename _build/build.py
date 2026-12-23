@@ -158,14 +158,18 @@ def barra(lang, pagina, volver=None):
                      '&amp;&amp;/(\\/|index\\.html|clasica\\.html)$/.test(r)){history.back();return false}"')
         flecha = (f'<a class="volver" href="{p}{volver}"{atras} aria-label="{e(t("btn_volver", lang))}" '
                   f'title="{e(t("btn_volver", lang))}">{ICONOS["atras"]}</a>')
-    clasica = f"""      <a class="siempre" href="{p}{ruta(lang, 'clasica.html')}">{t('nav_clasica', lang)}</a>\n""" if pagina == "index.html" else ""
+    # la otra versión de la web: desde la 3D, la clásica; desde las demás páginas, la 3D
+    if pagina == "index.html":
+        otra = f"""      <a class="siempre" href="{p}{ruta(lang, 'clasica.html')}">{t('nav_clasica', lang)}</a>\n"""
+    else:
+        otra = f"""      <a class="siempre" href="{inicio}" title="{e(t('btn_pizarra', lang))}">3D</a>\n"""
     return f"""<header class="barra no-imprimir">
   <div class="envoltorio barra-in">
     <a class="marca" href="{inicio}">jlcmes</a>
     <nav class="menu" aria-label="Menú">
       <a href="{ancla}#proyectos">{t('nav_proyectos', lang)}</a>
       <a href="{ancla}#trayectoria">{t('nav_trayectoria', lang)}</a>
-{clasica}      <a class="siempre" href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
+{otra}      <a class="siempre" href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
       <a href="#contacto">{t('nav_contacto', lang)}</a>
     </nav>
     {selector_idioma(lang, pagina if pagina in ("index.html", "clasica.html", "cv.html") else "index.html")}

@@ -129,7 +129,7 @@ p { margin: 0 0 1em; }
 .bloque > h2 { font-size: clamp(2rem, 4.2vw, 2.8rem); font-weight: 300; }
 .sub { color: var(--tinta-2); margin-top: .5rem; margin-bottom: 2rem; }
 
-.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.25rem; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1.25rem; }
 .tarjeta { position: relative; display: flex; flex-direction: column; background: var(--papel-2);
   border: 1px solid var(--linea); border-radius: 14px; padding: 1.75rem 1.5rem 1.25rem; }
 .tarjeta .num { font: 500 .75rem/1 var(--sans); color: var(--acento); }
@@ -159,7 +159,7 @@ p { margin: 0 0 1em; }
 .linea .cabeza-proyecto { margin: 0; }
 .donde { color: var(--tinta-2); margin: .2rem 0 0; font-size: .95rem; }
 
-.lista-anteriores { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 0 2.5rem; }
+.lista-anteriores { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 0 2.5rem; }
 .lista-anteriores li { padding: 1.25rem 0; border-top: 1px solid var(--linea); }
 .lista-anteriores .cabeza-proyecto { margin-bottom: .6rem; }
 .lista-anteriores .anio { display: block; font-size: .75rem; }
