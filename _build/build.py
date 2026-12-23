@@ -149,6 +149,7 @@ def barra(lang, pagina, volver=None):
     p = prefijo(lang)
     inicio = p + ruta(lang)
     ancla = "" if pagina in ("index.html", "clasica.html") else inicio
+    contacto = inicio + "#contacto" if pagina == "juego.html" else "#contacto"  # el juego no tiene pie
     flecha = ""
     if volver:
         # si se vuelve a la portada y se venía de ella (o de la clásica), se vuelve justo al mismo sitio
@@ -170,7 +171,7 @@ def barra(lang, pagina, volver=None):
       <a href="{ancla}#proyectos">{t('nav_proyectos', lang)}</a>
       <a href="{ancla}#trayectoria">{t('nav_trayectoria', lang)}</a>
 {otra}      <a class="siempre" href="{p}{ruta(lang, 'cv.html')}">{t('nav_cv', lang)}</a>
-      <a href="#contacto">{t('nav_contacto', lang)}</a>
+      <a href="{contacto}">{t('nav_contacto', lang)}</a>
     </nav>
     {selector_idioma(lang, pagina if pagina in ("index.html", "clasica.html", "cv.html", "juego.html") else "index.html")}
     {flecha}
