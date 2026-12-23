@@ -1,7 +1,8 @@
 /* El robot que recorre la pizarra. Mira hacia +x y su «arriba» es +z.
    Lleva un rotulador verde detrás, con el que dibuja el camino. */
 import * as T from './three.min.js';
-import { COLOR, TINTA } from '../ajustes.js';
+import { COLOR, ROBOT, TINTA } from '../ajustes.js';
+import { leerMelodia, tocar } from './musica.js';
 import { cajaRedonda, fundir, plastico } from './objetos.js';
 import { crearTinta, escribir } from './tinta.js';
 
@@ -19,8 +20,9 @@ function chapa(w, h, paso = 0.062) {
 }
 
 export function crearRobot() {
-  const raiz = new T.Group(), g = new T.Group();
-  raiz.add(g);
+  /* eje: gira sobre las ruedas de atrás (caballito). tumba: lo pone de perfil, con las ruedas en la línea */
+  const raiz = new T.Group(), eje = new T.Group(), tumba = new T.Group(), g = new T.Group();
+  raiz.add(eje); eje.add(tumba); tumba.add(g);
   const alu = std({ color: '#c9cdcf', roughness: 0.34, metalness: 0.85 });
   const amarillo = plastico(COLOR.robot, 0.38), negro = plastico('#1b1d20', 0.5), rojo = std({ color: COLOR.parachoques, roughness: 0.85 });
   const pon = (geo, m, x, y, z, padre = g) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; padre.add(o); return o; };
@@ -74,10 +76,63 @@ export function crearRobot() {
   for (const o of ojos) o.userData.suelto = true;
   for (const o of [g, par, cuello, cabeza, antena]) fundir(o);
 
-  let ant = 0, salto = 0, mira = 0, alza = 0;
+  /* notas musicales a rotulador que salen volando con cada pitido */
+  const aire = new T.Group(), volando = Array.from({ length: 8 }, (_, i) => {
+    const c = ['azul', 'rojo', 'verde', 'negro'][i % 4], n = new T.Group();
+    const t = crearTinta([{ trazos: [
+      { p: [-0.045, 0, -0.02, 0.022, 0.01, 0.02, 0.025, 0, 0.005, -0.02, -0.03, -0.02, -0.045, 0], r: 0.026, color: c },
+      { p: [0.035, 0, 0.045, 0.25], r: 0.013, color: c }, { p: [0.045, 0.25, 0.09, 0.2, 0.115, 0.13], r: 0.016, color: c }], ini: 0, dur: 0.01 }]);
+    t.poner(1); n.add(t); n.visible = false; n.userData.t = 9; aire.add(n);
+    return n;
+  });
+  const suave = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+  const trucos = ROBOT.trucos.map((x) => ({ ...x, ...leerMelodia(x.melodia, x.pulso) })), pitido = leerMelodia('la5 mi6', 0.06);
+  let ant = 0, mira = 0, alza = 0, turno = 0, suelta = 0;
+  let truco = null, t0 = 0, fuerza = 1, lado = 1, quieto = false, xAnt = 0;
+
+  /* caballito: se pone de perfil, coge impulso, se levanta y mantiene el equilibrio */
+  function caballito(s, total) {
+    const perfil = suave(s / 0.35) * (1 - suave((s - total + 0.4) / 0.4)) * fuerza, baja = total - 1.05;
+    let a = -0.13 * Math.sin(Math.PI * Math.min(1, Math.max(0, (s - 0.3) / 0.35)));
+    if (s < baja) a += suave((s - 0.55) / 0.4) * (0.86 + Math.sin(s * 8.5) * 0.09 + Math.sin(s * 5.1) * 0.05);
+    else {
+      const k = (s - baja) / 0.26;                                              // cae de golpe y rebota
+      a += k < 1 ? 0.86 * (1 - k * k) : 0.17 * Math.abs(Math.sin((k - 1) * 4.2)) * Math.exp(-(k - 1) * 1.9);
+    }
+    const x = 0.5 * Math.sin(Math.PI * Math.min(1, Math.max(0, (s - 0.5) / (total - 1.2)))) * fuerza;
+    eje.position.set(-0.2 + x, lado * 0.112 * perfil, 0.64 * perfil);
+    eje.rotation.z = lado * a * perfil;
+    tumba.position.set(0.2, -lado * 0.112 * perfil, 0);
+    tumba.rotation.x = -lado * (Math.PI / 2) * perfil;
+    for (const r of ruedas) r.rotation.y += (x - xAnt) / 0.105;
+    xAnt = x;
+  }
+  function trompo(s, total) {
+    const k = s / total;
+    g.rotation.z = suave(k) * Math.PI * 4;
+    g.position.z += Math.sin(k * Math.PI) * 0.36 * fuerza;
+  }
+  function baile(s, total, pulso) {
+    const b = s / (pulso * 2), fin = suave((total - s) / 0.3) * fuerza, final = suave((s - total + pulso * 4) / (pulso * 4));
+    g.rotation.z = Math.sin(b * Math.PI) * 0.42 * fin + final * Math.PI * 2 * fuerza;
+    g.position.y = Math.sin(b * Math.PI) * 0.1 * fin;
+    g.position.z += Math.abs(Math.sin(b * Math.PI)) * 0.13 * fin;
+    cuello.rotation.z -= Math.sin(b * Math.PI) * 0.7 * fin;
+  }
+  const HACER = { caballito, trompo, baile };
+
   return {
-    grupo: raiz, cola: -0.45,
-    saludar() { salto = 1; },
+    grupo: raiz, aire, cola: -0.45,
+    /* escribiendo: el rotulador está cerca, así que no se pone de pie. sinMover: solo suena */
+    saludar(escribiendo, sinMover) {
+      if (truco) { tocar(pitido, ROBOT.volumen); return; }
+      if (!trucos.length) return;
+      let i = turno % trucos.length;
+      if (escribiendo && trucos[i].que === 'caballito') { const j = trucos.findIndex((x) => x.que !== 'caballito'); if (j >= 0) i = j; } else turno++;
+      truco = trucos[i]; t0 = 0; suelta = 0; xAnt = 0; fuerza = 1; quieto = sinMover;
+      lado = Math.cos(raiz.rotation.z) < 0 ? -1 : 1;
+      tocar(truco, ROBOT.volumen);
+    },
     /* la pantalla gira para que el número se lea siempre del derecho */
     derecho(rumbo) { num.rotation.z = Math.cos(rumbo) < -0.2 ? Math.PI : 0; },
     /* u: distancia recorrida; t: reloj; hacia: ángulo al que mira la cabeza */
@@ -94,12 +149,32 @@ export function crearRobot() {
       led.visible = t % 1.4 < 0.9;
       const p = t % 4.2 < 0.13 ? 0.15 : 1;                    // parpadeo
       for (const o of ojos) o.scale.set(1, 1, p);
-      if (salto > 0) {
-        salto = Math.max(0, salto - dt / 0.9);
-        const k = 1 - salto;
-        g.rotation.z = k * k * (3 - 2 * k) * Math.PI * 2;
-        g.position.z += Math.sin(k * Math.PI) * 0.32;
-      } else g.rotation.z = 0;
+      eje.position.set(-0.2, 0, 0); eje.rotation.z = 0;
+      tumba.position.set(0.2, 0, 0); tumba.rotation.x = 0;
+      g.rotation.z = g.position.y = 0;
+      if (truco) {
+        t0 += dt;
+        fuerza += ((v > 0.12 ? 0 : 1) - fuerza) * Math.min(1, dt * 7);          // si haces scroll, deja el truco y sigue su camino
+        if (!quieto && HACER[truco.que]) HACER[truco.que](Math.min(t0, truco.total), truco.total, truco.pulso);
+        const suena = truco.notas.find((n) => t0 >= n.t && t0 < n.t + n.dur * 0.7);
+        led.visible = !!suena;
+        for (const o of ojos) o.scale.setScalar(suena ? 1.3 : 1);
+        while (suelta < truco.notas.length && truco.notas[suelta].t <= t0) {    // sale una nota por pitido
+          const n = volando[suelta % volando.length], u = n.userData;
+          if (!quieto) { u.t = 0; u.x = raiz.position.x + Math.sin(suelta * 2.4) * 0.35; u.y = raiz.position.y + 0.45 * raiz.scale.x; u.f = suelta * 1.9; }
+          suelta++;
+        }
+        if (t0 >= truco.total) truco = null;
+      }
+      for (const n of volando) {
+        const u = n.userData;
+        u.t += dt / 1.15;
+        n.visible = u.t < 1;
+        if (!n.visible) continue;
+        n.position.set(u.x + Math.sin(u.t * 6 + u.f) * 0.1, u.y + u.t * 1.05, 0.95);
+        n.rotation.z = Math.sin(u.t * 7 + u.f) * 0.25;
+        n.scale.setScalar(raiz.scale.x * 0.95 * Math.min(1, u.t * 7) * (1 - suave((u.t - 0.65) / 0.35)) + 0.001);
+      }
     },
   };
 }

@@ -15,6 +15,8 @@ La web de siempre está en `clasica.html`, y se llega desde la barra de arriba.
 | Los dibujos a rotulador | carpeta `dibujos/` (SVG de líneas, de 24 × 24) |
 | Las fotos de la tele, lo que duran y las notas de alrededor | la parada `contacto` de `contenido.js` |
 | Los iconos de esas notas | carpeta `iconos/` (SVG cuadrado, de un solo color) |
+| Los trucos del robot, sus melodías y el volumen | `ROBOT`, en `ajustes.js` |
+| Los robots pequeños: cuántos salen, cuáles y a qué velocidad | `VISITAS`, en `ajustes.js` (`cuantas: 0` los quita) |
 | Que las etiquetas de Tecnologías se puedan arrastrar | `arrastrarImanes`, en `ajustes.js` |
 | Lo que enseña la pantalla de la placa electrónica | `PANTALLAS`, en `js/placa.js` |
 | El tipo de letra | ver «Cambiar la letra» |
@@ -52,6 +54,13 @@ repetirse:
 ```
 
 **Que escriba más despacio.** Sube `segundosEscribir` en `ajustes.js`.
+
+**Cambiar una melodía del robot.** En `ajustes.js`, con el nombre de las notas, la octava
+y, si dura más de un pulso, los pulsos. El truco dura lo que dure la melodía:
+
+```js
+{ que: 'baile', pulso: 0.13, melodia: 'do5 re5 mi5:2 - mi5 re5 do5:4' },
+```
 
 ## Los tres idiomas
 
@@ -101,6 +110,8 @@ poco para que no haya dos iguales; cuánto, se cambia con `temblor` en `ajustes.
 | `tinta.js` | Los trazos de rotulador |
 | `objetos.js` | Fotos, papeles, imanes, notas, teléfono y rotulador |
 | `vigilar.js`, `revisar.js` | Avisan si hay un error al editar (en tu ordenador o con `?revisar`) |
+| `musica.js` | Los pitidos del robot |
+| `visitas.js` | Los robots pequeños: sus modelos, cómo buscan un hueco libre y cómo se mueven |
 | `robot.js`, `placa.js`, `tele.js`, `aula.js`, `luz.js` | El robot, la placa, la tele, el aula y la luz |
 | `three.min.js` | Biblioteca three.js r188, copiada aquí para no depender de nadie |
 

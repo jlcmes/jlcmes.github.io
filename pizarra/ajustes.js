@@ -54,3 +54,36 @@ export const MOVIMIENTO = {
   arrastrarImanes: false,         // true = las etiquetas de Tecnologías se mueven con el dedo o el ratón
   entrada: 3.2,                   // segundos del vuelo inicial desde el aula
 };
+
+/* Lo que hace el robot al tocarlo: un truco cada vez, por orden, con su melodía.
+   que       'caballito', 'trompo' o 'baile'
+   melodia   notas separadas por espacios: do re mi fa sol la si, con # si es sostenida,
+             la octava (de 2 a 7) y, si dura más de un pulso, :pulsos. El guion es silencio
+   pulso     lo que dura un pulso, en segundos. El truco dura lo mismo que la melodía */
+export const ROBOT = {
+  volumen: 0.5,                   // de 0 (mudo) a 1
+  trucos: [
+    {                             // galope de Guillermo Tell, de Rossini
+      que: 'caballito', pulso: 0.1,
+      melodia: 'sol4 sol4 sol4:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 re5:2 mi5:2 sol4 sol4 sol4:2 sol4 sol4 do5:2 mi5 mi5 re5:2 si4:2 sol4:2 do5:4',
+    },
+    { que: 'trompo', pulso: 0.09, melodia: 'do6 mi6 sol6:2 - mi6 do6 la5 do6 mi6 - sol6:3' },
+    {                             // Himno a la alegría, de Beethoven
+      que: 'baile', pulso: 0.13,
+      melodia: 'mi5:2 mi5:2 fa5:2 sol5:2 sol5:2 fa5:2 mi5:2 re5:2 do5:2 do5:2 re5:2 mi5:2 mi5:3 re5 re5:4',
+    },
+  ],
+};
+
+/* Robots pequeños que aparecen al azar en los huecos libres de la pizarra. No pisan
+   nada: si en una parada no caben, no salen. La melodía es la que suena al tocarlos */
+export const VISITAS = {
+  cuantas: 0.7,                   // 0 = ninguno, 1 = uno en cada parada con hueco
+  velocidad: 0.22,                // lo rápido que pasean
+  volumen: 0.35,
+  robots: [                       // quita el que no quieras
+    { que: 'dosruedas', pulso: 0.08, melodia: 'do6 sol6 mi6 do7:2' },
+    { que: 'siguelineas', pulso: 0.09, melodia: 'mi5 - mi5 - si5:3' },
+    { que: 'bicho', pulso: 0.07, melodia: 'la5 re6 la5 re6 fa#6 la6:2' },
+  ],
+};

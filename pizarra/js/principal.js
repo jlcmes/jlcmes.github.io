@@ -8,6 +8,7 @@ import { crearAula } from './aula.js';
 import { crearRobot } from './robot.js';
 import { cartel, notaIcono, rotulador } from './objetos.js';
 import { crearTele } from './tele.js';
+import { crearVisitas } from './visitas.js';
 import { reflejos, uBrisa, uDia } from './luz.js';
 
 const N = PARADAS.length;
@@ -113,6 +114,9 @@ async function montar(vertical) {
     m.paradas.push(P);
   });
 
+  m.visitas = crearVisitas(m.paradas, compuestas, V, vertical);
+  for (const v of m.visitas.lista) m.tocables.push(v.g);
+
   /* camino del robot, por la franja de abajo de cada parada */
   const pts = [], marcas = [], yR = (i) => centro(i)[1] - V.h / 2 + CELDA.carril * 0.5;
   const p3 = (x, y) => pts.push(new T.Vector3(x, y, 0));
@@ -143,7 +147,7 @@ async function montar(vertical) {
   m.camino = crearTinta([{ trazos: [tr], ini: 0, dur: m.largo }]);
   m.camino.position.z = 0.004; m.camino.renderOrder = 1; m.grupo.add(m.camino);
 
-  robot = crearRobot(); m.grupo.add(robot.grupo);
+  robot = crearRobot(); m.grupo.add(robot.grupo, robot.aire);
   robot.grupo.scale.setScalar(vertical ? 0.92 : 1.12);
   boli = rotulador(); m.grupo.add(boli);
   boli.scale.setScalar(vertical ? 0.95 : 1.25);
@@ -234,6 +238,7 @@ function poseEn(s) {
   return e;
 }
 const pos = { s: 0, meta: 0 };
+let escribe = false;                                   // el rotulador está escribiendo
 let vuelo = 0;                                         // 0 = en el aula, 1 = delante de la pizarra
 export function ir(i, brusco) { scrollTo({ top: secciones[0].offsetTop + i * paso(), behavior: brusco || quieto.matches ? 'instant' : 'smooth' }); }
 const paso = () => secciones[1].offsetTop - secciones[0].offsetTop;
@@ -261,6 +266,7 @@ export function fotograma(dt) {
   camara.updateMatrixWorld();
 
   if (m.tele) m.tele.animar(dt, fijo);
+  m.visitas.animar(dt, t, pos.s, fijo);
 
   /* sol: la zona con sombras sigue a la cámara */
   const S = e.d > 22 ? 34 : e.d > 13 ? 16 : 8.5;
@@ -315,6 +321,7 @@ export function fotograma(dt) {
   /* rotulador: sigue la tinta de la parada en la que estás y, al acabar, vuelve a la
      bandeja por el aire. Así nunca se queda en el camino del robot */
   const b = m.boli, pu = activa && activa.t >= 0 && activa.tinta.punta(Math.max(0, activa.t - LLEGA));
+  escribe = !!pu;
   if (pu) {
     v1.set(activa.cx + pu.x, activa.cy + pu.y, activa.z + (pu.arriba ? 0.07 : 0.006));
     b.color = pu.color;
@@ -356,13 +363,13 @@ export function fotograma(dt) {
   render.render(escena, camara);
 }
 
-/* ---- tocar cosas: los imanes se arrastran y el robot saluda ---- */
+/* ---- tocar cosas: el robot hace trucos, la tele pasa de foto y los imanes, si quieres, se arrastran ---- */
 const rayo = new T.Raycaster(), plano = new T.Plane(new T.Vector3(0, 0, 1), -0.06), p2 = new T.Vector2();
 function apunta(ev) { p2.set((ev.clientX / ancho) * 2 - 1, 1 - (ev.clientY / alto) * 2); rayo.setFromCamera(p2, camara); }
 function bajo(ev) {
   apunta(ev);
   if (rayo.intersectObject(robot.grupo, true).length) return 'robot';
-  const c = rayo.intersectObjects(mundo.tocables.filter((o) => o.parent.visible), true)[0];
+  const c = rayo.intersectObjects(mundo.tocables.filter((o) => o.visible && o.parent.visible), true)[0];
   let o = c && c.object;
   while (o && !o.userData.dueno) o = o.parent;
   return o ? o.userData.dueno : null;
@@ -378,7 +385,7 @@ function interaccion() {
     } else if (ev.pointerType === 'mouse') {
       const b = ev.target === lienzo || ev.target.closest('#recorrido') ? bajo(ev) : null;
       doc.classList.toggle('cogible', !!(b && b.iman));
-      doc.classList.toggle('pulsable', b === 'robot' || !!(b && b.tele));
+      doc.classList.toggle('pulsable', b === 'robot' || !!(b && (b.tele || b.visita)));
     }
   }, { passive: true });
   lienzo.addEventListener('pointerdown', (ev) => {
@@ -392,8 +399,9 @@ function interaccion() {
   const suelta = () => { if (q) { q.arrastra = false; if (mov < 5) q.brinco = 1; q = null; } };
   lienzo.addEventListener('pointerup', (ev) => {
     const b = q ? null : bajo(ev);
-    if (b === 'robot') robot.saludar();
+    if (b === 'robot') robot.saludar(escribe, quieto.matches);
     if (b && b.tele) b.tele.siguiente();
+    if (b && b.visita) b.visita.tocar();
     suelta();
   });
   lienzo.addEventListener('pointercancel', () => { if (q) { q.arrastra = false; q = null; } });

@@ -1,7 +1,9 @@
 /* Repasa contenido.js y avisa de lo que no cuadra: archivos que no existen,
    traducciones que faltan, id repetidos… Solo se carga en tu ordenador o con ?revisar */
+import { ROBOT, VISITAS } from '../ajustes.js';
 import { PARADAS } from '../contenido.js';
 import { enlace, recurso } from './base.js';
+import { NOTA } from './musica.js';
 
 const TIPOS = [undefined, 'imanes', 'tarjetas', 'cronologia', 'contacto'], avisos = [];
 const existe = async (r) => { try { return (await fetch(r, { method: 'HEAD' })).ok; } catch { return false; } };
@@ -41,14 +43,18 @@ PARADAS.forEach((e, i) => {
   }
   traducciones(e, d);
 });
+for (const t of [...ROBOT.trucos, ...VISITAS.robots]) {
+  if (!['caballito', 'trompo', 'baile', 'dosruedas', 'siguelineas', 'bicho'].includes(t.que)) avisos.push(`Robot: no existe «${t.que}»`);
+  for (const n of t.melodia.trim().split(/\s+/)) if (!NOTA.test(n)) avisos.push(`Robot, ${t.que}: no entiendo la nota «${n}»`);
+}
 await Promise.all(pendientes);
 
 const caja = document.createElement('aside');
 caja.className = 'revision';
-caja.textContent = avisos.length ? '' : 'contenido.js: todo correcto';
+caja.textContent = avisos.length ? '' : 'Contenido: todo correcto';
 if (avisos.length) {
   const t = document.createElement('b'), ul = document.createElement('ul'), x = document.createElement('button');
-  t.textContent = 'Para revisar en contenido.js'; x.textContent = 'Cerrar'; x.onclick = () => caja.remove();
+  t.textContent = 'Para revisar'; x.textContent = 'Cerrar'; x.onclick = () => caja.remove();
   for (const a of avisos) { const li = document.createElement('li'); li.textContent = a; ul.append(li); }
   caja.append(t, ul, x);
 } else setTimeout(() => caja.remove(), 4000);
