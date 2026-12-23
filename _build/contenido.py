@@ -45,8 +45,7 @@ T = {
     "btn_pizarra": {"es": "Visita mi clase 3D", "en": "Visit my 3D classroom", "fr": "Visitez ma classe en 3D"},
     "btn_pizarra_que": {"es": "Mis proyectos en una pizarra", "en": "My projects on a whiteboard", "fr": "Mes projets sur un tableau blanc"},
     # Portada en 3D: lo que no está en pizarra/contenido.js
-    "nav_clasica": {"es": "Clásica", "en": "Classic", "fr": "Classique"},
-    "btn_clasica": {"es": "Versión clásica", "en": "Classic version", "fr": "Version classique"},
+    "btn_clasica": {"es": "Versión 2D", "en": "2D version", "fr": "Version 2D"},
     "espera_3d": {"es": "Borrando la pizarra…", "en": "Wiping the board…", "fr": "On efface le tableau…"},
     "btn_cv": {"es": "Ver currículum", "en": "View résumé", "fr": "Voir le CV"},
     "btn_pdf": {"es": "Descargar PDF", "en": "Download PDF", "fr": "Télécharger le PDF"},

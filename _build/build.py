@@ -160,7 +160,7 @@ def barra(lang, pagina, volver=None):
                   f'title="{e(t("btn_volver", lang))}">{ICONOS["atras"]}</a>')
     # la otra versión de la web: desde la 3D, la clásica; desde las demás páginas, la 3D
     if pagina == "index.html":
-        otra = f"""      <a class="siempre" href="{p}{ruta(lang, 'clasica.html')}">{t('nav_clasica', lang)}</a>\n"""
+        otra = f"""      <a class="siempre" href="{p}{ruta(lang, 'clasica.html')}" title="{t('btn_clasica', lang)}">2D</a>\n"""
     else:
         otra = f"""      <a class="siempre" href="{inicio}" title="{e(t('btn_pizarra', lang))}">3D</a>\n"""
     return f"""<header class="barra no-imprimir">

@@ -223,7 +223,7 @@ export const PARADAS = [
    arriba están en _build/contenido.py, junto a los de la web clásica */
 export const TEXTOS = {
   repetir: { es: 'Repetir clase 3D', en: 'Replay 3D class', fr: 'Revoir la classe 3D' },
-  clasica: { es: 'Versión clásica', en: 'Classic version', fr: 'Version classique' },
+  clasica: { es: 'Versión 2D', en: '2D version', fr: 'Version 2D' },
 };
 
 /* Enlaces antiguos a trozos de la web que ahora están en otra parada */
