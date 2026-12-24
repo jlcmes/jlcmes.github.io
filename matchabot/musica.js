@@ -6,7 +6,7 @@
    ritmo     'bossa', 'samba', 'taiko', 'swing' o 'carrera': batería, bajo y acompañamiento (js/ambiente.js)
    acordes   uno por compás: Do, Lam, Sol7, Fa#...
    melodia   un renglón por compás, y cada compás suma 8 corcheas: 'mi5' dura una, 'mi5:3' dura
-             tres y '-' es un silencio. La toca la trompeta; la segunda vez se le une otra */
+             tres y '-' es un silencio. La segunda vez se le une otra voz */
 export const MUSICA = {
   inicio: { nombre: 'Abre la clase', pulso: 116, tono: -3, ritmo: 'bossa',
     acordes: 'Do Lam Rem Sol7 Do Lam Rem Sol7  Fa Do Fa Sol Mim Lam Rem Sol7',
@@ -113,6 +113,9 @@ export const MUSICA = {
       do6:2 sol5 mi5 do6:2 sol5 mi5
       re5 mi5 fa5 sol5 la5 si5 do6 re6` },
 };
+
+/* Quién toca la melodía: 'teclado' o 'trompeta' */
+export const SOLISTA = 'teclado';
 
 /* En los últimos segundos, o en la última vuelta de la carrera: cuánto se acelera y cuántos semitonos sube */
 export const FINAL = { prisa: 1.18, sube: 2 };

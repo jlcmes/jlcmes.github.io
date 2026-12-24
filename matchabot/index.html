@@ -67,9 +67,10 @@
 <section id="juego" data-a="juego" aria-label="Game">
   <canvas id="lienzo"></canvas><div id="nombres"></div>
   <div class="hud">
-    <div class="grupo"><button class="redondo" id="b-salir" data-a="salir" aria-label="Leave"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div class="grupo"><button class="redondo" id="b-salir" data-a="salir" aria-label="Leave"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="b-codigo" data-a="codigo" aria-label="Match code" hidden></button></div>
+    <button class="boton lleno" id="b-empezar" data-t="empezar">Start the match</button>
     <div id="marcador"><span class="az" id="p0">0</span><span class="re" id="reloj">3:00</span><span class="am" id="p1">0</span></div>
-    <div class="grupo"><button class="redondo" id="b-sonido" data-a="sonido" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg></button><button class="redondo" id="b-camara" data-a="aCamara" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 012 2v6a2 2 0 01-2 2H3zM16 11l5-3v8l-5-3"/></svg></button><button class="redondo" id="b-bloques" data-a="aProgramar" aria-label="Code with blocks" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5h4l1.5 2h3L14 5h6v6H4zM4 14h4l1.5 2h3l1.5-2h6v5H4z"/></svg></button></div>
+    <div class="grupo"><button class="redondo" id="b-ajustes" data-a="aAjustes" aria-label="Match settings" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/></svg></button><button class="redondo" id="b-sonido" data-a="sonido" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg></button><button class="redondo" id="b-camara" data-a="aCamara" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 012 2v6a2 2 0 01-2 2H3zM16 11l5-3v8l-5-3"/></svg></button><button class="redondo" id="b-bloques" data-a="aProgramar" aria-label="Code with blocks" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5h4l1.5 2h3L14 5h6v6H4zM4 14h4l1.5 2h3l1.5-2h6v5H4z"/></svg></button></div>
   </div>
   <p id="estado" hidden></p><canvas id="mapa" hidden></canvas><p id="rotulo" aria-live="polite"></p>
   <div id="grito" aria-live="polite"><b></b><p></p></div>

@@ -43,7 +43,7 @@ export const TEXTOS = {
   cancelar: { es: 'Cancelar', en: 'Cancel', fr: 'Annuler' }, aceptar: { es: 'Aceptar', en: 'OK', fr: 'OK' },
 
   camPista: { es: 'Pista entera', en: 'Full view', fr: 'Vue entière' }, camTercera: { es: 'Tercera persona', en: 'Third person', fr: 'Troisième personne' }, camPrimera: { es: 'Primera persona', en: 'First person', fr: 'Première personne' },
-  aProgramar: { es: 'Programar con bloques', en: 'Code with blocks', fr: 'Programmer avec des blocs' }, aCamara: { es: 'Cambiar de cámara', en: 'Change camera', fr: 'Changer de caméra' }, sonido: { es: 'Sonido', en: 'Sound', fr: 'Son' },
+  aProgramar: { es: 'Programar con bloques', en: 'Code with blocks', fr: 'Programmer avec des blocs' }, aAjustes: { es: 'Ajustes de la partida', en: 'Match settings', fr: 'Réglages de la partie' }, aCamara: { es: 'Cambiar de cámara', en: 'Change camera', fr: 'Changer de caméra' }, sonido: { es: 'Sonido', en: 'Sound', fr: 'Son' },
   ayMover: { es: 'mover', en: 'move', fr: 'bouger' }, teclas: { es: 'WASD', en: 'WASD', fr: 'ZQSD' }, espacio: { es: 'Espacio', en: 'Space', fr: 'Espace' }, ayPoder: { es: 'power-up', en: 'power-up', fr: 'bonus' }, ayCamara: { es: 'cámara', en: 'camera', fr: 'caméra' },
   gol: { es: '¡Gol!', en: 'Goal!', fr: 'But !' }, empate: { es: 'Empate', en: 'Draw', fr: 'Égalité' }, victoria: { es: '¡Victoria!', en: 'You win!', fr: 'Victoire !' },
   ganaEquipo: { es: ['Gana el azul', 'Gana el amarillo'], en: ['Blue wins', 'Yellow wins'], fr: ['Les bleus gagnent', 'Les jaunes gagnent'] },

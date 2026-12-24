@@ -1,6 +1,6 @@
-/* La música de fondo. Los temas están en musica.js; aquí está la banda que los toca: trompeta,
+/* La música de fondo. Los temas están en musica.js; aquí está la banda que los toca: solista,
    bajo, acordes y batería. Se va escribiendo compás a compás, un poco antes de que suene */
-import { FINAL, MUSICA } from '../musica.js';
+import { FINAL, MUSICA, SOLISTA } from '../musica.js';
 import { leerMelodia, sonido } from '../../pizarra/js/musica.js';
 import { SONIDO } from '../ajustes.js';
 
@@ -37,6 +37,14 @@ export function crearBanda(c, salida) {
       if (dur > 0.38) { const l = c.createGain(); l.gain.setValueAtTime(0, a + 0.18); l.gain.linearRampToValueAtTime(16, a + 0.4); l.connect(o.detune); osc('sine', 5.6, a + 0.18, b + 0.04, l); }
     }
   }
+  /* un teclado de consola: onda cuadrada suave, con su octava por debajo */
+  function teclado(m, a, dur, v) {
+    const b = a + Math.max(0.07, dur * 0.9), g = c.createGain(), x = filtro('lowpass', 2600), z = c.createGain(); z.gain.value = 0.7;
+    g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(v * 0.62, a + 0.008); g.gain.linearRampToValueAtTime(v * 0.4, Math.min(b - 0.03, a + 0.14)); g.gain.setValueAtTime(v * 0.4, b - 0.03); g.gain.linearRampToValueAtTime(0, b + 0.02);
+    x.connect(g).connect(mezcla); z.connect(g); const o = osc('square', hz(m), a, b + 0.04, x); osc('triangle', hz(m - 12), a, b + 0.04, z);
+    if (dur > 0.38) { const l = c.createGain(); l.gain.setValueAtTime(0, a + 0.2); l.gain.linearRampToValueAtTime(12, a + 0.4); l.connect(o.detune); osc('sine', 5.6, a + 0.2, b + 0.04, l); }
+  }
+  const solista = SOLISTA === 'trompeta' ? trompeta : teclado;
   function bajo(m, a, dur) { const g = sobre(a, 0.5, dur * 1.1, 0.008), x = filtro('lowpass', 620); x.connect(g).connect(mezcla); osc('triangle', hz(m), a, a + dur * 1.1, g); osc('square', hz(m), a, a + dur * 1.1, x); }
   function acorde(notas, a, dur, v) { const g = sobre(a, v, dur), x = filtro('lowpass', 2400); x.connect(g).connect(mezcla); for (const m of notas) osc('square', hz(m), a, a + dur, x); }
   function soplo(a, dur, v, tipo, f) { const s = c.createBufferSource(); s.buffer = ruido; s.connect(filtro(tipo, f)).connect(sobre(a, v, dur, 0.002)).connect(mezcla); s.start(a, Math.random() * 0.2); s.stop(a + dur); }
@@ -51,8 +59,8 @@ export function crearBanda(c, salida) {
     const total = tema.compases.length, i = n % total, vuelta = Math.floor(n / total), T = 30 / (tema.pulso * (final ? FINAL.prisa : 1)), tono = tema.tono + (final ? FINAL.sube : 0), R = RITMOS[tema.ritmo], ac = tema.acordes[i % tema.acordes.length];
     const en = (u) => { const k = Math.floor(u), r = u - k; return a + (R.swing ? (k % 2 ? k + R.swing * (1 - r) + r : k + r * (1 + R.swing)) : u) * T; };      // u, en corcheas
     for (const q of tema.compases[i]) {
-      const t = en(q.t), d = en(q.t + q.dur) - t; trompeta(q.m + tono, t, d, 0.4);
-      if (vuelta % 2) { let m = q.m - 3; while (!ac.n.includes((((m - ac.r) % 12) + 12) % 12)) m--; trompeta(m + tono, t + 0.008, d, 0.22); }      // la segunda, por debajo
+      const t = en(q.t), d = en(q.t + q.dur) - t; solista(q.m + tono, t, d, 0.4);
+      if (vuelta % 2) { let m = q.m - 3; while (!ac.n.includes((((m - ac.r) % 12) + 12) % 12)) m--; solista(m + tono, t + 0.008, d, 0.22); }      // la segunda, por debajo
     }
     const grave = 36 + ((ac.r + tono + 60) % 12), medio = 60 + ((ac.r + tono + 60) % 12) - ((ac.r + tono + 60) % 12 > 5 ? 12 : 0);
     [...R.bajo].forEach((k, j) => { if (k !== ' ') { let l = 1; while (j + l < 16 && R.bajo[j + l] === ' ') l++; bajo(grave + { 1: 0, 3: ac.n[1], 5: 7, 8: 12 }[k], en(j / 2), Math.min(l, 4) * T / 2); } });

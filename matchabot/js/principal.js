@@ -104,7 +104,13 @@ $('entrar').onsubmit = (e) => { e.preventDefault(); const c = limpiaCodigo($('po
 function sal() { if (!sala) return; sala.cierra(); sala = null; para(); silencia(); vista('inicio'); nuevaDemo(); pintaLista(); }
 
 /* ---- la sala ---- */
-function vista(v) { cuerpo.dataset.vista = v; $('inicio').hidden = v !== 'inicio'; $('sala').hidden = v === 'inicio'; if (cuerpo.dataset.panel !== 'bloques' || v === 'inicio') cuerpo.dataset.panel = v === 'partido' ? 'nada' : v; $('b-bloques').setAttribute('aria-pressed', cuerpo.dataset.panel === 'bloques'); }
+/* con el móvil en horizontal, la sala se abre a pantalla completa y el panel sale con el botón de ajustes */
+const apaisado = matchMedia('(max-height: 480px) and (orientation: landscape)'); let plegado = null;
+const panelDe = (v) => (v === 'partido' || (v === 'sala' && (plegado ?? apaisado.matches)) ? 'nada' : v);
+function ponPanel(q) { cuerpo.dataset.panel = q; $('b-bloques').setAttribute('aria-pressed', q === 'bloques'); $('b-ajustes').setAttribute('aria-pressed', q === 'sala'); }
+function vista(v) { cuerpo.dataset.vista = v; $('inicio').hidden = v !== 'inicio'; $('sala').hidden = v === 'inicio'; if (v === 'inicio') plegado = null; if (cuerpo.dataset.panel !== 'bloques' || v === 'inicio') ponPanel(panelDe(v)); }
+apaisado.addEventListener('change', () => { if (cuerpo.dataset.vista === 'sala' && cuerpo.dataset.panel !== 'bloques') ponPanel(panelDe('sala')); });
+$('b-ajustes').onclick = () => { if (cuerpo.dataset.panel === 'bloques') editor?.cierra(); plegado = cuerpo.dataset.panel === 'sala'; ponPanel(panelDe('sala')); };
 let faseVista = '';
 function pintaSala() {
   if (!sala?.p) return;
@@ -117,7 +123,7 @@ function pintaSala() {
     if (fase === 'fin') { silencia(); canta('fin'); }
     if (fase === 'cuenta') otra();
   }
-  $('codigo').textContent = sala.solo ? T.practica : sala.codigo; $('que-codigo').textContent = sala.solo ? T.aSolas : conf.pub ? T.codigoLista : T.codigoPasa; $('copiar').hidden = !!sala.solo;
+  $('codigo').textContent = sala.solo ? T.practica : sala.codigo; $('que-codigo').textContent = sala.solo ? T.aSolas : conf.pub ? T.codigoLista : T.codigoPasa; $('copiar').hidden = $('b-codigo').hidden = !!sala.solo; if (!$('b-codigo').classList.contains('hecho')) $('b-codigo').textContent = sala.codigo;
   $('sala-juego').textContent = `${J.nombre}, ${t('contra', conf.n)}`; $('sala-lema').textContent = `${ESCENARIOS[conf.juego][conf.esc].nombre}. ${J.lema}.`;
   if (piEsc !== conf.juego) { piEsc = conf.juego; $('a-esc').replaceChildren(...ESCENARIOS[conf.juego].map((E, i) => new Option(E.nombre, i))); } $('a-esc').value = conf.esc; pintaCamara(); pintaMapa();
   $('accion').textContent = J.accion; $('ayuda-accion').textContent = J.accion.toLowerCase();
@@ -132,7 +138,7 @@ function pintaSala() {
   $('mi-apodo').textContent = apodo(yo.nom);
   $('robots').replaceChildren(...Object.entries(ROBOTS).map(([k, r]) => { const b = crea('button'); b.append(crea('span', r.nombre), crea('small', r.nota)); b.setAttribute('aria-pressed', k === yo.modelo); b.onclick = () => { yo.modelo = k; guarda.pon('modelo', k); sala.yoCambio({ modelo: k }); pintaSala(); }; return b; }));
   $('ajustes').hidden = !manda; $('a-juego').value = conf.juego; $('a-n').value = conf.n; $('a-min').value = conf.min; $('a-bots').checked = conf.bots;
-  $('empezar').disabled = !manda; $('empezar').textContent = manda ? T.empezar : T.esperaAnfitrion;
+  for (const b of [$('empezar'), $('b-empezar')]) { b.disabled = !manda; b.textContent = manda ? T.empezar : T.esperaAnfitrion; }
   ponEjemplos();
 }
 $('a-juego').append(...NJUE.map((k) => new Option(JUEGOS[k].nombre, k))); for (const e of $('a-n').options) e.textContent = t('contra', e.value); $('a-min').append(...PARTIDA.opcionesMinutos.map((m) => new Option(`${m} min`, m)));
@@ -140,14 +146,14 @@ $('a-juego').onchange = (e) => { sala.cambia({ juego: e.target.value, esc: ESCEN
 $('a-min').onchange = (e) => sala.cambia({ min: +e.target.value }); $('a-bots').onchange = (e) => sala.cambia({ bots: e.target.checked });
 $('a-mando').value = mando; $('a-mando').onchange = (e) => { mando = e.target.value; guarda.pon('mando', mando); };
 $('otro-apodo').onclick = () => { yo.nom = nuevoApodo(); guarda.pon('apodo', yo.nom); sala.yoCambio({ nom: yo.nom }); pintaSala(); };
-$('empezar').onclick = () => { sonido(); sala.empieza(); };
+$('empezar').onclick = $('b-empezar').onclick = () => { sonido(); sala.empieza(); };
 $('salir').onclick = sal;
 $('a-musica').checked = conMusica; $('a-musica').onchange = (e) => { conMusica = e.target.checked; guarda.pon('musica', conMusica); };
 for (const q of ['pointerdown', 'pointerup', 'keydown']) addEventListener(q, despierta, true);
 /* los idiomas: recarga la página en el elegido, sin perder el código de la sala */
 $('idiomas').append(...Object.entries(IDIOMAS).map(([k, n]) => { const a = crea('a', k.toUpperCase()); a.href = `?lang=${k}`; a.title = n; a.lang = k; a.setAttribute('aria-label', n); if (k === idioma) a.setAttribute('aria-current', 'true'); a.onclick = (e) => { e.preventDefault(); try { localStorage.setItem('matchabot.idioma', k); } catch { /* va en la dirección */ } if (window.claude) { location.reload(); return; } const u = new URL(location.href); u.searchParams.set('lang', k); location.replace(u); }; return a; }));
 $('b-salir').onclick = async () => { if (sala?.p.fase === 'espera' || await pregunta(T.seguroSalir, false)) sal(); };
-$('copiar').onclick = async () => { const enlace = !window.claude && /^https?:/.test(location.protocol) ? `${location.origin}${location.pathname}#room-${sala.codigo}` : sala.codigo; try { await navigator.clipboard.writeText(enlace); $('copiar').textContent = enlace === sala.codigo ? T.copiado : T.enlaceCopiado; } catch { $('copiar').textContent = T.noCopia; } setTimeout(() => { $('copiar').textContent = T.copiar; }, 1800); };
+$('copiar').onclick = $('b-codigo').onclick = async () => { const c = $('b-codigo'), dice = (s) => { $('copiar').textContent = c.textContent = s; c.classList.add('hecho'); }, enlace = !window.claude && /^https?:/.test(location.protocol) ? `${location.origin}${location.pathname}#room-${sala.codigo}` : sala.codigo; try { await navigator.clipboard.writeText(enlace); dice(enlace === sala.codigo ? T.copiado : T.enlaceCopiado); } catch { dice(T.noCopia); } setTimeout(() => { $('copiar').textContent = T.copiar; c.classList.remove('hecho'); if (sala) c.textContent = sala.codigo; }, 1800); };
 for (const b of [$('b-sonido'), $('i-sonido')]) { b.onclick = () => { mudo = !mudo; guarda.pon('mudo', mudo); for (const o of [$('b-sonido'), $('i-sonido')]) o.setAttribute('aria-pressed', !mudo); }; b.setAttribute('aria-pressed', !mudo); }
 
 /* un cuadro de diálogo propio. valor: texto → pide otro; null → solo avisa; false → sí o no */
@@ -208,7 +214,7 @@ function para() { corriendo = false; inter.para(); motor = [0, 0]; if (sala) sal
 function pintaCorre() { $('correr').setAttribute('aria-pressed', corriendo); $('correr').textContent = corriendo ? T.parar : T.ejecutar; }
 $('correr').onclick = () => { sonido(); if (corriendo) para(); else { corriendo = true; inter.empieza(); pintaCorre(); } };
 async function abreBloques() {
-  cuerpo.dataset.panel = 'bloques'; $('b-bloques').setAttribute('aria-pressed', true);
+  ponPanel('bloques');
   if (editor) { requestAnimationFrame(() => editor.ajusta()); return; }
   if (abreBloques.va) return; abreBloques.va = true;
   try {
@@ -225,7 +231,7 @@ function ponEjemplos() {
   $('ejemplos').replaceChildren(new Option(T.programas, ''), new Option(T.deCero, 'cero'), g(t('ejemplosDe', JUEGOS[j].nombre), EJ.EJEMPLOS[j].map((e) => e[0]), j));
 }
 $('ejemplos').onchange = async (e) => { const v = e.target.value; e.target.value = ''; if (!v || !editor) return; if (editor.ws.getAllBlocks(false).length > 1 && !await pregunta(T.seBorra, false)) return; const [j, i] = v.split(':'); editor.pon(v === 'cero' ? EJ.VACIO : EJ.EJEMPLOS[j][+i][1]); };
-const cierraBloques = () => { editor?.cierra(); cuerpo.dataset.panel = cuerpo.dataset.vista === 'partido' ? 'nada' : cuerpo.dataset.vista; $('b-bloques').setAttribute('aria-pressed', false); };
+const cierraBloques = () => { editor?.cierra(); ponPanel(panelDe(cuerpo.dataset.vista)); };
 $('programar').onclick = abreBloques; $('cerrar').onclick = cierraBloques; $('b-bloques').onclick = () => (cuerpo.dataset.panel === 'bloques' ? cierraBloques() : abreBloques());
 /* guardar y abrir el programa en un archivo, para entregarlo o llevarlo a otro ordenador */
 $('guardar').onclick = async () => {

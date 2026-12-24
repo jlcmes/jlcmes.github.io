@@ -29,7 +29,7 @@ body { grid-template: minmax(0, 1fr) / 27rem minmax(0, 1fr); }
   [data-panel="nada"] { grid-template-rows: 100% 0; }
   [data-panel="bloques"] { grid-template-rows: 38% minmax(0, 1fr); }
 }
-@media (max-height: 480px) and (orientation: landscape) { body { grid-template-columns: 21rem minmax(0, 1fr); } }
+@media (max-height: 480px) and (orientation: landscape) { body { grid-template-columns: 21rem minmax(0, 1fr); } [data-panel="nada"] { grid-template-columns: 0 minmax(0, 1fr); } }
 
 /* ---- panel ---- */
 .hoja { display: grid; gap: 1.1rem; padding: 1.2rem 1.25rem max(1.4rem, env(safe-area-inset-bottom)); }
@@ -96,7 +96,10 @@ form.fila input::placeholder { font-weight: 400; letter-spacing: 0; text-transfo
 #marcador { display: grid; grid-template-columns: auto auto auto; align-items: stretch; border-radius: 12px; overflow: hidden; background: var(--tinta); color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
 #marcador span { min-width: 2.7rem; padding: .3rem .7rem; font-size: 1.5rem; line-height: 1.35; text-align: center; } #marcador .az { background: var(--azul); } #marcador .am { background: var(--amarillo); color: var(--tinta); } #marcador .re { font-size: 1.1rem; align-self: center; }
 [data-vista="inicio"] .hud, [data-vista="inicio"] .mandos { display: none; }
-[data-vista="sala"] #marcador { visibility: hidden; }
+[data-vista="sala"] #marcador { display: none; }
+#b-codigo { min-height: 46px; padding: 0 .9rem; border: 0; border-radius: 99px; background: var(--tinta); color: #fff; font-size: 1.15rem; font-weight: 800; letter-spacing: .08em; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); } #b-codigo.hecho { letter-spacing: 0; font-weight: 500; font-size: .95rem; }
+#b-empezar { box-shadow: 0 2px 6px rgba(0, 0, 0, .3); white-space: nowrap; } #b-empezar, #b-ajustes, [data-panel="sala"] #b-codigo { display: none; }
+[data-vista="sala"] #b-ajustes { display: grid; } [data-vista="sala"][data-panel="nada"] #b-empezar { display: inline-flex; }
 #grito { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; padding: 1rem; text-align: center; pointer-events: none; color: #fff; }
 #grito b { font-size: clamp(2.6rem, 11cqw, 6rem); font-weight: 900; line-height: 1; text-shadow: 0 3px 0 var(--tinta), 0 0 18px rgba(0, 0, 0, .55); } #grito p { padding: .3rem .9rem; border-radius: 99px; background: var(--tinta); font-size: 1.1rem; font-weight: 500; } #grito:not(:has(b:not(:empty))) { display: none; } #grito p:empty { display: none; }
 #juego { container-type: size; }
@@ -144,3 +147,7 @@ dialog form { display: grid; gap: 1rem; } dialog input { min-height: 46px; paddi
 .sin3d { position: absolute; left: 1rem; right: 1rem; top: 35%; max-width: 26rem; margin: 0 auto; padding: .8rem 1rem; border-radius: 12px; background: #ffe45c; font-weight: 500; }
 #i-sonido { float: right; width: 40px; height: 40px; margin-left: .5rem; } #i-sonido[aria-pressed="false"] path, #b-sonido[aria-pressed="false"] path { opacity: .35; }
 #idiomas { float: right; display: flex; gap: .15rem; } #idiomas a { display: grid; place-items: center; min-width: 40px; min-height: 40px; border-radius: 99px; color: var(--tinta); font-weight: 500; text-decoration: none; } #idiomas a[aria-current] { background: var(--tinta); color: #fff; }
+
+/* móvil en horizontal: los botones de la sala, en una fila; y en vertical, el código debajo de la flecha */
+@media (max-height: 480px) and (orientation: landscape) { .pie { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, .8fr); padding-top: .6rem; padding-bottom: .5rem; } .pie .dos { display: contents; } .pie .boton { padding: .2rem .5rem; line-height: 1.15; font-size: .95rem; } }
+@container (max-width: 560px) { #b-codigo { position: absolute; left: 0; top: 3.2rem; min-height: 38px; font-size: 1rem; } #b-empezar { position: absolute; left: 50%; top: 3.2rem; transform: translateX(-50%); } [data-panel="bloques"] #b-codigo { display: none; } }

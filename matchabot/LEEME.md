@@ -43,7 +43,7 @@ en ese orden. Los `data-t` de `index.html` son los nombres de los textos de `tex
 ## La música
 
 Son temas propios, escritos con notas en `musica.js`: uno para la portada y uno por juego. Los toca
-`js/ambiente.js` con trompeta, bajo, acordes y batería. El volumen y cuándo se acelera están en
+`js/ambiente.js` con teclado, bajo, acordes y batería; en `SOLISTA` se cambia el teclado por una trompeta. El volumen y cuándo se acelera están en
 `SONIDO`, en `ajustes.js`. Los navegadores no dejan sonar nada hasta que se toca la página.
 
 ## Añadir un escenario
