@@ -114,7 +114,7 @@ export class Sala {
       Object.assign(this.gente.get(id), { eco: ent(d[4], 0, 1e7, 0), visto: t });
     } else if (k === 'cede') { if (d === YO && id === this.anf) this.hereda(); }
     else if (k === 'sala' && Array.isArray(d) && Array.isArray(d[6])) {
-      const man = ent(d[0], 1, 1e6, 1); if (!this.sigue(man, id)) return;
+      const man = ent(d[0], 1, 1e6, 1); const visto = this.visto; if (!this.sigue(man, id)) return; if (this.p) this.visto = visto;      // la ficha llega aunque el anfitrión tenga el juego parado: solo cuentan las fotos
       const c = { juego: NJUE[ent(d[1], 0, NJUE.length - 1, 0)], n: ent(d[2], 1, 4, 3), min: ent(d[3], 1, 10, 3), bots: !!d[4], pub: !!d[5] }; c.esc = ent(d[7], 0, ESCENARIOS[c.juego].length - 1, 0);
       if (d[6].length !== 2 * c.n) return;
       const nueva = !this.p || !this.conf || c.juego !== this.conf.juego || c.n !== this.conf.n || c.min !== this.conf.min || c.esc !== this.conf.esc;

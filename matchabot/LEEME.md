@@ -12,7 +12,7 @@ táctil, en partidas de 1 contra 1 a 4 contra 4. La página es https://jlcmes.gi
 | Juegos y robots, con sus textos (velocidad, giro, peso), duración, apodos y servidores | `ajustes.js` |
 | Los escenarios: medidas, relieve, zonas, trastos, circuitos y power-ups | `escenarios.js` |
 | Reglas, física y sensores | `js/mundo.js` |
-| Cómo juegan los bots | `js/bots.js`; `FUERZA` es su nivel, de 0 a 100 |
+| Cómo juegan los bots, también en la sala de espera | `js/bots.js`; `FUERZA` es su nivel, de 0 a 100 |
 | Los bloques y los programas de ejemplo | `js/bloques.js`, y lo que hace cada uno en `js/interprete.js` |
 | El dibujo de la pista, los trastos y la clase del fondo | `js/decorado.js` |
 | Las cámaras, la luz y los efectos | `js/escena.js` |
