@@ -62,6 +62,5 @@ const LISTAS = {
 export const APODOS = LISTAS[idioma];
 export const juntaApodo = (a, b, n) => (idioma === 'en' ? `${b} ${a} ${n}` : `${a} ${b} ${n}`);
 
-/* de 0 a 1. repite: veces que suena cada melodía antes de pasar a la siguiente. Las melodías
-   son las de BreakABot, en juego/ajustes.js. final: segundos que faltan cuando cambia a la última */
-export const SONIDO = { efectos: 0.6, musica: 0.2, repite: 2, final: 20 };
+/* Volúmenes, de 0 a 1. final: segundos que faltan cuando la música se acelera. Los temas están en musica.js */
+export const SONIDO = { efectos: 0.6, musica: 0.16, final: 20 };

@@ -148,7 +148,7 @@ for (const q of ['pointerdown', 'pointerup', 'keydown']) addEventListener(q, des
 $('idiomas').append(...Object.entries(IDIOMAS).map(([k, n]) => { const a = crea('a', k.toUpperCase()); a.href = `?lang=${k}`; a.title = n; a.lang = k; a.setAttribute('aria-label', n); if (k === idioma) a.setAttribute('aria-current', 'true'); a.onclick = (e) => { e.preventDefault(); try { localStorage.setItem('matchabot.idioma', k); } catch { /* va en la dirección */ } if (window.claude) { location.reload(); return; } const u = new URL(location.href); u.searchParams.set('lang', k); location.replace(u); }; return a; }));
 $('b-salir').onclick = async () => { if (sala?.p.fase === 'espera' || await pregunta(T.seguroSalir, false)) sal(); };
 $('copiar').onclick = async () => { const enlace = !window.claude && /^https?:/.test(location.protocol) ? `${location.origin}${location.pathname}#room-${sala.codigo}` : sala.codigo; try { await navigator.clipboard.writeText(enlace); $('copiar').textContent = enlace === sala.codigo ? T.copiado : T.enlaceCopiado; } catch { $('copiar').textContent = T.noCopia; } setTimeout(() => { $('copiar').textContent = T.copiar; }, 1800); };
-$('b-sonido').onclick = () => { mudo = !mudo; guarda.pon('mudo', mudo); $('b-sonido').setAttribute('aria-pressed', !mudo); }; $('b-sonido').setAttribute('aria-pressed', !mudo);
+for (const b of [$('b-sonido'), $('i-sonido')]) { b.onclick = () => { mudo = !mudo; guarda.pon('mudo', mudo); for (const o of [$('b-sonido'), $('i-sonido')]) o.setAttribute('aria-pressed', !mudo); }; b.setAttribute('aria-pressed', !mudo); }
 
 /* un cuadro de diálogo propio. valor: texto → pide otro; null → solo avisa; false → sí o no */
 function pregunta(texto, valor) {
@@ -267,7 +267,7 @@ try { escena = crearEscena($('lienzo'), $('nombres')); } catch (e) {          //
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 escena.alRomper = (i) => { if (sala) { crujido(); if (i === sala.plaza) escena.golpe(0.7); } };
 new ResizeObserver(() => escena.mide()).observe($('juego')); escena.mide();
-let ult = 0, antes = {}, acum = 0, lento = 0;
+let apura = false, ult = 0, antes = {}, acum = 0, lento = 0;
 const reloj = (v) => { const s = Math.ceil(v); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; }, pon = (id, v) => { const e = typeof id === 'string' ? $(id) : id; if (e.textContent !== String(v)) e.textContent = v; };
 const puesto = (p, i) => p.robots.filter((q, k) => q.activo && k !== i && q.prog > p.robots[i].prog).length + 1;
 
@@ -295,6 +295,7 @@ function cuadro(ahora) {
   requestAnimationFrame(cuadro);
   const dt = Math.min(0.25, (ahora - ult) / 1000 || 0); ult = ahora;
   if (!sala) {
+    musica(conMusica && !mudo && 'inicio');
     acum = Math.min(acum + dt, 0.2); while (acum >= 1 / 60) { acum -= 1 / 60; demo.robots.forEach((_, i) => piensa(demo, i)); fisica(demo, 1 / 60); reglas(demo, 1 / 60); }
     if (demo.fase === 'espera') nuevaDemo();
     if (!quieto || !cuadro.ya) { cuadro.ya = 1; escena.dibuja(dt, demo, -1, [], quieto ? 'pista' : 'demo'); } return;
@@ -303,7 +304,8 @@ function cuadro(ahora) {
   lento += dt; if (corriendo && lento >= 1 / 30) { inter.paso(lento); lento = 0; } else if (!corriendo) lento = 0;
   const m = manos() || (corriendo ? motor : [0, 0]); sala.l = m[0]; sala.r = m[1];
   sala.avanza(dt); novedades(sala.p);
-  musica(conMusica && !mudo && p.fase !== 'fin', p.fase === 'juega' && p.t < SONIDO.final);
+  if (p.fase !== 'juega') apura = false; else apura ||= p.t < SONIDO.final || (p.juego === 'carrera' && p.robots.some((q, i) => q.activo && (i === sala.plaza || sala.plaza < 0) && q.prog >= VUELTAS - 1));      // últimos segundos, o mi última vuelta
+  musica(conMusica && !mudo && p.fase !== 'fin' && p.juego, apura);
   escena.dibuja(dt, sala.p, sala.plaza, sala.plazas.map((q, i) => (i === sala.plaza ? T.tu : q.id && q.nom ? apodo(q.nom) : '')), camaraAhora());
   const me = sala.mio, pw = me?.pw ? NPOD[me.pw] : '';
   if ($('b-poder').dataset.k !== pw) { const b = $('b-poder'); b.dataset.k = pw; b.hidden = !pw; if (pw) { b.style.setProperty('--c', PODERES[pw].color); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[pw]}"/></svg>`; b.append(crea('span', PODERES[pw].nombre)); } }

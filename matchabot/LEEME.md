@@ -10,6 +10,7 @@ táctil, en partidas de 1 contra 1 a 4 contra 4. La página es https://jlcmes.gi
 |---|---|
 | Los textos de la página | `textos.js` |
 | Juegos y robots, con sus textos (velocidad, giro, peso), duración, apodos y servidores | `ajustes.js` |
+| La música: un tema para la portada y uno por juego | `musica.js`; la banda que los toca está en `js/ambiente.js` |
 | Los escenarios: medidas, relieve, zonas, trastos, circuitos y power-ups | `escenarios.js` |
 | Reglas, física y sensores | `js/mundo.js` |
 | Cómo juegan los bots, también en la sala de espera | `js/bots.js`; `FUERZA` es su nivel, de 0 a 100 |

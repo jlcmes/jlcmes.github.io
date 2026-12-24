@@ -59,7 +59,7 @@ export function crearEscena(lienzo, capa) {
       const fuego = new T.Group(); for (const s of [-1, 1]) for (const [c, r, l] of [['#ff7a1a', 0.1, 0.62], ['#ffe45c', 0.055, 0.4]]) { const o = new T.Mesh(new T.ConeGeometry(r, l, 12).rotateZ(Math.PI / 2).translate(-l / 2, 0, 0), new T.MeshBasicMaterial({ color: c, toneMapped: false })); o.position.set(-0.45, s * 0.17, 0.24); fuego.add(o); }
       const ondas = plana(aroYo, '#ff4a3a'); ondas.position.z = 0.3; k.add(fuego, ondas);
       const et = r?.et || document.createElement('span'); et.className = 'apodo'; if (!r) capa.append(et);
-      robots[i] = { g, k, fuego, ondas, T: 1, cab: 0, lad: 0, m, eq, a, yo, et, x: q.x, y: q.y, gir: q.a, roto: r?.roto || false, nace: 1 };
+      robots[i] = { g, k, fuego, ondas, T: 1, cab: 0, lad: 0, m, eq, a, yo, et, x: q.x, y: q.y, gir: q.a, roto: r?.roto || false, nace: 1, cb: 9, sin: 9, morro: 0 };
     });
     while (robots.length > p.robots.length) { const r = robots.pop(); esc.remove(r.g); r.m.quita(); r.et.remove(); }
     const firma = p.e.id + p.cosas.length;
@@ -130,7 +130,7 @@ export function crearEscena(lienzo, capa) {
   let sig = null;
   function persigue(e, q, r, modo, dt, t) {
     if (!sig || sig.modo !== modo || Math.hypot(sig.x - q.x, sig.y - q.y) > 3.5) sig = { modo, a: q.a, x: q.x, y: q.y, z: q.z, cab: 0 };
-    const pie = ancho / alto < 0.95, k = (v) => 1 - Math.exp(-dt * v); sig.a = gira(sig.a + gira(q.a - sig.a) * k(modo === 'primera' ? 18 : 5)); sig.x = q.x; sig.y = q.y; sig.z += (q.z - sig.z) * k(modo === 'primera' ? 25 : 9); sig.cab += (r.cab - sig.cab) * k(6);
+    const pie = ancho / alto < 0.95, k = (v) => 1 - Math.exp(-dt * v); sig.a = gira(sig.a + gira(q.a - sig.a) * k(modo === 'primera' ? 18 : 5)); sig.x = q.x; sig.y = q.y; sig.z += (q.z - sig.z) * k(modo === 'primera' ? 25 : 9); sig.cab += (r.cab + (r.morro || 0) * 0.3 - sig.cab) * k(6);
     const T1 = r.T, c = Math.cos(sig.a), s = Math.sin(sig.a); let fov;
     if (modo === 'primera') { fov = pie ? 84 : 70; cam.position.set(q.x + c * 0.2 * T1, q.y + s * 0.2 * T1, sig.z + 0.78 * T1); cam.lookAt(q.x + c * 6, q.y + s * 6, sig.z + 0.78 * T1 - 0.9 + Math.tan(sig.cab) * 5); }
     else {
@@ -139,6 +139,9 @@ export function crearEscena(lienzo, capa) {
     }
     if (q.turbo > 0) fov += 7; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * k(6); cam.updateProjectionMatrix(); }
   }
+  /* el caballito: cuánto levanta el morro, en radianes, a los s segundos de coger el turbo */
+  const CABALLITO = 0.72;
+  const morro = (s) => (s < 0.2 ? Math.sin(s / 0.2 * Math.PI / 2) * 1.12 : s < 0.95 ? 1 + 0.12 * Math.cos((s - 0.2) * 11) * Math.exp(-(s - 0.2) * 2.5) : s < 1.15 ? 1 - ((s - 0.95) / 0.2) ** 2 : s < 1.4 ? 0.12 * Math.sin((s - 1.15) / 0.25 * Math.PI) : 0) * CABALLITO;
   let sombra = 0;
   function alumbra(x, y, l) { sol.position.set(x - 14, y + 12, 28); sol.target.position.set(x, y, 0); sol.target.updateMatrixWorld(); if (Math.abs(sombra - l) > 0.5) { sombra = l; Object.assign(sol.shadow.camera, { left: -l, right: l, top: l, bottom: -l }); sol.shadow.camera.updateProjectionMatrix(); } }
 
@@ -163,7 +166,12 @@ export function crearEscena(lienzo, capa) {
         } else { r.cab += ((q.aire ? 0.2 : 0) - r.cab) * kk; r.lad = 0; }
         r.k.rotation.set(r.lad, -r.cab, 0, 'YXZ'); r.T += (talla(q) - r.T) * kk;
         r.g.position.set(q.x, q.y, q.z); r.g.rotation.z = q.a; r.g.scale.setScalar(r.T * Math.max(0.01, suave1(r.nace))); r.g.visible = !roto;
-        const dentro = i === foco && modo === 'primera'; r.m.grupo.visible = !dentro; r.m.grupo.position.x = q.pega * 0.12; r.a.visible = !dentro; r.yo.visible = i === yo && modo === 'pista';
+        const dentro = i === foco && modo === 'primera'; r.m.grupo.visible = !dentro; 
+        let cb = 0; if (p.juego === 'carrera') {                 // con cualquier turbo: de la pista, del dado o del botón
+          const tira = q.turbo > 0 || q.pega > 0.5; if (tira && r.sin > 0.25 && r.cb > 1.4) r.cb = 0; r.sin = tira ? 0 : r.sin + dt; r.cb += dt; cb = morro(r.cb);
+        }
+        r.morro = cb; for (const o of [r.m.grupo, r.fuego]) { o.rotation.y = -cb; o.position.set((o === r.fuego ? 0 : q.pega * 0.12) - 0.36 * (1 - Math.cos(cb)), 0, 0.36 * Math.sin(cb)); }      // gira sobre las ruedas de atrás
+        r.a.visible = !dentro; r.yo.visible = i === yo && modo === 'pista';
         r.fuego.visible = q.turbo > 0 && !dentro; if (r.fuego.visible) r.fuego.scale.set(0.8 + Math.random() * 0.6, 1, 1); r.ondas.visible = q.iman > 0 && !dentro; if (r.ondas.visible) r.ondas.scale.setScalar(3.4 - ((t * 2.4) % 1) * 2.4);
       });
       mueveRotos(e, dt);
