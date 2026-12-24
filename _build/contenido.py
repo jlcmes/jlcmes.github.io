@@ -277,6 +277,21 @@ IDIOMAS_CV = {
 # ---------------------------------------------------------------- proyectos
 DESTACADOS = [
     {
+        "nombre": {"es": "MatchABot", "en": "MatchABot", "fr": "MatchABot"},
+        "icono": "robot",
+        "url": {"es": "https://jlcmes.github.io/matchabot/?lang=es", "en": "https://jlcmes.github.io/matchabot/?lang=en", "fr": "https://jlcmes.github.io/matchabot/?lang=fr"},
+        "etiquetas": ["JavaScript", "Blockly", "3D"],
+        "texto": {
+            "es": "Simulador multijugador de robots educativos en 3D. Cada persona programa su robot con bloques como los de Scratch, o lo conduce, y compite en mini soccer, sumo, latas y carreras, de 1 contra 1 a 4 contra 4. Los robots tienen ultrasonidos, sensor de color y siguelíneas. Se entra con un código o desde una lista de partidas, sin registro ni datos personales. En español, inglés y francés.",
+            "en": "A multiplayer 3D simulator of educational robots. Everyone codes their robot with Scratch-like blocks, or drives it, and competes in mini soccer, sumo, cans and races, from 1 vs 1 to 4 vs 4. The robots have ultrasonic, colour and line sensors. Join with a code or from a list of matches, with no sign-up and no personal data. In English, Spanish and French.",
+            "fr": "Un simulateur multijoueur de robots éducatifs en 3D. Chacun programme son robot avec des blocs comme ceux de Scratch, ou le pilote, et s'affronte au mini foot, au sumo, aux canettes et à la course, de 1 contre 1 à 4 contre 4. Les robots ont des capteurs à ultrasons, de couleur et de ligne. On entre avec un code ou depuis une liste de parties, sans inscription ni données personnelles. En français, anglais et espagnol.",
+        },
+        "enlaces": [
+            ({"es": "Jugar", "en": "Play", "fr": "Jouer"}, {"es": "https://jlcmes.github.io/matchabot/?lang=es", "en": "https://jlcmes.github.io/matchabot/?lang=en", "fr": "https://jlcmes.github.io/matchabot/?lang=fr"}),
+            ("codigo", "https://github.com/jlcmes/jlcmes.github.io/tree/master/matchabot"),
+        ],
+    },
+    {
         "nombre": {"es": "Corrector Hoja de Burbujas", "en": "Bubble Sheet Grader", "fr": "Correcteur de feuilles QCM"},
         "icono": "burbujas",
         "etiquetas": ["JavaScript", "OMR", "Python"],

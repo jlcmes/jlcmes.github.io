@@ -70,6 +70,25 @@ export const PARADAS = [
   },
 
   {
+    id: 'matchabot',
+    titulo: 'MatchABot',
+    subtitulo: { es: 'Simulador multijugador de robots educativos', en: 'Multiplayer simulator of educational robots', fr: 'Simulateur multijoueur de robots éducatifs' },
+    color: 'azul',
+    lineas: {
+      es: ['Se programan con bloques o se conducen', 'Mini soccer, sumo, latas y carreras en 3D', 'De 1 contra 1 a 4 contra 4, con código o lista', 'Gratis y sin registro, en el navegador'],
+      en: ['Code them with blocks or drive them', 'Mini soccer, sumo, cans and races in 3D', 'From 1 vs 1 to 4 vs 4, by code or list', 'Free, no sign-up, in your browser'],
+      fr: ['On les programme en blocs ou on les pilote', 'Mini foot, sumo, canettes et courses en 3D', 'De 1 contre 1 à 4 contre 4, par code ou liste', 'Gratuit, sans inscription, dans le navigateur'],
+    },
+    fotos: [
+      { archivo: 'matchabot-carrera.webp', alt: { es: 'Carrera de robots por un circuito con un puente apoyado en lápices', en: 'Robots racing on a track with a bridge held up by pencils', fr: 'Course de robots sur un circuit avec un pont posé sur des crayons' } },
+      { archivo: 'matchabot-movil.webp', como: 'movil', alt: { es: 'El juego de las latas en el móvil, con la palanca táctil', en: 'The cans game on a phone, with the touch stick', fr: 'Le jeu des canettes sur téléphone, avec le joystick tactile' } },
+    ],
+    enlaces: [
+      { texto: { es: 'Jugar', en: 'Play', fr: 'Jouer' }, url: { es: 'matchabot/?lang=es', en: 'matchabot/?lang=en', fr: 'matchabot/?lang=fr' } },
+    ],
+  },
+
+  {
     id: 'corrector',
     titulo: { es: 'Corrector Hoja de Burbujas', en: 'Bubble Sheet Grader', fr: 'Correcteur de feuilles QCM' },
     subtitulo: { es: 'Exámenes tipo test, corregidos con el móvil', en: 'Multiple-choice tests, graded with your phone', fr: 'Des QCM corrigés avec le téléphone' },

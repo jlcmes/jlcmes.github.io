@@ -308,13 +308,14 @@ def pagina_web(lang):
         etiquetas = "".join(f"<li>{e(x)}</li>" for x in pr["etiquetas"])
         enl = []
         for texto, url in pr["enlaces"]:
+            url = loc(url, lang)
             if texto == "codigo":
                 enl.append(f'<a href="{url}">{ICONOS["github"]} {t("ver_codigo", lang)}</a>')
             else:
                 enl.append(f'<a href="{url}">{e(loc(texto, lang))} {ICONOS["flecha"]}</a>')
         out.append(f"""
     <article class="tarjeta">
-      <a class="cabeza-proyecto enlace-proyecto" href="{pr.get('url') or next(u for tx, u in pr['enlaces'] if tx == 'codigo')}">{icono_proyecto(pr['icono'])}<h3>{e(loc(pr['nombre'], lang))}</h3></a>
+      <a class="cabeza-proyecto enlace-proyecto" href="{loc(pr.get('url'), lang) or next(u for tx, u in pr['enlaces'] if tx == 'codigo')}">{icono_proyecto(pr['icono'])}<h3>{e(loc(pr['nombre'], lang))}</h3></a>
       <ul class="etiquetas">{etiquetas}</ul>
       <p>{e(pr['texto'][lang])}</p>
       <p class="enlaces">{''.join(enl)}</p>
