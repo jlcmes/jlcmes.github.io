@@ -1,13 +1,15 @@
 # MatchABot, el simulador
 
 Robots educativos en 3D que se programan con bloques o se conducen con teclas y palanca
-táctil, en partidas de 1 contra 1 a 4 contra 4. La página es `simulador.html`.
+táctil, en partidas de 1 contra 1 a 4 contra 4. La página es https://jlcmes.github.io/matchabot/
+(`matchabot/index.html`). La dirección antigua, `simulador.html`, solo lleva a la nueva.
 
 ## Quiero cambiar…
 
 | Qué | Dónde |
 |---|---|
-| Textos, robots (velocidad, giro, peso), duración, apodos y servidores | `ajustes.js` |
+| Los textos de la página | `textos.js` |
+| Juegos y robots, con sus textos (velocidad, giro, peso), duración, apodos y servidores | `ajustes.js` |
 | Los escenarios: medidas, relieve, zonas, trastos, circuitos y power-ups | `escenarios.js` |
 | Reglas, física y sensores | `js/mundo.js` |
 | Cómo juegan los bots | `js/bots.js`; `FUERZA` es su nivel, de 0 a 100 |
@@ -29,6 +31,18 @@ partida 15 veces por segundo. Si se va, le releva otro jugador y el partido sigu
 - No se piden nombres ni hay chat: solo viajan apodos hechos con dos palabras y un número, el
   modelo de robot y las posiciones. Aun así, cualquiera que conozca el código puede entrar.
 - El programa de cada uno se queda en su navegador. Con **Guardar** se descarga en un archivo.
+
+## Los idiomas
+
+Se abre en inglés. Con ES, EN o FR se cambia, y el navegador recuerda la elección. Para mandar
+un enlace directamente en español, añade `?lang=es`; en francés, `?lang=fr`. Cada jugador lo ve en su idioma aunque compartan partida, y los programas de bloques
+valen en los tres. Cada texto es `{ es: '…', en: '…', fr: '…' }`; en los bloques, `tr('…', '…', '…')`,
+en ese orden. Los `data-t` de `index.html` son los nombres de los textos de `textos.js`.
+
+## La música
+
+Son las melodías de BreakABot, en `../juego/ajustes.js`: si cambias una allí, cambia también
+aquí. El volumen y cuándo entra la melodía del final están en `SONIDO`, en `ajustes.js`.
 
 ## Añadir un escenario
 
@@ -53,7 +67,7 @@ tocar nada más: la física, los sensores, los bots, el dibujo y el plano salen 
 python3 -m http.server 8000
 ```
 
-- http://localhost:8000/simulador.html?local conecta pestañas del mismo navegador, sin internet.
+- http://localhost:8000/matchabot/?local conecta pestañas del mismo navegador, sin internet.
 - `?mqtt=ws://localhost:9001/mqtt` usa ese servidor en vez de los públicos.
 
 Los bloques son [Blockly](https://blockly.com) 13.5.1 (licencia Apache 2.0, en `lib/blockly/LICENSE`),

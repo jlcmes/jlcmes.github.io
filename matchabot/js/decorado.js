@@ -5,6 +5,8 @@ import { conSol } from '../../pizarra/js/luz.js';
 import { cajaRedonda as conBisel, plastico } from '../../pizarra/js/objetos.js';
 import { EQUIPOS } from '../ajustes.js';
 import { PODERES } from '../escenarios.js';
+import { TEXTOS } from '../textos.js';
+import { traducir } from './idioma.js';
 import { altura, CHAFLAN, enCircuito, FONDO, LINEA, suave, via, vias } from './mundo.js';
 
 export const cajaRedonda = (...a) => conBisel(...a).center();
@@ -143,7 +145,7 @@ function carretera(e, g, pon, canto) {
   }
   /* arco de meta */
   const [x, y, a, z] = enCircuito(e, 0), arco = new T.Group(); arco.position.set(x, y, z); arco.rotation.z = a; g.add(arco);
-  const cuadros = lienzo(512, 96, (c) => { for (let i = 0; i < 32; i++) for (let k = 0; k < 6; k++) { c.fillStyle = (i + k) % 2 ? '#16181b' : '#ffffff'; c.fillRect(i * 16, k * 16, 16, 16); } c.fillStyle = '#c3261c'; c.fillRect(150, 0, 212, 96); c.fillStyle = '#fff'; c.font = '900 76px Roboto, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('META', 256, 52); });
+  const cuadros = lienzo(512, 96, (c) => { for (let i = 0; i < 32; i++) for (let k = 0; k < 6; k++) { c.fillStyle = (i + k) % 2 ? '#16181b' : '#ffffff'; c.fillRect(i * 16, k * 16, 16, 16); } c.fillStyle = '#c3261c'; c.fillRect(150, 0, 212, 96); c.fillStyle = '#fff'; c.font = '900 76px Roboto, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(traducir(TEXTOS.meta), 256, 52, 196); });
   const ban = std({ map: cuadros, roughness: 0.6 }); for (const s2 of [-1, 1]) { pon(new T.CylinderGeometry(0.11, 0.11, 2.9, 14).rotateX(Math.PI / 2), canto, 0, s2 * (A + 0.2), 1.45, 0, arco); pon(new T.PlaneGeometry(2 * A + 0.5, 0.8).rotateX(Math.PI / 2).rotateZ(s2 * Math.PI / 2), ban, s2 * 0.045, 0, 2.5, 0, arco); } pon(new T.BoxGeometry(0.08, 2 * A + 0.54, 0.86), canto, 0, 0, 2.5, 0, arco);
   const l = e.ancho / 5, tab = lienzo(64, 320, (c) => { for (let i = 0; i < 10; i++) for (let k = 0; k < 2; k++) { c.fillStyle = (i + k) % 2 ? '#c3261c' : '#fff'; c.fillRect(k * 32, i * 32, 32, 32); } }); pon(mantel(e, new T.PlaneGeometry(2 * l, 2 * e.ancho, 2, 4), x, y, a, z, 0.045), std({ map: tab, roughness: 0.8 })).castShadow = false;
 }

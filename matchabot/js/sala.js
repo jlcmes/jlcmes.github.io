@@ -2,7 +2,7 @@
    El anfitrión aplica las reglas y manda la foto de la partida 15 veces por segundo. Los demás
    calculan la misma física por su cuenta y se van corrigiendo con esas fotos, así el robot
    propio responde al momento. Si el anfitrión se va, le releva otro jugador. */
-import { APODOS, JUEGOS, ROBOTS } from '../ajustes.js';
+import { APODOS, juntaApodo, JUEGOS, ROBOTS } from '../ajustes.js';
 import { ESCENARIOS } from '../escenarios.js';
 import { piensa } from './bots.js';
 import { coloca, crearPartida, desempaqueta, empaqueta, empieza, equipoDe, fisica, gira, reglas } from './mundo.js';
@@ -11,7 +11,7 @@ import { YO } from './red.js';
 const PASO = 1 / 60, NMOD = Object.keys(ROBOTS), NJUE = Object.keys(JUEGOS);
 const ent = (v, a, b, d = a) => (Number.isInteger(v) && v >= a && v <= b ? v : d);
 const nomOk = (n) => (Array.isArray(n) ? [ent(n[0], 0, APODOS[0].length - 1, 0), ent(n[1], 0, APODOS[1].length - 1, 0), ent(n[2], 0, 99, 0)] : [0, 0, 0]);
-export const apodo = (n) => `${APODOS[0][n[0]]} ${APODOS[1][n[1]]} ${n[2]}`;
+export const apodo = (n) => juntaApodo(APODOS[0][n[0]], APODOS[1][n[1]], n[2]);
 export const nuevoApodo = () => [(Math.random() * APODOS[0].length) | 0, (Math.random() * APODOS[1].length) | 0, 1 + ((Math.random() * 99) | 0)];
 const MODBOT = ['mbot', 'coche', 'micro', 'arana', 'r841', 'mbot', 'coche', 'micro'];
 

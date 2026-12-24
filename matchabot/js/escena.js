@@ -5,9 +5,12 @@ import { conSol, reflejos, uBrisa } from '../../pizarra/js/luz.js';
 import { nota, plastico, rotulador } from '../../pizarra/js/objetos.js';
 import { EQUIPOS } from '../ajustes.js';
 import { altura, cajaRedonda, crearClase, crearPista, madera, poder, trasto } from './decorado.js';
+import { traducir } from './idioma.js';
+import { TEXTOS } from '../textos.js';
 import { robot3D } from './modelos.js';
 import { equipoDe, FONDO, gira, NPOD, talla } from './mundo.js';
 
+const T3 = traducir(TEXTOS);
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), std = (o) => new T.MeshStandardMaterial(o);
 
 export function crearEscena(lienzo, capa) {
@@ -25,7 +28,7 @@ export function crearEscena(lienzo, capa) {
   const trastos = new T.Group(); esc.add(trastos); const alrededor = [];
   const al = (o, sx, sy, dx, dy, a) => { trastos.add(o); o.rotation.z = a; alrededor.push([o, sx, sy, dx, dy]); };       // a dx, dy del borde de la pista
   [['azul', -0.6, 1, 0, 2, -0.95], ['rojo', 0.45, 1, 0, 2.3, -1.8], ['verde', 0.8, -1, 0, -2.2, -0.1], ['negro', -1, -0.2, -2.8, 0, -1.15]].forEach(([c, sx, sy, dx, dy, a]) => { const r = rotulador(); r.userData.color(c); r.position.z = 0.14; r.scale.setScalar(1.25); r.traverse((o) => { o.castShadow = true; }); al(r, sx, sy, dx, dy, a); });
-  [['Juego limpio', '#ffe45c', 1, 0.6, 2.9, 0, -0.12], ['Lee tus sensores', '#8fe3c4', -1, 0.6, -3.1, 0, 0.14]].forEach(([t, c, sx, sy, dx, dy, a]) => { const n = nota(t, 1.9, 1.8, 0.36, c); n.userData.tinta.poner(9); n.position.z = 0.02; al(n, sx, sy, dx, dy, a); });
+  [[T3.notaLimpio, '#ffe45c', 1, 0.6, 2.9, 0, -0.12], [T3.notaSensores, '#8fe3c4', -1, 0.6, -3.1, 0, 0.14]].forEach(([t, c, sx, sy, dx, dy, a]) => { const n = nota(t, 1.9, 1.8, 0.36, c); n.userData.tinta.poner(9); n.position.z = 0.02; al(n, sx, sy, dx, dy, a); });
   { /* un cubilete con lápices y una pila de libros, para tener algo alto en el horizonte */
     const c = new T.Group(), m = (g, k, x, y, z, r = 0) => { const o = new T.Mesh(g, k); o.position.set(x, y, z); o.rotation.set(r, r * 0.6, 0); o.castShadow = o.receiveShadow = true; c.add(o); }; m(new T.CylinderGeometry(2.1, 1.9, 4.6, 40, 1, true).rotateX(Math.PI / 2), std({ color: '#2c463a', roughness: 0.4, side: T.DoubleSide }), 0, 0, 2.3);
     ['#f2bd1d', '#c3261c', '#2f6fd6', '#1f9070', '#ff7a1a'].forEach((q, i) => { const a = i * 1.26; m(new T.CylinderGeometry(0.26, 0.26, 7.5, 6).rotateX(Math.PI / 2), plastico(q, 0.45), Math.cos(a) * 1.1, Math.sin(a) * 1.1, 4.4, Math.sin(a) * 0.12); }); al(c, 1, 1, 7, 6, 0);

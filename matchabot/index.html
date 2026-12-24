@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MatchABot</title>
+<meta name="claude:search" content="Multiplayer 3D simulator of educational robots, in English, Spanish and French. Players code their robot with Scratch-like blocks or drive it with keys or a touch stick, and join matches by code or from a list: mini soccer, sumo, cans and racing, in flat and hilly arenas with power-ups, music, and first- or third-person cameras.">
+<meta name="description" content="Multiplayer educational robot simulator: code with blocks or drive your robot and compete in mini soccer, sumo, cans and races.">
+<link rel="canonical" href="https://jlcmes.github.io/matchabot/">
+<link rel="alternate" hreflang="en" href="https://jlcmes.github.io/matchabot/">
+<link rel="alternate" hreflang="es" href="https://jlcmes.github.io/matchabot/?lang=es">
+<link rel="alternate" hreflang="fr" href="https://jlcmes.github.io/matchabot/?lang=fr">
+<meta name="theme-color" content="#2c463a">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-vista="inicio" data-panel="inicio">
+
+<main id="panel">
+  <div class="hoja" id="inicio">
+    <header><nav id="idiomas" aria-label="Language"></nav><h1 id="titulo" aria-label="MatchABot">MatchABot</h1><p id="lema" data-t="lema">Code or drive your robot against others.</p></header>
+    <section><h2 data-t="queJugamos">What shall we play?</h2><div id="juegos" style="margin-top:.7rem"></div><h3 id="donde" data-t="escenario">Arena</h3><div id="escenarios" role="group" aria-labelledby="donde"></div><p id="esc-nota"></p></section>
+    <section><h2 data-t="crear">Create a match</h2>
+      <div class="dos" style="margin-top:.6rem">
+        <button class="crear" id="crea-codigo"><b data-t="conCodigo">With a code</b><small data-t="conCodigoNota">Only people who have it can join</small></button>
+        <button class="crear" id="crea-lista"><b data-t="enLista">On the list</b><small data-t="enListaNota">Anyone can see it and join</small></button>
+      </div>
+      <button class="enlace" id="solo" data-t="practicar">Practise alone with bots</button>
+    </section>
+    <section><h2 data-t="unirse">Join a match</h2>
+      <form class="fila" id="entrar" style="margin:.6rem 0"><input id="pon-codigo" data-a="codigo" data-p="codigo" aria-label="Match code" placeholder="Match code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="boton" data-t="entrar">Join</button></form>
+      <ul class="lista" id="partidas"></ul><p class="vacio" id="sin-partidas" data-t="conectando">Connecting…</p>
+    </section>
+    <p class="aviso" id="aviso" role="status" hidden></p>
+  </div>
+
+  <div class="hoja" id="sala" hidden>
+    <div class="fila entre"><div><p id="que-codigo" data-t="codigo">Match code</p><p id="codigo"></p></div><button class="boton" id="copiar" data-t="copiar">Copy</button></div>
+    <div><h2 id="sala-juego"></h2><p id="sala-lema"></p></div>
+    <div class="equipos" id="equipos"></div>
+    <section><h3 data-t="tuRobot">Your robot</h3><div class="fila entre"><span id="mi-apodo"></span><button class="enlace" id="otro-apodo" data-t="otroApodo">Change nickname</button></div><div id="robots"></div></section>
+    <section id="ajustes"><h3 data-t="partida">Match</h3>
+      <label class="ajuste"><span data-t="juego">Game</span> <select id="a-juego"></select></label>
+      <label class="ajuste"><span data-t="escenario">Arena</span> <select id="a-esc"></select></label>
+      <label class="ajuste"><span data-t="porEquipo">Robots per team</span> <select id="a-n"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option></select></label>
+      <label class="ajuste"><span data-t="duracion">Length</span> <select id="a-min"></select></label>
+      <label class="ajuste"><span data-t="rellenar">Fill empty places with bots</span> <input type="checkbox" id="a-bots"></label>
+    </section>
+    <label class="ajuste"><span data-t="camara">Camera</span> <select id="a-camara"></select></label>
+    <label class="ajuste"><span data-t="conMusica">Music</span> <input type="checkbox" id="a-musica"></label>
+    <label class="ajuste"><span data-t="mando">In full view</span> <select id="a-mando"><option value="directo" data-t="directo">Goes where you point</option><option value="tanque" data-t="tanque">Forward, back and turn</option></select></label>
+    <div class="pie"><button class="boton lleno" id="empezar" data-t="empezar">Start the match</button><div class="dos"><button class="boton" id="programar" data-t="programar">Code</button><button class="boton" id="salir" data-t="salir">Leave</button></div></div>
+  </div>
+</main>
+
+<section id="editor" data-a="programar" aria-label="Code">
+  <div class="barra">
+    <button class="boton lleno" id="correr" aria-pressed="false" data-t="ejecutar">Run</button>
+    <select id="ejemplos" data-a="programas" aria-label="Programs"></select>
+    <button class="boton" id="guardar" data-t="guardar">Save</button><button class="boton" id="abrir" data-t="abrir">Open</button><input type="file" id="fichero" accept=".json,application/json" hidden>
+    <button class="boton" id="cerrar" data-a="cerrarBloques" aria-label="Close the blocks">✕</button>
+  </div>
+  <div id="taller"><div id="blockly"></div></div>
+  <dl id="lecturas"></dl>
+</section>
+
+<section id="juego" data-a="juego" aria-label="Game">
+  <canvas id="lienzo"></canvas><div id="nombres"></div>
+  <div class="hud">
+    <div class="grupo"><button class="redondo" id="b-salir" data-a="salir" aria-label="Leave"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div id="marcador"><span class="az" id="p0">0</span><span class="re" id="reloj">3:00</span><span class="am" id="p1">0</span></div>
+    <div class="grupo"><button class="redondo" id="b-sonido" data-a="sonido" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg></button><button class="redondo" id="b-camara" data-a="aCamara" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 012 2v6a2 2 0 01-2 2H3zM16 11l5-3v8l-5-3"/></svg></button><button class="redondo" id="b-bloques" data-a="aProgramar" aria-label="Code with blocks" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5h4l1.5 2h3L14 5h6v6H4zM4 14h4l1.5 2h3l1.5-2h6v5H4z"/></svg></button></div>
+  </div>
+  <p id="estado" hidden></p><canvas id="mapa" hidden></canvas><p id="rotulo" aria-live="polite"></p>
+  <div id="grito" aria-live="polite"><b></b><p></p></div>
+  <p id="ayuda"><kbd data-t="teclas">WASD</kbd> <span data-t="ayMover">move</span>, <kbd data-t="espacio">Space</kbd> <span id="ayuda-accion">kick</span>, <kbd>E</kbd> <span data-t="ayPoder">power-up</span>, <kbd>C</kbd> <span data-t="ayCamara">camera</span></p>
+  <div class="mandos"><div id="palanca"><i></i></div><div class="botonera"><button class="mini" id="b1" hidden>1</button><button class="mini" id="b2" hidden>2</button><div class="torre"><button id="b-poder" hidden></button><button id="accion">Kick</button></div></div></div>
+</section>
+
+<dialog id="dialogo"><form method="dialog"><p id="d-texto"></p><input id="d-valor" autocomplete="off"><div class="fila" style="justify-content:flex-end"><button class="boton" value="no" formnovalidate data-t="cancelar">Cancel</button><button class="boton lleno" value="si" data-t="aceptar">OK</button></div></form></dialog>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>

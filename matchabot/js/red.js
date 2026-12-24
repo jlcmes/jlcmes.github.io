@@ -18,7 +18,7 @@ class Mqtt {
     const ws = this.ws; ws.binaryType = 'arraybuffer'; let resto = new Uint8Array(0);
     const corta = setTimeout(() => ws.readyState !== 1 && ws.close(), 8000);
     ws.onopen = () => { clearTimeout(corta); this.envia(0x10, [0, 4, 77, 81, 84, 84, 4, this.llave ? 194 : 2, 0, 40, ...this.txt('mb' + YO + ((Math.random() * 1e4) | 0)), ...(this.llave || []).flatMap((t) => this.txt(t))]); };
-    ws.onclose = () => { this.listo = false; clearInterval(this.late); if (!this.fin) setTimeout(() => this.abre(), 2500); };
+    ws.onclose = () => { this.listo = false; clearInterval(this.late); setTimeout(() => this.abre(), 2500); };
     ws.onmessage = (e) => {
       const n = new Uint8Array(e.data), b = new Uint8Array(resto.length + n.length); b.set(resto); b.set(n, resto.length);
       let i = 0;
@@ -58,13 +58,13 @@ const espera = (ms) => new Promise((s) => setTimeout(s, ms));
 async function porMqtt(urls) {
   const s = urls.map((u) => new Mqtt(u));
   const t0 = performance.now(), hay = () => s.findIndex((m) => m.listo);
-  while (performance.now() - t0 < 9000) {                        // el primero de la lista tiene un poco de ventaja
+  for (;;) {                                                     // no se rinde: cada servidor se reintenta solo. El primero tiene un poco de ventaja
     if (s[0].listo || (performance.now() - t0 > 1500 && hay() >= 0)) break;
     await espera(80);
   }
-  if (hay() < 0) { s.forEach((m) => { m.fin = true; m.ws?.close(); }); return null; }
   return {
     tipo: 'mqtt', codigo: () => codigo(Math.max(0, hay())),
+    vivo: () => hay() >= 0,
     lista(fn) { s.forEach((m, i) => m.oye(`${RAIZ}/lista/#`, (c, d) => { if (limpiaCodigo(c) && +c[0] === i) fn(c, d); })); },
     anuncia(c, d) { s[+c[0]]?.publica(`${RAIZ}/lista/${c}`, d); },
     async une(c, fn) {

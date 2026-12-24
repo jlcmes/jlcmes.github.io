@@ -13,7 +13,7 @@ depender de ningún servicio externo.
 | Las fotos de la tele | carpeta `img/carrusel/`, y su nombre en `contenido.js` | Nada |
 | Colores, velocidad, tamaño de la letra y robots pequeños | [`pizarra/ajustes.js`](pizarra/ajustes.js) | Nada |
 | BreakABot, el juego que esconde el robot: dificultad, textos y música | [`juego/ajustes.js`](juego/ajustes.js) | Nada |
-| MatchABot, el simulador de robots (`simulador.html`): juegos, robots, apodos y servidores | [`simulador/ajustes.js`](simulador/ajustes.js) | Nada |
+| MatchABot, el simulador de robots (`matchabot/`, en inglés, español y francés): juegos, robots, apodos y servidores | [`matchabot/ajustes.js`](matchabot/ajustes.js) | Nada |
 | La versión clásica, el CV y la barra de arriba | [`_build/contenido.py`](_build/contenido.py) | Generar |
 | Páginas sueltas: traducciones, Eyes Shield, aviso legal | carpeta `_build/paginas/` | Generar |
 
@@ -64,5 +64,5 @@ pulsa **Revert** para volver a como estaba.
 
 - [`pizarra/LEEME.md`](pizarra/LEEME.md): la clase en 3D, con ejemplos, los idiomas y cómo cambiar la letra.
 - [`juego/LEEME.md`](juego/LEEME.md): BreakABot, el minijuego.
-- [`simulador/LEEME.md`](simulador/LEEME.md): MatchABot, el simulador multijugador.
+- [`matchabot/LEEME.md`](matchabot/LEEME.md): MatchABot, el simulador multijugador.
 - [`_build/LEEME.md`](_build/LEEME.md): la versión clásica y el CV.
