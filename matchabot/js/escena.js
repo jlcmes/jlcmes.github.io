@@ -7,7 +7,7 @@ import { EQUIPOS } from '../ajustes.js';
 import { altura, cajaRedonda, crearClase, crearPista, madera, poder, trasto } from './decorado.js';
 import { traducir } from './idioma.js';
 import { TEXTOS } from '../textos.js';
-import { robot3D } from './modelos.js';
+import { robot3D, trozos } from './modelos.js';
 import { equipoDe, FONDO, gira, NPOD, talla } from './mundo.js';
 
 const T3 = traducir(TEXTOS);
@@ -38,7 +38,7 @@ export function crearEscena(lienzo, capa) {
   /* la pista del escenario que toque */
   let pista = null, ide = '';
   function monta(e) {
-    if (e.id === ide) return; ide = e.id; clave = '';
+    if (e.id === ide) return; ide = e.id; clave = ''; barre();
     if (pista) { esc.remove(pista.grupo); pista.quita(); } pista = crearPista(e); esc.add(pista.grupo);
     mesa.position.z = pista.hondo; trastos.position.z = pista.hondo + 0.01; for (const [o, sx, sy, dx, dy] of alrededor) { o.position.x = sx * (e.W + 1.4) + dx; o.position.y = sy * (e.H + 0.6) + dy; }
     for (const o of cajas) esc.remove(o); cajas = e.poderes.map(() => { const o = new T.Mesh(gPod, poder('turbo')); o.castShadow = true; o.scale.setScalar(0.8); esc.add(o); return o; });
@@ -59,7 +59,7 @@ export function crearEscena(lienzo, capa) {
       const fuego = new T.Group(); for (const s of [-1, 1]) for (const [c, r, l] of [['#ff7a1a', 0.1, 0.62], ['#ffe45c', 0.055, 0.4]]) { const o = new T.Mesh(new T.ConeGeometry(r, l, 12).rotateZ(Math.PI / 2).translate(-l / 2, 0, 0), new T.MeshBasicMaterial({ color: c, toneMapped: false })); o.position.set(-0.45, s * 0.17, 0.24); fuego.add(o); }
       const ondas = plana(aroYo, '#ff4a3a'); ondas.position.z = 0.3; k.add(fuego, ondas);
       const et = r?.et || document.createElement('span'); et.className = 'apodo'; if (!r) capa.append(et);
-      robots[i] = { g, k, fuego, ondas, T: 1, cab: 0, lad: 0, m, eq, a, yo, et, x: q.x, y: q.y, gir: q.a, cae: 0 };
+      robots[i] = { g, k, fuego, ondas, T: 1, cab: 0, lad: 0, m, eq, a, yo, et, x: q.x, y: q.y, gir: q.a, roto: r?.roto || false, nace: 1 };
     });
     while (robots.length > p.robots.length) { const r = robots.pop(); esc.remove(r.g); r.m.quita(); r.et.remove(); }
     const firma = p.e.id + p.cosas.length;
@@ -74,6 +74,39 @@ export function crearEscena(lienzo, capa) {
     pt = 2.4; papel.visible = true;
     for (let i = 0; i < NP; i++) { const a = Math.random() * 6.3, v = 1 + Math.random() * 3.4; pv[i] = { x, y, z: 0.7, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: 3.5 + Math.random() * 5, g: Math.random() * 6 }; papel.setColorAt(i, col.set(i % 3 ? EQUIPOS[eq].color : '#ffffff')); }
     papel.instanceColor.needsUpdate = true;
+  }
+
+  /* ---- en el sumo, el que se sale se rompe en trozos, con la animación de BreakABot: saltan,
+     dan vueltas y se quedan tumbados en la mesa ---- */
+  const TUMBADO = { cuerpo: [0, 0, 0], rueda: [Math.PI / 2, 0, 0.026], placa: [0, 0, 0.012], ojos: [0, -Math.PI / 2, 0.02], pata: [0, 0, 0.05] }, DURAN = 4.2;
+  let rotos = []; const suave1 = (k) => k * k * (3 - 2 * k);
+  const barre = () => { for (const q of rotos) esc.remove(q.o); rotos = []; };
+  function desmonta(e, q, T0) {
+    const pozo = e.agujeros.find((a) => Math.hypot(q.x - a.x, q.y - a.y) < a.r + 0.2), sale = pozo ? 0 : Math.atan2(q.y, q.x), c = Math.cos(q.a), s = Math.sin(q.a);
+    trozos(q.modelo).forEach((p, i) => {
+      const cuerpo = p.que === 'cuerpo', b = sale + (Math.random() - 0.5) * (pozo ? 6.3 : 3), v = cuerpo ? (e.caida ? 1.9 : 1) : 1.3 + Math.random() * 1.7;
+      p.o.scale.multiplyScalar(T0); esc.add(p.o);
+      rotos.push({ o: p.o, que: p.que, i, pozo, tam: p.talla * T0, x: q.x + (p.x * c - p.y * s) * T0, y: q.y + (p.x * s + p.y * c) * T0, z: q.z + p.z * T0, vx: Math.cos(b) * v + q.vx * 0.2, vy: Math.sin(b) * v + q.vy * 0.2, vz: (cuerpo ? 2.6 : 3.4 + Math.random() * 2) + Math.max(-1.5, q.vz * 0.3), a: q.a + p.a, w: (Math.random() - 0.5) * 14, k: 0, t: 0, suelo: false });
+    });
+    while (rotos.length > 90) esc.remove(rotos.shift().o);
+    const cl = document.createElement('span'); cl.className = 'clonc'; cl.textContent = T3.rompe[(Math.random() * T3.rompe.length) | 0]; cl.setAttribute('aria-hidden', 'true');
+    v3.set(q.x, q.y, Math.max(q.z, -0.4) + 1).project(cam); if (v3.z < 1 && Math.abs(v3.x) < 0.95 && Math.abs(v3.y) < 0.95) { cl.style.left = `${(v3.x + 1) * 50}%`; cl.style.top = `${(1 - v3.y) * 50}%`; capa.append(cl); setTimeout(() => cl.remove(), 900); }
+  }
+  function mueveRotos(e, dt) {
+    if (!rotos.length) return;
+    for (const q of rotos) {
+      q.t += dt; q.vz -= 15 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.a += q.w * dt;
+      const d = Math.hypot(q.x, q.y) || 1, alto = TUMBADO[q.que][2] * q.tam + 0.014 + (q.i % 7) * 0.006;
+      if (q.pozo) { const x = q.x - q.pozo.x, y = q.y - q.pozo.y, l = Math.hypot(x, y), m = q.pozo.r - 0.25; if (l > m && q.z < 0) { q.x = q.pozo.x + x / l * m; q.y = q.pozo.y + y / l * m; } }
+      else if (d < e.R + 0.3 && q.z < -0.05) { q.x *= (e.R + 0.3) / d; q.y *= (e.R + 0.3) / d; }      // no se mete por debajo del círculo
+      const piso = (!q.pozo && d < e.R && q.z > -0.05 ? Math.max(0, altura(e, q.x, q.y)) : pista.hondo) + alto;
+      if (q.z <= piso) { q.z = piso; q.vz = q.vz < -2.5 ? -q.vz * 0.28 : 0; q.suelo = true; const f = Math.exp(-dt * 4.2); q.vx *= f; q.vy *= f; q.w *= Math.exp(-dt * 3.4); }
+      if (q.suelo) q.k = Math.min(1, q.k + dt / 0.3);
+      const k = suave1(q.k), [rx, ry] = TUMBADO[q.que], g = q.suelo ? q.g : (q.g = q.t * 9);
+      q.o.position.set(q.x, q.y, q.z); q.o.rotation.set(rx + (1 - k) * g * (q.i % 2 ? 1 : -1), ry + (1 - k) * g * 0.6 + (q.que === 'cuerpo' ? 0.08 * k : 0), q.a, 'ZYX');
+      q.o.scale.setScalar(q.tam * lim((DURAN - q.t) / 0.4, 0.001, 1));
+    }
+    rotos = rotos.filter((q) => { if (q.t < DURAN) return true; esc.remove(q.o); return false; });
   }
 
   /* ---- cámara de pista entera: se ataca hacia arriba o hacia la derecha ---- */
@@ -111,7 +144,7 @@ export function crearEscena(lienzo, capa) {
 
   let t = 0, media = 16, cuadros = 0, tiembla = 0;
   return {
-    render, fiesta, golpe(v) { tiembla = Math.max(tiembla, v); },
+    render, fiesta, alRomper() {}, golpe(v) { tiembla = Math.max(tiembla, v); },
     get arriba() { return arriba; },
     mide() { const r = lienzo.parentElement.getBoundingClientRect(); ancho = Math.max(2, r.width); alto = Math.max(2, r.height); render.setPixelRatio(densidad); render.setSize(ancho, alto, false); cam.aspect = ancho / alto; cam.updateProjectionMatrix(); clave = ''; },
     /* p: partida; yo: mi puesto; nombres: lo que se lee encima de cada uno; modo: pista, tercera, primera o demo */
@@ -120,6 +153,8 @@ export function crearEscena(lienzo, capa) {
       let foco = modo === 'pista' ? -1 : yo >= 0 ? yo : 0; if (foco >= 0 && !p.robots[foco]?.activo) foco = -1;
       p.robots.forEach((q, i) => {
         const r = robots[i]; r.g.visible = q.activo; if (!q.activo) { r.et.hidden = true; return; }
+        const roto = p.juego === 'sumo' && (q.fuera > 0 || (e.caida && q.z < (r.roto ? -0.2 : -0.6)));
+        if (roto && !r.roto) { desmonta(e, q, r.T); this.alRomper(i); } if (r.roto && !roto) r.nace = 0; r.roto = roto; r.nace = Math.min(1, r.nace + dt * 3);      // al volver, crece
         const dx = q.x - r.x, dy = q.y - r.y, giro = gira(q.a - r.gir); r.x = q.x; r.y = q.y; r.gir = q.a;
         const c = Math.cos(q.a), s = Math.sin(q.a), av = Math.hypot(dx, dy) < 0.6 ? dx * c + dy * s : 0, kk = 1 - Math.exp(-dt * 12); r.m.mueve(av, giro, q.led, t + i);
         if (!e.plano) {                                          // se inclina con el terreno
@@ -127,12 +162,11 @@ export function crearEscena(lienzo, capa) {
           r.cab += ((g ? lim(q.vz * 0.07, -0.4, 0.4) : Math.atan2(h(0.4, 0) - h(-0.4, 0), 0.8)) - r.cab) * kk; r.lad += ((g ? 0 : Math.atan2(h(0, 0.35) - h(0, -0.35), 0.7)) - r.lad) * kk;
         } else { r.cab += ((q.aire ? 0.2 : 0) - r.cab) * kk; r.lad = 0; }
         r.k.rotation.set(r.lad, -r.cab, 0, 'YXZ'); r.T += (talla(q) - r.T) * kk;
-        r.cae = !e.caida && q.fuera > 0 ? Math.min(1, r.cae + dt * 3) : 0;
-        const d = Math.hypot(q.x, q.y) || 1, f = r.cae; r.g.position.set(q.x + (q.x / d) * f * 0.8, q.y + (q.y / d) * f * 0.8, q.z - 0.3 * f + Math.sin(f * Math.PI) * 0.25); r.g.rotation.z = q.a;
-        r.g.scale.setScalar(r.T * (e.caida && q.fuera > 0 ? 0.01 : q.fuera > 0 && q.fuera < 0.5 ? Math.max(0.01, q.fuera * 2) : 1));
-        const dentro = i === foco && modo === 'primera'; r.m.grupo.visible = !dentro; r.m.grupo.position.x = q.pega * 0.12; r.m.grupo.rotation.y = f * 0.5; r.a.visible = !f && !dentro; r.yo.visible = i === yo && !f && modo === 'pista';
+        r.g.position.set(q.x, q.y, q.z); r.g.rotation.z = q.a; r.g.scale.setScalar(r.T * Math.max(0.01, suave1(r.nace))); r.g.visible = !roto;
+        const dentro = i === foco && modo === 'primera'; r.m.grupo.visible = !dentro; r.m.grupo.position.x = q.pega * 0.12; r.a.visible = !dentro; r.yo.visible = i === yo && modo === 'pista';
         r.fuego.visible = q.turbo > 0 && !dentro; if (r.fuego.visible) r.fuego.scale.set(0.8 + Math.random() * 0.6, 1, 1); r.ondas.visible = q.iman > 0 && !dentro; if (r.ondas.visible) r.ondas.scale.setScalar(3.4 - ((t * 2.4) % 1) * 2.4);
       });
+      mueveRotos(e, dt);
       p.cosas.forEach((o, i) => {
         const g = cosas[i], b = g.userData.bola, v = Math.hypot(o.vx, o.vy); g.position.set(o.x, o.y, o.z + (b || 0));
         if (b) { if (v > 0.02) g.quaternion.premultiply(qt.setFromAxisAngle(v3.set(-o.vy / v, o.vx / v, 0), (v * dt) / b)); }
@@ -143,7 +177,7 @@ export function crearEscena(lienzo, capa) {
 
       if (foco >= 0) {
         const q = p.robots[foco]; alumbra(q.x, q.y, 17);
-        if (e.caida && (q.fuera > 0 || q.z < -0.2)) { sig = null; cam.position.set(q.x * 0.5, q.y * 0.5, 3.4); cam.lookAt(q.x * 1.02, q.y * 1.02, Math.max(q.z, -2.5)); }      // se cae: se le ve desde el borde
+        if (robots[foco].roto || (e.caida && q.z < -0.2)) { sig = null; const c = e.caida ? 0.5 : 0.2; cam.position.set(q.x * c, q.y * c, e.caida ? 3.4 : 3.8); cam.lookAt(q.x * 1.02, q.y * 1.02, Math.max(q.z, -2.5)); }      // se cae: se le ve desde el borde
         else persigue(e, q, robots[foco], modo, dt, t);
       }
       else {
@@ -152,7 +186,7 @@ export function crearEscena(lienzo, capa) {
       }
       tiembla = Math.max(0, tiembla - dt * 2.5); cam.position.x += Math.sin(t * 70) * tiembla * 0.08; cam.position.y += Math.cos(t * 61) * tiembla * 0.08; cam.updateMatrixWorld();
       p.robots.forEach((q, i) => {
-        const r = robots[i], et = r.et, n = nombres[i]; let ver = q.activo && n && !r.cae && !(q.fuera > 0) && !(foco >= 0 && i === yo);
+        const r = robots[i], et = r.et, n = nombres[i]; let ver = q.activo && n && !r.roto && !(foco >= 0 && i === yo);
         if (ver) { v3.set(q.x, q.y, q.z + 1.05 * r.T); const l = v3.distanceTo(cam.position); v3.project(cam); ver = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05 && (foco < 0 || l < 26); }
         et.hidden = !ver; if (!ver) return;
         if (et.textContent !== n) et.textContent = n; et.classList.toggle('yo', i === yo); const m = n.length * 3.7 + 10; et.style.transform = `translate(${lim((v3.x + 1) / 2 * ancho, m, ancho - m).toFixed(1)}px, ${((1 - v3.y) / 2 * alto).toFixed(1)}px) translate(-50%, -100%)`;

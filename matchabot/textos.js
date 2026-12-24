@@ -51,6 +51,7 @@ export const TEXTOS = {
   otroPrimero: { es: 'Primero, {0}. Tú, el {1}', en: 'Winner: {0}. You came {1}', fr: 'Premier : {0}. Vous : {1}' }, unBot: { es: 'un bot', en: 'a bot', fr: 'un bot' },
   tanteo: { es: '{0} a {1}', en: '{0} to {1}', fr: '{0} à {1}' }, vuelta: { es: 'Vuelta {0} de {1}', en: 'Lap {0} of {1}', fr: 'Tour {0} sur {1}' },
   puesto: { es: ['1.º', '2.º', '3.º', '4.º', '5.º', '6.º', '7.º', '8.º'], en: ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'], fr: ['1er', '2e', '3e', '4e', '5e', '6e', '7e', '8e'] },
+  rompe: { es: ['¡Clonc!', '¡Clac!', '¡Plop!', '¡Boing!'], en: ['Clonk!', 'Clack!', 'Plop!', 'Boing!'], fr: ['Clonc !', 'Clac !', 'Plop !', 'Boing !'] },
   meta: { es: 'META', en: 'FINISH', fr: 'ARRIVÉE' }, notaLimpio: { es: 'Juego limpio', en: 'Fair play', fr: 'Fair-play' }, notaSensores: { es: 'Lee tus sensores', en: 'Read your sensors', fr: 'Lis tes capteurs' },
   sin3d: { es: 'Este navegador no puede dibujar en 3D. Prueba con otro, o activa la aceleración por hardware en sus ajustes.', en: 'This browser can’t draw in 3D. Try another one, or turn on hardware acceleration in its settings.', fr: 'Ce navigateur ne peut pas afficher la 3D. Essayez-en un autre, ou activez l’accélération matérielle dans ses réglages.' },
 

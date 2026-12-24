@@ -86,6 +86,8 @@ form.fila input::placeholder { font-weight: 400; letter-spacing: 0; text-transfo
 #lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #nombres { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .apodo { position: absolute; left: 0; top: 0; padding: 1px 8px; border-radius: 99px; background: rgba(22, 24, 27, .8); color: #fff; font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.clonc { position: absolute; transform: translate(-50%, -100%) rotate(-6deg); color: #fff; font-size: 1.7rem; font-weight: 700; white-space: nowrap; pointer-events: none; -webkit-text-stroke: 6px #16181b; paint-order: stroke fill; animation: clonc .9s ease-out both; }
+@keyframes clonc { 0% { transform: translate(-50%, -60%) rotate(-14deg) scale(.3); } 18% { transform: translate(-50%, -100%) rotate(-6deg) scale(1.15); } 70% { opacity: 1; } 100% { transform: translate(-50%, -150%) rotate(-4deg); opacity: 0; } }
 .apodo.yo { background: #fff; color: var(--tinta); font-weight: 700; }
 .hud { position: absolute; inset: max(.5rem, env(safe-area-inset-top)) .5rem auto; display: flex; justify-content: space-between; align-items: start; gap: .4rem; pointer-events: none; }
 .hud > * { pointer-events: auto; } .hud .grupo { display: flex; gap: .4rem; }

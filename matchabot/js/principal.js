@@ -39,6 +39,16 @@ function golpe(f0 = 320, f1 = 80) {
   if (mudo) return;
   try { const c = sonido(), o = c.createOscillator(), g = c.createGain(), a = c.currentTime; o.type = 'triangle'; o.frequency.setValueAtTime(f0, a); o.frequency.exponentialRampToValueAtTime(f1, a + 0.12); g.gain.setValueAtTime(0.25 * SONIDO.efectos, a); g.gain.exponentialRampToValueAtTime(0.001, a + 0.14); o.connect(g).connect(c.destination); o.start(a); o.stop(a + 0.15); } catch { /* sin sonido se juega igual */ }
 }
+/* el ruido de desmontarse, el mismo de BreakABot */
+function crujido() {
+  if (mudo) return;
+  try {
+    const c = sonido(), t = c.currentTime, v = SONIDO.efectos, une = (o, g0, d) => { const g = c.createGain(); g.gain.setValueAtTime(g0 * v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(g).connect(c.destination); };
+    const b = c.createBuffer(1, c.sampleRate * 0.35, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(120, t + 0.32); s.connect(f); une(f, 0.42, 0.32); s.start(t); s.stop(t + 0.34);
+    const o = c.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.26); une(o, 0.09, 0.26); o.start(t); o.stop(t + 0.28);
+  } catch { /* sin sonido se juega igual */ }
+}
 
 /* ---- la primera pantalla ---- */
 const DIBUJO = {
@@ -255,6 +265,7 @@ try { escena = crearEscena($('lienzo'), $('nombres')); } catch (e) {          //
   $('juego').append(crea('p', T.sin3d, 'sin3d'));
 }
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+escena.alRomper = (i) => { if (sala) { crujido(); if (i === sala.plaza) escena.golpe(0.7); } };
 new ResizeObserver(() => escena.mide()).observe($('juego')); escena.mide();
 let ult = 0, antes = {}, acum = 0, lento = 0;
 const reloj = (v) => { const s = Math.ceil(v); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; }, pon = (id, v) => { const e = typeof id === 'string' ? $(id) : id; if (e.textContent !== String(v)) e.textContent = v; };
