@@ -235,7 +235,12 @@ const LECT = [['Ultrasonido', (p, i) => `${ultrasonido(p, i)} cm`], ['Suelo', co
 const casillas = LECT.map(([n]) => { const d = crea('div'), v = crea('dd'); d.append(crea('dt', n), v); $('lecturas').append(d); return v; });
 
 /* ---- el bucle ---- */
-const escena = crearEscena($('lienzo'), $('nombres')), quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let escena;
+try { escena = crearEscena($('lienzo'), $('nombres')); } catch (e) {          // sin WebGL no hay pista en 3D: se avisa y lo demás sigue en pie
+  console.error(e); escena = { arriba: Math.PI / 2, mide() {}, dibuja() {}, fiesta() {}, golpe() {} };
+  $('juego').append(crea('p', 'Este navegador no puede dibujar en 3D. Prueba con otro, o activa la aceleración por hardware en sus ajustes.', 'sin3d'));
+}
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 new ResizeObserver(() => escena.mide()).observe($('juego')); escena.mide();
 let ult = 0, antes = {}, acum = 0, lento = 0;
 const reloj = (t) => { const s = Math.ceil(t); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; }, pon = (id, t) => { const e = typeof id === 'string' ? $(id) : id; if (e.textContent !== String(t)) e.textContent = t; };
