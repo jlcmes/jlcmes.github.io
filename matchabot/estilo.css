@@ -1,6 +1,7 @@
 /* MatchABot. Los colores salen de la clase: pizarra, marco verde, notas adhesivas y tintas */
 @font-face { font-family: "Roboto"; src: url("../assets/fonts/Roboto-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { color-scheme: light; --pizarra: #f7f8f6; --tinta: #16181b; --suave: #535a56; --marco: #2c463a; --verde: #0b6a55; --raya: #cfd5cd; --azul: #2f6fd6; --amarillo: #f2bd1d; --mesa: #d8a76f; }
+/* only light: que el modo noche del navegador no cambie los colores */
+:root { color-scheme: only light; --pizarra: #f7f8f6; --tinta: #16181b; --suave: #535a56; --marco: #2c463a; --verde: #0b6a55; --raya: #cfd5cd; --azul: #2f6fd6; --amarillo: #f2bd1d; --mesa: #d8a76f; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }

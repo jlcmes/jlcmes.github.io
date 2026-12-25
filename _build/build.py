@@ -112,11 +112,16 @@ def cabecera_html(lang, pagina, titulo, descripcion):
     alternos = "\n".join(f'  <link rel="alternate" hreflang="{l}" href="{absoluta(l)}">' for l in IDIOMAS)
     alternos += f'\n  <link rel="alternate" hreflang="x-default" href="{absoluta("es")}">'
     canonical = absoluta(lang)
+    # La web ya trae sus colores para el modo oscuro. Decirlo evita que el modo noche de Brave y
+    # otros navegadores la oscurezca por su cuenta y deje letras negras sobre negro. El CV es una
+    # hoja blanca, sin versión oscura, y ahí sí se les deja
+    colores = "light" if pagina == "cv.html" else "light dark"
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{colores}">
   <title>{e(titulo)}</title>
   <meta name="description" content="{e(descripcion)}">
   <meta name="author" content="{e(NOMBRE)}">
