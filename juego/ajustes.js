@@ -41,9 +41,9 @@ export const ENEMIGOS = {
 export const OLEADAS = {
   primera: 5, suma: 1.3, maximo: 15,             // robots de cada oleada
   aLaVez: [2, 9],                                // a la vez en la pizarra: al principio y como mucho
-  vida: 0.7,                                     // cuánta vida más en cada oleada (0.7 = un 70 %)
+  vida: 1,                                       // cuánta vida más en cada oleada (1 = un 100 %, 0.5 = un 50 %)
   talla: 0.05, tallaTope: 1.6,
-  rapidez: 0.08, rapidezTope: 2.35,
+  rapidez: 0.12, rapidezTope: 2.7,               // un 12 % más rápidos en cada oleada, hasta 2,7 veces
   golpe: 0.08,
   jefeCada: 5,
   descanso: 3,
