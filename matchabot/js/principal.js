@@ -27,7 +27,7 @@ const crea = (tag, texto, clase) => { const e = document.createElement(tag); if 
 
 const yo = { nom: guarda.lee('apodo', null) || nuevoApodo(), modelo: guarda.lee('modelo', 'coche') };
 if (!ROBOTS[yo.modelo]) yo.modelo = 'coche'; guarda.pon('apodo', yo.nom);
-let juego = guarda.lee('juego', 'futbol'), red = null, sala = null, mudo = guarda.lee('mudo', false), mando = guarda.lee('mando', 'directo'), demo = null;
+let practica = guarda.lee('practica', false) === true, juego = guarda.lee('juego', 'futbol'), red = null, sala = null, mudo = guarda.lee('mudo', false), mando = guarda.lee('mando', 'directo'), demo = null;
 if (!JUEGOS[juego]) juego = 'futbol';
 let esce = guarda.lee('escenario', 1), camara = guarda.lee('camara', ''), piEsc = '';     // camara vacía: la que mejor vaya con el escenario
 let conMusica = guarda.lee('musica', true);
@@ -66,6 +66,11 @@ function pintaJuegos() {
   if (!ESCENARIOS[juego][esce]) esce = 0;
   $('escenarios').replaceChildren(...ESCENARIOS[juego].map((E, i) => { const b = crea('button', E.nombre); b.setAttribute('aria-pressed', i === esce); b.onclick = () => { esce = i; guarda.pon('escenario', i); pintaJuegos(); nuevaDemo(); }; return b; })); $('esc-nota').textContent = ESCENARIOS[juego][esce].nota;
 }
+/* partida o práctica: vale para cualquier juego */
+function pintaModo() {
+  $('modos').replaceChildren(...[false, true].map((k) => { const b = crea('button', k ? T.practica : T.modoPartida); b.setAttribute('aria-pressed', k === practica); b.onclick = () => { practica = k; guarda.pon('practica', k); pintaModo(); }; return b; }));
+  $('modo-nota').textContent = practica ? T.modoPracticaNota : T.modoPartidaNota; $('solo').textContent = practica ? T.practicarSolo : T.practicar;
+}
 function nuevaDemo() { demo = crearPartida(juego, 3, 90, esce); const m = Object.keys(ROBOTS); demo.robots.forEach((q, i) => { q.modelo = m[(i * 2 + 1) % m.length]; }); empieza(demo); demo.cuenta = 0.4; }
 const avisa = (v) => { $('aviso').hidden = !v; $('aviso').textContent = v || ''; if (v) $('aviso').scrollIntoView({ block: 'nearest' }); };
 
@@ -73,16 +78,16 @@ const vistas = new Map();
 function pintaLista() {
   const ya = performance.now(); for (const [c, v] of vistas) if (ya - v.t > 6500) vistas.delete(c);
   const l = [...vistas].filter(([, v]) => v.hum < 2 * v.n).sort((a, b) => a[1].fase - b[1].fase);
-  const firma = JSON.stringify(l.map(([c, v]) => [c, v.j, v.esc, v.n, v.hum, v.fase])); if (firma !== pintaLista.f) {
+  const firma = JSON.stringify(l.map(([c, v]) => [c, v.j, v.esc, v.n, v.hum, v.fase, v.prac])); if (firma !== pintaLista.f) {
     pintaLista.f = firma;
-    $('partidas').replaceChildren(...l.map(([c, v]) => { const li = crea('li'), b = crea('button'), i = crea('i'), d = crea('span'), J = JUEGOS[v.j]; i.style.setProperty('--c', J.color); d.append(crea('b', `${J.nombre}, ${t('contra', v.n)}`), crea('small', `${ESCENARIOS[v.j][v.esc].nombre} · ${apodo(v.nom)}${v.fase ? ` · ${T.empezada}` : ''}`)); b.append(i, d, crea('em', `${v.hum}/${2 * v.n}`)); b.onclick = () => entra(c); li.append(b); return li; }));
+    $('partidas').replaceChildren(...l.map(([c, v]) => { const li = crea('li'), b = crea('button'), i = crea('i'), d = crea('span'), J = JUEGOS[v.j]; i.style.setProperty('--c', J.color); d.append(crea('b', `${J.nombre}, ${v.prac ? T.practica.toLowerCase() : t('contra', v.n)}`), crea('small', `${ESCENARIOS[v.j][v.esc].nombre} · ${apodo(v.nom)}${v.fase ? ` · ${T.empezada}` : ''}`)); b.append(i, d, crea('em', `${v.hum}/${2 * v.n}`)); b.onclick = () => entra(c); li.append(b); return li; }));
   }
   $('sin-partidas').hidden = l.length > 0;
   $('sin-partidas').textContent = red?.tipo === 'local' || (red?.vivo && !red.vivo()) || (!red && performance.now() > 14000) ? T.sinRed : red ? T.ninguna : T.conectando;
 }
 const listo = conecta().then((r) => {
   red = r; pintaLista();
-  red.lista((c, d) => { const e = (v, a, b) => Number.isInteger(v) && v >= a && v <= b; if (!Array.isArray(d) || !e(d[0], 0, 3) || !e(d[1], 1, 4) || !e(d[2], 0, 8) || !Array.isArray(d[4]) || !e(d[4][0], 0, 15) || !e(d[4][1], 0, 15) || !e(d[4][2], 0, 99) || vistas.size > 60) return; vistas.set(c, { t: performance.now(), j: NJUE[d[0]], n: d[1], hum: d[2], fase: d[3] ? 1 : 0, nom: d[4], esc: ESCENARIOS[NJUE[d[0]]][d[5]] ? d[5] : 0 }); if (!sala) pintaLista(); });
+  red.lista((c, d) => { const e = (v, a, b) => Number.isInteger(v) && v >= a && v <= b; if (!Array.isArray(d) || !e(d[0], 0, 3) || !e(d[1], 1, 4) || !e(d[2], 0, 8) || !Array.isArray(d[4]) || !e(d[4][0], 0, 15) || !e(d[4][1], 0, 15) || !e(d[4][2], 0, 99) || vistas.size > 60) return; vistas.set(c, { t: performance.now(), j: NJUE[d[0]], n: d[1], hum: d[2], prac: d[6] === 1, fase: d[3] ? 1 : 0, nom: d[4], esc: ESCENARIOS[NJUE[d[0]]][d[5]] ? d[5] : 0 }); if (!sala) pintaLista(); });
   return r;
 });
 setInterval(() => { if (!sala) pintaLista(); }, 1000);
@@ -97,7 +102,7 @@ async function abreSala(codigo, conf, solo) {
     avisa(''); sala = s; faseVista = ''; s.alCambiar = pintaSala; vista('sala'); pintaSala(); $('panel').scrollTop = 0;
   } finally { ocupado = false; }
 }
-const nueva = (pub, solo) => abreSala(null, { juego, esc: esce, n: PARTIDA.porEquipo, min: PARTIDA.minutos, bots: true, pub }, solo);
+const nueva = (pub, solo) => abreSala(null, { juego, esc: esce, n: PARTIDA.porEquipo, min: PARTIDA.minutos, bots: true, pub, prac: practica }, solo);
 const entra = (c) => abreSala(c, null);
 $('crea-codigo').onclick = () => nueva(false); $('crea-lista').onclick = () => nueva(true); $('solo').onclick = () => nueva(false, true);
 $('entrar').onsubmit = (e) => { e.preventDefault(); const c = limpiaCodigo($('pon-codigo').value); if (c) entra(c); else avisa(T.malCodigo); };
@@ -110,7 +115,7 @@ const panelDe = (v) => (v === 'partido' || (v === 'sala' && (plegado ?? apaisado
 function ponPanel(q) { cuerpo.dataset.panel = q; $('b-bloques').setAttribute('aria-pressed', q === 'bloques'); $('b-ajustes').setAttribute('aria-pressed', q === 'sala'); }
 function vista(v) { cuerpo.dataset.vista = v; $('inicio').hidden = v !== 'inicio'; $('sala').hidden = v === 'inicio'; if (v === 'inicio') plegado = null; if (cuerpo.dataset.panel !== 'bloques' || v === 'inicio') ponPanel(panelDe(v)); }
 apaisado.addEventListener('change', () => { if (cuerpo.dataset.vista === 'sala' && cuerpo.dataset.panel !== 'bloques') ponPanel(panelDe('sala')); });
-$('b-ajustes').onclick = () => { if (cuerpo.dataset.panel === 'bloques') editor?.cierra(); plegado = cuerpo.dataset.panel === 'sala'; ponPanel(panelDe('sala')); };
+$('b-ajustes').onclick = () => { if (cuerpo.dataset.panel === 'bloques') editor?.cierra(); if (cuerpo.dataset.vista === 'partido') { plegado = false; sala.reune(); ponPanel('sala'); return; } plegado = cuerpo.dataset.panel === 'sala'; ponPanel(panelDe('sala')); };
 let faseVista = '';
 function pintaSala() {
   if (!sala?.p) return;
@@ -123,27 +128,27 @@ function pintaSala() {
     if (fase === 'fin') { silencia(); canta('fin'); }
     if (fase === 'cuenta') otra();
   }
-  $('codigo').textContent = sala.solo ? T.practica : sala.codigo; $('que-codigo').textContent = sala.solo ? T.aSolas : conf.pub ? T.codigoLista : T.codigoPasa; $('copiar').hidden = $('b-codigo').hidden = !!sala.solo; if (!$('b-codigo').classList.contains('hecho')) $('b-codigo').textContent = sala.codigo;
-  $('sala-juego').textContent = `${J.nombre}, ${t('contra', conf.n)}`; $('sala-lema').textContent = `${ESCENARIOS[conf.juego][conf.esc].nombre}. ${J.lema}.`;
+  $('codigo').textContent = sala.solo ? T.solo : sala.codigo; $('que-codigo').textContent = sala.solo ? (conf.prac ? T.modoPracticaNota : T.modoPartidaNota) : conf.pub ? T.codigoLista : T.codigoPasa; $('copiar').hidden = $('b-codigo').hidden = !!sala.solo; if (!$('b-codigo').classList.contains('hecho')) $('b-codigo').textContent = sala.codigo;
+  $('sala-juego').textContent = `${J.nombre}, ${conf.prac ? T.practica.toLowerCase() : t('contra', conf.n)}`; $('sala-lema').textContent = `${ESCENARIOS[conf.juego][conf.esc].nombre}. ${J.lema}.`;
   if (piEsc !== conf.juego) { piEsc = conf.juego; $('a-esc').replaceChildren(...ESCENARIOS[conf.juego].map((E, i) => new Option(E.nombre, i))); } $('a-esc').value = conf.esc; pintaCamara(); pintaMapa();
   $('accion').textContent = J.accion; $('ayuda-accion').textContent = J.accion.toLowerCase();
   const mia = sala.plaza;
   $('equipos').replaceChildren(...[0, 1].map((e) => {
     const d = crea('div', undefined, 'equipo'), ul = crea('ul'); d.style.setProperty('--e', EQUIPOS[e].color); d.append(crea('h3', EQUIPOS[e].nombre), ul);
     const suyos = plazas.slice(e * conf.n, (e + 1) * conf.n);
-    suyos.forEach((q, i) => ul.append(crea('li', q.id ? apodo(q.nom || [0, 0, 0]) + (e * conf.n + i === mia ? ` ${T.tuEnLista}` : '') : conf.bots ? T.bot : T.libre, q.id ? (e * conf.n + i === mia ? 'yo' : '') : 'bot')));
+    suyos.forEach((q, i) => ul.append(crea('li', q.id ? apodo(q.nom || [0, 0, 0]) + (e * conf.n + i === mia ? ` ${T.tuEnLista}` : '') : sala.conBots ? T.bot : T.libre, q.id ? (e * conf.n + i === mia ? 'yo' : '') : 'bot')));
     if (mia >= 0 && equipoDe(p, mia) !== e && suyos.some((q) => !q.id)) { const b = crea('button', T.pasar, 'enlace'); b.onclick = () => sala.yoCambio({ equipo: e }); d.append(b); }
     return d;
   }));
   $('mi-apodo').textContent = apodo(yo.nom);
   $('robots').replaceChildren(...Object.entries(ROBOTS).map(([k, r]) => { const b = crea('button'); b.append(crea('span', r.nombre), crea('small', r.nota)); b.setAttribute('aria-pressed', k === yo.modelo); b.onclick = () => { yo.modelo = k; guarda.pon('modelo', k); sala.yoCambio({ modelo: k }); pintaSala(); }; return b; }));
-  $('ajustes').hidden = !manda; $('a-juego').value = conf.juego; $('a-n').value = conf.n; $('a-min').value = conf.min; $('a-bots').checked = conf.bots;
-  for (const b of [$('empezar'), $('b-empezar')]) { b.disabled = !manda; b.textContent = manda ? T.empezar : T.esperaAnfitrion; }
+  $('ajustes').hidden = !manda; $('a-juego').value = conf.juego; $('a-n').value = conf.n; $('a-min').value = conf.min; $('a-bots').checked = conf.bots; $('a-modo').value = +!!conf.prac; $('a-bots').parentNode.hidden = $('a-min').parentNode.hidden = !!conf.prac; cuerpo.toggleAttribute('data-practica', !!conf.prac && manda);
+  for (const b of [$('empezar'), $('b-empezar')]) { b.disabled = !manda; b.textContent = manda ? (conf.prac ? T.empezarPractica : T.empezar) : T.esperaAnfitrion; }
   ponEjemplos();
 }
 $('a-juego').append(...NJUE.map((k) => new Option(JUEGOS[k].nombre, k))); for (const e of $('a-n').options) e.textContent = t('contra', e.value); $('a-min').append(...PARTIDA.opcionesMinutos.map((m) => new Option(`${m} min`, m)));
 $('a-juego').onchange = (e) => { sala.cambia({ juego: e.target.value, esc: ESCENARIOS[e.target.value][sala.conf.esc] ? sala.conf.esc : 0 }); }; $('a-esc').onchange = (e) => sala.cambia({ esc: +e.target.value }); $('a-n').onchange = (e) => { const n = +e.target.value; if (sala.humanos() > 2 * n) { pregunta(T.muchos, null); e.target.value = sala.conf.n; return; } sala.cambia({ n }); };
-$('a-min').onchange = (e) => sala.cambia({ min: +e.target.value }); $('a-bots').onchange = (e) => sala.cambia({ bots: e.target.checked });
+$('a-min').onchange = (e) => sala.cambia({ min: +e.target.value }); $('a-bots').onchange = (e) => sala.cambia({ bots: e.target.checked }); $('a-modo').onchange = (e) => sala.cambia({ prac: e.target.value === '1' });
 $('a-mando').value = mando; $('a-mando').onchange = (e) => { mando = e.target.value; guarda.pon('mando', mando); };
 $('otro-apodo').onclick = () => { yo.nom = nuevoApodo(); guarda.pon('apodo', yo.nom); sala.yoCambio({ nom: yo.nom }); pintaSala(); };
 $('empezar').onclick = $('b-empezar').onclick = () => { sonido(); sala.empieza(); };
@@ -310,14 +315,14 @@ function cuadro(ahora) {
   lento += dt; if (corriendo && lento >= 1 / 30) { inter.paso(lento); lento = 0; } else if (!corriendo) lento = 0;
   const m = manos() || (corriendo ? motor : [0, 0]); sala.l = m[0]; sala.r = m[1];
   sala.avanza(dt); novedades(sala.p);
-  if (p.fase !== 'juega') apura = false; else apura ||= p.t < SONIDO.final || (p.juego === 'carrera' && p.robots.some((q, i) => q.activo && (i === sala.plaza || sala.plaza < 0) && q.prog >= VUELTAS - 1));      // últimos segundos, o mi última vuelta
+  if (p.fase !== 'juega') apura = false; else apura ||= !p.libre && (p.t < SONIDO.final || (p.juego === 'carrera' && p.robots.some((q, i) => q.activo && (i === sala.plaza || sala.plaza < 0) && q.prog >= VUELTAS - 1)));      // últimos segundos, o mi última vuelta
   musica(conMusica && !mudo && p.fase !== 'fin' && p.juego, apura);
   escena.dibuja(dt, sala.p, sala.plaza, sala.plazas.map((q, i) => (i === sala.plaza ? T.tu : q.id && q.nom ? apodo(q.nom) : '')), camaraAhora());
   const me = sala.mio, pw = me?.pw ? NPOD[me.pw] : '';
   if ($('b-poder').dataset.k !== pw) { const b = $('b-poder'); b.dataset.k = pw; b.hidden = !pw; if (pw) { b.style.setProperty('--c', PODERES[pw].color); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[pw]}"/></svg>`; b.append(crea('span', PODERES[pw].nombre)); } }
-  const vivo = me && p.fase !== 'espera', est = !vivo ? '' : [p.juego === 'carrera' ? `${T.puesto[puesto(p, sala.plaza) - 1]} · ${t('vuelta', Math.min(VUELTAS, Math.max(1, Math.floor(me.prog) + 1)), VUELTAS)}` : '', camaraAhora() === 'primera' ? `${T.ultrasonido} ${ultrasonido(p, sala.plaza)} cm` : ''].filter(Boolean).join(' · '); pon('estado', est); $('estado').hidden = !est;
+  const vivo = me && p.fase !== 'espera', est = !vivo ? '' : [p.juego === 'carrera' ? `${T.puesto[puesto(p, sala.plaza) - 1]} · ${p.libre ? t('vueltaLibre', Math.max(1, Math.floor(me.prog) + 1)) : t('vuelta', Math.min(VUELTAS, Math.max(1, Math.floor(me.prog) + 1)), VUELTAS)}` : '', camaraAhora() === 'primera' ? `${T.ultrasonido} ${ultrasonido(p, sala.plaza)} cm` : ''].filter(Boolean).join(' · '); pon('estado', est); $('estado').hidden = !est;
   dibujaMapa(p);
-  pon('p0', p.puntos[0]); pon('p1', p.puntos[1]); pon('reloj', reloj(p.t));
+  pon('p0', p.puntos[0]); pon('p1', p.puntos[1]); pon('reloj', p.libre ? '∞' : reloj(p.t));
   if (cuerpo.dataset.panel === 'bloques') { cuadro.k = (cuadro.k || 0) + 1; if (cuadro.k % 6 === 0) { casillas.forEach((e, i) => pon(e, me ? LECT[i][1](p, sala.plaza) : '–')); if (editor) editor.brilla(corriendo ? inter.recientes() : new Set()); } }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { teclas.clear(); silencia(); if (sala) { sala.l = sala.r = 0; sala.seEsconde(); } } });
@@ -329,7 +334,7 @@ document.title = TITULO; $('titulo').setAttribute('aria-label', TITULO);
   const { trazos, w } = escribir(TITULO, { tam: 100, grosor: 1.7 }), d = trazos.map((t) => 'M' + t.p.map((v, i) => (i % 2 ? -v : v).toFixed(1)).join(' ')).join('');
   $('titulo').innerHTML = `<svg viewBox="-8 4 ${(w + 16).toFixed(0)} 88" aria-hidden="true"><path d="${d}" fill="none" stroke="#16181b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
-pintaJuegos(); nuevaDemo(); pintaLista(); if (programa) cargaPrograma(programa);
+pintaJuegos(); pintaModo(); nuevaDemo(); pintaLista(); if (programa) cargaPrograma(programa);
 requestAnimationFrame(cuadro);
 /* un enlace con #room-1KRTB entra directamente */
 { const c = limpiaCodigo(location.hash.replace(/^#(room|sala)-/, '')); if (c && /^#(room|sala)-/.test(location.hash)) entra(c); }

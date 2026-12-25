@@ -16,7 +16,7 @@ export const nuevoApodo = () => [(Math.random() * APODOS[0].length) | 0, (Math.r
 const MODBOT = ['mbot', 'coche', 'micro', 'arana', 'r841', 'mbot', 'coche', 'micro'];
 
 export class Sala {
-  /* conf: { juego, n, min, bots, pub }. yo: { nom, modelo } */
+  /* conf: { juego, n, min, bots, pub, prac }. prac: práctica, sin bots, sin reloj y sin final. yo: { nom, modelo } */
   constructor(red, codigo, yo, conf) {
     Object.assign(this, { red, codigo, yo, conf, manda: !!conf, mandato: conf ? 1 : 0, anf: conf ? YO : null, equipo: -1, gente: new Map(), plazas: [], visto: performance.now(), rtt: 90, historia: [], resto: 0, foto: 0, sucesos: [] });
     this.alCambiar = () => {}; this.ch = 0; this.us = 0; this.l = this.r = 0; this.led = 0; this.mandado = 0;
@@ -33,6 +33,7 @@ export class Sala {
   otros() { return this.plazas.filter((q) => q.id && q.id !== YO).map((q) => q.id).sort(); }
   get plaza() { return this.plazas.findIndex((q) => q.id === YO); }
   get mio() { return this.p?.robots[this.plaza]; }
+  get conBots() { return this.conf.bots && !this.conf.prac; }
   humanos() { return this.plazas.filter((q) => q.id).length; }
 
   /* ---- lo que decide el anfitrión ---- */
@@ -52,15 +53,17 @@ export class Sala {
     Object.assign(this.plazas[i], { id, nom: q.nom, modelo: q.modelo }); return true;
   }
   levanta(id) { const i = this.plazas.findIndex((q) => q.id === id); if (i >= 0) { this.plazas[i].id = null; const r = this.p.robots[i]; r.l = r.r = 0; } }
-  viste() { this.plazas.forEach((q, i) => { const r = this.p.robots[i]; r.modelo = q.modelo; r.activo = !!q.id || this.conf.bots; }); this.alCambiar(); }
+  viste() { this.plazas.forEach((q, i) => { const r = this.p.robots[i]; r.modelo = q.modelo; r.activo = !!q.id || this.conBots; }); this.p.libre = !!this.conf.prac; this.alCambiar(); }
   cambia(c) { if (!this.manda) return; Object.assign(this.conf, c); if ('juego' in c || 'n' in c || 'min' in c || 'esc' in c) this.monta(); else this.viste(); this.cuenta(); }
   empieza() { if (this.manda && (this.p.fase === 'espera' || this.p.fase === 'fin')) { empieza(this.p); this.p.robots.forEach((q) => { q.hecho = q.ch; }); this.fotografia(); this.alCambiar(); } }
+  /* en la práctica, que no se acaba sola, el anfitrión vuelve a la sala cuando quiere */
+  reune() { if (this.manda && this.p.fase !== 'espera') { this.p.fase = 'espera'; this.p.puntos = [0, 0]; coloca(this.p); this.fotografia(); this.alCambiar(); } }
   /* la ficha de la sala */
   cuenta() {
     if (!this.manda || !this.canal) return;
     const c = this.conf;
-    this.canal.manda('sala', [this.mandato, NJUE.indexOf(c.juego), c.n, c.min, +c.bots, +c.pub, this.plazas.map((q) => [q.id || 0, q.nom || 0, NMOD.indexOf(q.modelo)]), c.esc]);
-    if (c.pub) this.red.anuncia(this.codigo, [NJUE.indexOf(c.juego), c.n, this.humanos(), this.p.fase === 'espera' ? 0 : 1, this.yo.nom, c.esc]);
+    this.canal.manda('sala', [this.mandato, NJUE.indexOf(c.juego), c.n, c.min, +c.bots, +c.pub, this.plazas.map((q) => [q.id || 0, q.nom || 0, NMOD.indexOf(q.modelo)]), c.esc, c.prac ? 1 : 0]);
+    if (c.pub) this.red.anuncia(this.codigo, [NJUE.indexOf(c.juego), c.n, this.humanos(), this.p.fase === 'espera' ? 0 : 1, this.yo.nom, c.esc, c.prac ? 1 : 0]);
   }
   fotografia() { this.canal?.manda('e', [this.mandato, ...empaqueta(this.p, this.plazas.map((q) => (q.id && this.gente.get(q.id)?.eco) || 0))]); }
 
@@ -115,7 +118,7 @@ export class Sala {
     } else if (k === 'cede') { if (d === YO && id === this.anf) this.hereda(); }
     else if (k === 'sala' && Array.isArray(d) && Array.isArray(d[6])) {
       const man = ent(d[0], 1, 1e6, 1); const visto = this.visto; if (!this.sigue(man, id)) return; if (this.p) this.visto = visto;      // la ficha llega aunque el anfitrión tenga el juego parado: solo cuentan las fotos
-      const c = { juego: NJUE[ent(d[1], 0, NJUE.length - 1, 0)], n: ent(d[2], 1, 4, 3), min: ent(d[3], 1, 10, 3), bots: !!d[4], pub: !!d[5] }; c.esc = ent(d[7], 0, ESCENARIOS[c.juego].length - 1, 0);
+      const c = { juego: NJUE[ent(d[1], 0, NJUE.length - 1, 0)], n: ent(d[2], 1, 4, 3), min: ent(d[3], 1, 10, 3), bots: !!d[4], pub: !!d[5], prac: d[8] === 1 }; c.esc = ent(d[7], 0, ESCENARIOS[c.juego].length - 1, 0);
       if (d[6].length !== 2 * c.n) return;
       const nueva = !this.p || !this.conf || c.juego !== this.conf.juego || c.n !== this.conf.n || c.min !== this.conf.min || c.esc !== this.conf.esc;
       this.conf = c; this.plazas = d[6].map((q) => ({ id: typeof q[0] === 'string' ? q[0].slice(0, 24) : null, nom: q[1] ? nomOk(q[1]) : null, modelo: NMOD[ent(q[2], 0, NMOD.length - 1, 0)] }));

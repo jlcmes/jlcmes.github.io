@@ -128,9 +128,9 @@ export function crearPartida(juego, n, segundos, esc = 0) {
   return p;
 }
 function sortea(p) { const l = NPOD.map((k, i) => (i && PODERES[k].juegos.includes(p.juego) ? i : 0)).filter(Boolean); return l[(Math.random() * l.length) | 0]; }
-export function coloca(p) {
-  const e = p.e;
-  p.robots.forEach((_, i) => colocaRobot(p, i)); p.atasco = 0; p.charcos = [];
+export function coloca(p) { p.robots.forEach((_, i) => colocaRobot(p, i)); p.charcos = []; colocaCosas(p); }
+function colocaCosas(p) {
+  const e = p.e; p.atasco = 0;
   if (p.juego === 'futbol') p.cosas = [cosa(e, 0, (Math.random() - 0.5) * 0.6, 0)];
   else if (p.juego === 'latas') p.cosas = e.latas ? e.latas.map(([x, y]) => cosa(e, x, y, 0)) : Array.from({ length: 12 }, (_, i) => cosa(e, ((i % 3) - 1) * 1.5, (((i / 3) | 0) - 1.5) * 2, 0));
   else p.cosas = [];
@@ -340,13 +340,15 @@ export function reglas(p, dt) {
       if (q.fuera > 0) { q.fuera -= dt; if (q.fuera <= 0) colocaRobot(p, i); return; }
       if (q.activo && (e.caida ? q.z < -3.5 : Math.hypot(q.x, q.y) > e.R + 0.22)) { q.fuera = e.caida ? 1.2 : 2.2; if (juega) p.puntos[1 - equipoDe(p, i)]++; }
     });
-  } else if (p.juego === 'latas') { if (juega) p.puntos = [0, 1].map((k) => p.cosas.filter((o) => !o.t && (k ? o.x : -o.x) > e.BASE).length); }
+  } else if (p.juego === 'latas') {
+    if (p.libre) { p.atasco = p.cosas.every((o) => o.t || Math.abs(o.x) > e.BASE) ? p.atasco + dt : 0; if (p.atasco > 4) colocaCosas(p); }      // en la práctica, recogidas todas, vuelven al centro
+    if (juega) p.puntos = [0, 1].map((k) => p.cosas.filter((o) => !o.t && (k ? o.x : -o.x) > e.BASE).length); }
   else {
     p.puntos = [0, 1].map((k) => Math.max(0, ...p.robots.map((q, i) => (q.activo && equipoDe(p, i) === k ? Math.floor(q.prog + 1e-6) : 0))));
-    if (juega) { const g = p.robots.findIndex((q) => q.activo && q.prog >= VUELTAS); if (g >= 0) { p.ganador = g; acaba(p); return; } } 
-    else p.puntos = [0, 0];
+    if (juega && !p.libre) { const g = p.robots.findIndex((q) => q.activo && q.prog >= VUELTAS); if (g >= 0) { p.ganador = g; acaba(p); return; } } 
+    else if (!juega) p.puntos = [0, 0];
   }
-  if (juega) { p.t -= dt; if (p.t <= 0) { p.t = 0; if (p.juego === 'carrera') { p.ganador = p.robots.reduce((m, q, i) => (q.activo && (m < 0 || q.prog > p.robots[m].prog) ? i : m), -1); } acaba(p); } }
+  if (juega && !p.libre) { p.t -= dt; if (p.t <= 0) { p.t = 0; if (p.juego === 'carrera') { p.ganador = p.robots.reduce((m, q, i) => (q.activo && (m < 0 || q.prog > p.robots[m].prog) ? i : m), -1); } acaba(p); } }
 }
 function acaba(p) { p.fase = 'fin'; p.cuenta = 9; }
 /* 0 azul, 1 amarillo, -1 empate */

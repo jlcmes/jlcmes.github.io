@@ -19,7 +19,7 @@
 <main id="panel">
   <div class="hoja" id="inicio">
     <header><button class="redondo" id="i-sonido" data-a="sonido" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg></button><nav id="idiomas" aria-label="Language"></nav><h1 id="titulo" aria-label="MatchABot">MatchABot</h1><p id="lema" data-t="lema">Code or drive your robot against others.</p></header>
-    <section><h2 data-t="queJugamos">What shall we play?</h2><div id="juegos" style="margin-top:.7rem"></div><h3 id="donde" data-t="escenario">Arena</h3><div id="escenarios" role="group" aria-labelledby="donde"></div><p id="esc-nota"></p></section>
+    <section><h2 data-t="queJugamos">What shall we play?</h2><div id="juegos" style="margin-top:.7rem"></div><h3 id="donde" data-t="escenario">Arena</h3><div id="escenarios" role="group" aria-labelledby="donde"></div><p id="esc-nota"></p><h3 id="que-modo" data-t="modo" style="margin-top:.8rem">Mode</h3><div id="modos" role="group" aria-labelledby="que-modo"></div><p id="modo-nota"></p></section>
     <section><h2 data-t="crear">Create a match</h2>
       <div class="dos" style="margin-top:.6rem">
         <button class="crear" id="crea-codigo"><b data-t="conCodigo">With a code</b><small data-t="conCodigoNota">Only people who have it can join</small></button>
@@ -41,6 +41,7 @@
     <section><h3 data-t="tuRobot">Your robot</h3><div class="fila entre"><span id="mi-apodo"></span><button class="enlace" id="otro-apodo" data-t="otroApodo">Change nickname</button></div><div id="robots"></div></section>
     <section id="ajustes"><h3 data-t="partida">Match</h3>
       <label class="ajuste"><span data-t="juego">Game</span> <select id="a-juego"></select></label>
+      <label class="ajuste"><span data-t="modo">Mode</span> <select id="a-modo"><option value="0" data-t="modoPartida">Match</option><option value="1" data-t="practica">Practice</option></select></label>
       <label class="ajuste"><span data-t="escenario">Arena</span> <select id="a-esc"></select></label>
       <label class="ajuste"><span data-t="porEquipo">Robots per team</span> <select id="a-n"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option></select></label>
       <label class="ajuste"><span data-t="duracion">Length</span> <select id="a-min"></select></label>

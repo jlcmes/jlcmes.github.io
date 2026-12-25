@@ -99,7 +99,7 @@ form.fila input::placeholder { font-weight: 400; letter-spacing: 0; text-transfo
 [data-vista="sala"] #marcador { display: none; }
 #b-codigo { min-height: 46px; padding: 0 .9rem; border: 0; border-radius: 99px; background: var(--tinta); color: #fff; font-size: 1.15rem; font-weight: 800; letter-spacing: .08em; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); } #b-codigo.hecho { letter-spacing: 0; font-weight: 500; font-size: .95rem; }
 #b-empezar { box-shadow: 0 2px 6px rgba(0, 0, 0, .3); white-space: nowrap; } #b-empezar, #b-ajustes, [data-panel="sala"] #b-codigo { display: none; }
-[data-vista="sala"] #b-ajustes { display: grid; } [data-vista="sala"][data-panel="nada"] #b-empezar { display: inline-flex; }
+[data-vista="sala"] #b-ajustes, [data-vista="partido"][data-practica] #b-ajustes { display: grid; } [data-vista="sala"][data-panel="nada"] #b-empezar { display: inline-flex; }
 #grito { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; padding: 1rem; text-align: center; pointer-events: none; color: #fff; }
 #grito b { font-size: clamp(2.6rem, 11cqw, 6rem); font-weight: 900; line-height: 1; text-shadow: 0 3px 0 var(--tinta), 0 0 18px rgba(0, 0, 0, .55); } #grito p { padding: .3rem .9rem; border-radius: 99px; background: var(--tinta); font-size: 1.1rem; font-weight: 500; } #grito:not(:has(b:not(:empty))) { display: none; } #grito p:empty { display: none; }
 #juego { container-type: size; }
@@ -135,7 +135,7 @@ dialog form { display: grid; gap: 1rem; } dialog input { min-height: 46px; paddi
 }
 
 /* escenarios, cámaras y power-ups */
-#donde { margin-top: 1rem; } #escenarios { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .45rem; } #escenarios button { min-height: 44px; padding: .25rem .9rem; border: 1.5px solid var(--tinta); border-radius: 999px; background: #fff; font-weight: 500; } #escenarios button[aria-pressed="true"] { background: var(--tinta); color: #fff; } #esc-nota { margin-top: .35rem; color: var(--suave); font-size: .95rem; }
+#donde { margin-top: 1rem; } #escenarios, #modos { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .45rem; } :is(#escenarios, #modos) button { min-height: 44px; padding: .25rem .9rem; border: 1.5px solid var(--tinta); border-radius: 999px; background: #fff; font-weight: 500; } :is(#escenarios, #modos) button[aria-pressed="true"] { background: var(--tinta); color: #fff; } :is(#esc-nota, #modo-nota) { margin-top: .35rem; color: var(--suave); font-size: .95rem; }
 .torre { display: grid; justify-items: center; gap: .6rem; } #b-poder { display: grid; place-items: center; align-content: center; width: 76px; height: 76px; background: var(--c); color: #fff; font-size: .8rem; line-height: 1; } #b-poder svg { width: 32px; height: 32px; fill: #fff; }
 #estado, #rotulo { position: absolute; left: 50%; top: calc(max(.5rem, env(safe-area-inset-top)) + 3.5rem); transform: translateX(-50%); padding: .2rem .8rem; border-radius: 99px; background: rgba(22, 24, 27, .82); color: #fff; font-weight: 500; font-size: .95rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #rotulo { top: auto; bottom: 32%; opacity: 0; pointer-events: none; font-size: 1.1rem; } #rotulo.va { animation: va 1.4s ease-out; } @keyframes va { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
