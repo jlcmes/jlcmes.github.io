@@ -20,7 +20,7 @@ const hacia = (a, b, tope) => a + lim(vuelta(b - a), -tope, tope);
    pizarra; se despiertan con la primera oleada */
 export function crearPartida({ W = 26, H = 15, inicio = { x: 0, y: -1.6, a: Math.PI / 2 }, vecinos = [], azar = Math.random } = {}) {
   const X = W / 2 - 0.75, Y = H / 2 - 0.75;
-  const j = { ...inicio, cabeza: inicio.a, vx: 0, vy: 0, vida: JUGADOR.vida, tope: JUGADOR.vida, inv: 0, espera: 0, rapidez: 0, potencia: 0, mira: null };
+  const j = { ...inicio, cabeza: inicio.a, vx: 0, vy: 0, energia: JUGADOR.energia, tope: JUGADOR.energia, inv: 0, espera: 0, rapidez: 0, potencia: 0, mira: null };
   const p = { j, enemigos: [], ondas: [], tiros: [], mejoras: [], piezas: [], rastro: [], primero: 0, oleada: 0, cola: [], entre: 1.2, puntos: 0, racha: 0, tiempo: 0, fin: false };
   let sucesos = [], ficha = 0, sale = 0;
   const pasa = (que, datos = {}) => sucesos.push({ que, ...datos });
@@ -67,7 +67,10 @@ export function crearPartida({ W = 26, H = 15, inicio = { x: 0, y: -1.6, a: Math
     p.puntos += ganados;
     desmonta(e, ang);
     pasa('desmonta', { e, ganados });
-    if (azar() < e.c.mejora) suelta(e.x, e.y);
+    /* energía a menudo, y más si vas justo; si no, a veces una rueda o un sensor */
+    const jefe = e.tipo === 'jefe', pila = azar() < e.c.energia * (j.energia < j.tope * 0.5 ? MEJORAS.apuro : 1);
+    if (pila) suelta(e.x, e.y, 'energia');
+    if ((!pila || jefe) && azar() < e.c.mejora) suelta(e.x + (pila ? 1.1 : 0), e.y);
   }
 
   /* se separa en sus piezas, que se quedan en la pizarra hasta que cambia la oleada */
@@ -78,10 +81,9 @@ export function crearPartida({ W = 26, H = 15, inicio = { x: 0, y: -1.6, a: Math
     }
   }
 
-  function suelta(x, y) {
-    const l = ['potencia', 'potencia', 'rapidez', 'rapidez', 'vida', 'vida'].filter((q) => !(q === 'rapidez' && j.rapidez >= MEJORAS.rapidezTope) && !(q === 'potencia' && j.potencia >= MEJORAS.potenciaTope));
-    if (j.vida < j.tope * 0.5) l.push('vida', 'vida', 'vida');
-    const c = { id: ++ficha, que: elige(l), x: lim(x, -X, X), y: lim(y, -Y, Y), queda: MEJORAS.duran };
+  function suelta(x, y, que) {
+    const l = ['potencia', 'rapidez'].filter((q) => j[q] < MEJORAS[q + 'Tope']);
+    const c = { id: ++ficha, que: que || (l.length ? elige(l) : 'energia'), x: lim(x, -X, X), y: lim(y, -Y, Y), queda: MEJORAS.duran };
     p.mejoras.push(c);
     pasa('mejora', { c });
   }
@@ -114,10 +116,11 @@ export function crearPartida({ W = 26, H = 15, inicio = { x: 0, y: -1.6, a: Math
   }
   /* una pieza lanzada que choca, llega al borde o tumbas con una onda se queda en la pizarra */
   const seQueda = (t, f) => p.piezas.push({ id: ++ficha, tipo: t.tipo, parte: 'rueda', i: 0, talla: t.talla, r: 0.13 * t.talla, peso: 0.8, x: lim(t.x, -W / 2 + 0.2, W / 2 - 0.2), y: lim(t.y, -H / 2 + 0.2, H / 2 - 0.2), vx: t.vx * f, vy: t.vy * f, a: 0, w: (azar() - 0.5) * 20, t: 0.6, cae: -1 });
-  function hiere(vida, e) {
-    j.vida = Math.max(0, j.vida - vida); j.inv = JUGADOR.respiro; p.racha = 0;
-    pasa('golpe', { e });
-    if (j.vida <= 0) { p.fin = true; pasa('fin'); }
+  /* al quedarse a cero, se acaba la partida */
+  function gasta(n) { j.energia = Math.max(0, j.energia - n); if (j.energia <= 0 && !p.fin) { p.fin = true; pasa('fin'); } }
+  function hiere(n, e) {
+    j.inv = JUGADOR.respiro; p.racha = 0;
+    pasa('golpe', { e }); gasta(n);
   }
   function mueveTiros(dt) {
     p.tiros = p.tiros.filter((t) => {
@@ -228,7 +231,10 @@ export function crearPartida({ W = 26, H = 15, inicio = { x: 0, y: -1.6, a: Math
     for (const e of p.enemigos) if (e.cae >= 1) { const d = Math.hypot(e.x - j.x, e.y - j.y) - e.c.radio; if (d < cerca) { cerca = d; mira = e; } }
     j.mira = mira;
     j.cabeza = hacia(j.cabeza, mira ? Math.atan2(mira.y - j.y, mira.x - j.x) : j.a, dt * 16);
-    if (mando.dispara && j.espera <= 0) dispara();
+    /* moverse y disparar gastan un poco de energía */
+    gasta(JUGADOR.gastaMoverse * dt * Math.min(1, m));
+    if (mando.dispara && j.espera <= 0) { dispara(); gasta(JUGADOR.gastaDisparar); }
+    if (p.fin) return sucesos;
 
     /* ondas */
     for (const o of p.ondas) {
@@ -274,7 +280,7 @@ export function crearPartida({ W = 26, H = 15, inicio = { x: 0, y: -1.6, a: Math
       c.queda -= dt;
       if (Math.hypot(c.x - j.x, c.y - j.y) > 0.9) continue;
       c.queda = -1;
-      if (c.que === 'vida') j.vida = Math.min(j.tope, j.vida + MEJORAS.vida); else j[c.que]++;
+      if (c.que === 'energia') j.energia = Math.min(j.tope, j.energia + MEJORAS.energia); else j[c.que]++;
       pasa('coge', { c });
     }
     p.mejoras = p.mejoras.filter((c) => c.queda > 0);

@@ -9,7 +9,9 @@ export const FONDO = {
 };
 
 export const JUGADOR = {
-  vida: 100,
+  energia: 100,                                  // si llega a cero, se acaba la partida
+  gastaMoverse: 0.35,                            // energía por segundo en marcha
+  gastaDisparar: 0.12,                           // energía por cada onda
   velocidad: 4.4,
   respiro: 1,                                    // segundos sin recibir otro golpe
 };
@@ -24,14 +26,15 @@ export const DISPARO = {
 
 /* Los perseguidores, tal como son en la oleada 1.
    desde: oleada en la que empieza a salir. peso: cuántos salen respecto a los demás.
-   golpe: vida que te quita. mejora: probabilidad de que suelte una.
+   golpe: energía que te quita. energia: probabilidad de que suelte una pila de energía, de 0 a 1.
+   mejora: si no suelta energía, probabilidad de que suelte una rueda o un sensor. El boss, las dos cosas.
    tira: cada cuántos segundos lanza piezas, y piezas, cuántas de una vez */
 export const ENEMIGOS = {
-  dosruedas: { vida: 1, velocidad: 2.7, gira: 3.6, radio: 0.36, golpe: 14, puntos: 10, mejora: 0.18, desde: 1, peso: 5 },                      // va directo a por ti
-  lanzador: { vida: 2, velocidad: 2.3, gira: 4.5, radio: 0.38, golpe: 12, puntos: 25, mejora: 0.26, desde: 2, peso: 3, tira: 2.6, piezas: 1 }, // guarda las distancias y te lanza ruedas
-  siguelineas: { vida: 2, velocidad: 1.9, enLinea: 3.6, gira: 5, radio: 0.4, golpe: 16, puntos: 20, mejora: 0.24, desde: 3, peso: 3 },         // sigue tu línea verde
-  bicho: { vida: 3, velocidad: 1.7, gira: 2.8, radio: 0.4, golpe: 20, puntos: 30, mejora: 0.3, desde: 4, peso: 2, salta: 2.4 },                // cada salta segundos, da un salto
-  jefe: { vida: 26, velocidad: 1.35, gira: 1.9, radio: 0.9, golpe: 34, puntos: 200, mejora: 1, salta: 3.4, tira: 3.2, piezas: 5 },             // el boss: un bicho enorme que lanza cinco ruedas
+  dosruedas: { vida: 1, velocidad: 2.7, gira: 3.6, radio: 0.36, golpe: 14, puntos: 10, energia: 0.34, mejora: 0.14, desde: 1, peso: 5 },                      // va directo a por ti
+  lanzador: { vida: 2, velocidad: 2.3, gira: 4.5, radio: 0.38, golpe: 12, puntos: 25, energia: 0.42, mejora: 0.2, desde: 2, peso: 3, tira: 2.6, piezas: 1 }, // guarda las distancias y te lanza ruedas
+  siguelineas: { vida: 2, velocidad: 1.9, enLinea: 3.6, gira: 5, radio: 0.4, golpe: 16, puntos: 20, energia: 0.4, mejora: 0.2, desde: 3, peso: 3 },         // sigue tu línea verde
+  bicho: { vida: 3, velocidad: 1.7, gira: 2.8, radio: 0.4, golpe: 20, puntos: 30, energia: 0.46, mejora: 0.26, desde: 4, peso: 2, salta: 2.4 },                // cada salta segundos, da un salto
+  jefe: { vida: 26, velocidad: 1.35, gira: 1.9, radio: 0.9, golpe: 34, puntos: 200, energia: 1, mejora: 1, salta: 3.4, tira: 3.2, piezas: 5 },             // el boss: un bicho enorme que lanza cinco ruedas
 };
 
 /* Cada oleada trae más robots, y además más duros, más grandes y más rápidos */
@@ -49,7 +52,8 @@ export const OLEADAS = {
 /* Lo que sueltan al desmontarse. Se acumulan hasta el final de la partida */
 export const MEJORAS = {
   duran: 14,                                     // segundos que esperan en la pizarra
-  vida: 25,                                      // vida que recupera la pila
+  energia: 20,                                   // energía que recupera cada pila
+  apuro: 1.4,                                    // con menos de la mitad de energía, las pilas salen más
   rapidez: 0.07, rapidezTope: 6,                 // cada rueda, un 7 % más rápido. Como mucho, seis
   potencia: 0.4, potenciaTope: 6,                // cada sensor, un poco más de daño
   cadencia: 0.05,                                // y dispara un 5 % más seguido
@@ -63,7 +67,7 @@ export const PIEZAS = { frena: 0.5, empuja: 0.6 };
 export const LANZADAS = {
   avisa: 0.6,                                    // segundos que se prepara antes de lanzar
   velocidad: 6, alcance: 10,
-  golpe: 9,                                      // vida que quitan, más el extra de cada oleada
+  golpe: 9,                                      // energía que quitan, más el extra de cada oleada
 };
 
 export const SONIDO = {
@@ -113,14 +117,14 @@ export const TEXTOS = {
   jefe: { es: '¡Viene el boss!', en: 'Boss incoming!', fr: 'Le boss arrive !' },
   superada: { es: '¡Bien!', en: 'Nice!', fr: 'Bravo !' },
   pausa: { es: 'Pausa', en: 'Paused', fr: 'Pause' },
-  fin: { es: '¡Sin pilas!', en: 'Out of battery!', fr: 'Plus de piles !' },
+  fin: { es: '¡Sin energía!', en: 'Out of energy!', fr: 'Plus d’énergie !' },
   puntos: { es: 'puntos', en: 'points', fr: 'points' },
   record: { es: 'Récord', en: 'Best', fr: 'Record' },
   nuevo: { es: '¡Récord nuevo!', en: 'New best!', fr: 'Nouveau record !' },
   sonido: { es: 'Sonido', en: 'Sound', fr: 'Son' },
   rompe: { es: ['¡Clonc!', '¡Clac!', '¡Plop!', '¡Boing!'], en: ['Clonk!', 'Clack!', 'Plop!', 'Boing!'], fr: ['Clonc !', 'Clac !', 'Plop !', 'Boing !'] },
   mejoras: {
-    vida: { es: '¡Vida!', en: 'Life!', fr: 'Vie !' },
+    energia: { es: '¡Energía!', en: 'Energy!', fr: 'Énergie !' },
     rapidez: { es: '¡Rapidez!', en: 'Speed!', fr: 'Vitesse !' },
     potencia: { es: '¡Potencia!', en: 'Power!', fr: 'Puissance !' },
   },

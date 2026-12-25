@@ -112,7 +112,7 @@ export function crearEscena(quieto) {
   ondas.m.position.z = 0.32; ondas.m.renderOrder = 8; escena.add(ondas.m);
   const azul = new T.Color(TINTA.azul), rojo = new T.Color(TINTA.rojo);
 
-  /* anillos: la vida del 841 a su alrededor, la de los robots tocados y el aviso de las mejoras */
+  /* anillos: la energía del 841 a su alrededor, la de los robots tocados y el aviso de las mejoras */
   const NA = 64, anillos = mallaViva(NA, { iP: 3, iD: 3, iC: 3 }, `
     attribute vec3 iP, iD, iC; varying vec2 vP; varying vec3 vD, vC;
     void main() {
@@ -176,11 +176,11 @@ export function crearEscena(quieto) {
   }
 
   /* mejoras: una pila, una rueda y un sensor, sobre un imán de su color */
-  const MEJORA = { vida: { color: '#1f9070', tinta: 'verde' }, rapidez: { color: '#2f6fd6', tinta: 'azul' }, potencia: { color: '#dc3b2e', tinta: 'rojo' } }, enMesa = new Map();
+  const MEJORA = { energia: { color: '#1f9070', tinta: 'verde' }, rapidez: { color: '#2f6fd6', tinta: 'azul' }, potencia: { color: '#dc3b2e', tinta: 'rojo' } }, enMesa = new Map();
   function premio(que) {
     const g = new T.Group(), base = iman(MEJORA[que].color, 0.42); base.scale.z = 0.16; g.add(base);
     const pon = (geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
-    if (que === 'vida') {
+    if (que === 'energia') {
       const h = (r, l, c, x) => pon(new T.CylinderGeometry(r, r, l, 20).rotateZ(Math.PI / 2), plastico(c, 0.35), x, 0, 0.24);
       h(0.13, 0.32, '#22252a', -0.06); h(0.131, 0.12, '#f2bd1d', 0.16); h(0.05, 0.06, '#d5d8da', 0.25);
       pon(new T.BoxGeometry(0.16, 0.045, 0.02), plastico('#7dff9a', 0.5), -0.07, 0, 0.37); pon(new T.BoxGeometry(0.045, 0.16, 0.02), plastico('#7dff9a', 0.5), -0.07, 0, 0.37);
@@ -190,7 +190,7 @@ export function crearEscena(quieto) {
     }
     g.visible = false; escena.add(g); return g;
   }
-  const premios = Object.fromEntries(Object.keys(MEJORA).map((k) => [k, Array.from({ length: 5 }, () => premio(k))]));
+  const premios = Object.fromEntries(Object.keys(MEJORA).map((k) => [k, Array.from({ length: k === 'energia' ? 12 : 5 }, () => premio(k))]));
 
   /* rótulos escritos en la pizarra, que luego se borran deshaciendo el trazo */
   const rotulos = [];
@@ -210,7 +210,7 @@ export function crearEscena(quieto) {
   const visto = new WeakMap(), ve = (e) => { let r = visto.get(e); if (!r) visto.set(e, r = { u: Math.random() * 9, paso: Math.random() * 6, pega: 0 }); return r; };
 
   const s = { grupo: escena, tiempo: 0, temblor: 0, foco: new T.Vector3(), vista: { w: 10, h: 10 }, sombra: 12, pose: { x: 0, y: 0, d: 20, yaw: 0, pit: -0.4 }, rotula };
-  let u = 0, girando = 0, luces = 0, vidaV = 1;
+  let u = 0, girando = 0, luces = 0, energiaV = 1;
 
   /* fov: el de la cámara de la clase. Se ven al menos 9,2 de ancho y 10,4 de alto */
   s.medida = (ancho, alto, fov) => {
@@ -291,11 +291,11 @@ export function crearEscena(quieto) {
     for (const q of p.piezas) pintaPieza(q, queda);
     for (const q of p.tiros) pintaTiro(q, t, queda);
     for (const m of [...Object.values(mallas), leds]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
-    /* la vida, alrededor del 841 */
+    /* la energía, alrededor del 841 */
     if (activo) {
-      vidaV += (j.vida / j.tope - vidaV) * Math.min(1, dt * 9);
-      const poca = j.vida / j.tope < 0.3, late = poca ? 1 + Math.sin(t * 9) * 0.035 : 1;
-      anillo(j.x, j.y, 0.3, 1.02 * late * k, 0.075 * k, vidaV, vidaV > 0.6 ? '#1f9070' : vidaV > 0.3 ? '#e09a00' : '#c3261c');
+      energiaV += (j.energia / j.tope - energiaV) * Math.min(1, dt * 9);
+      const poca = j.energia / j.tope < 0.3, late = poca ? 1 + Math.sin(t * 9) * 0.035 : 1;
+      anillo(j.x, j.y, 0.3, 1.02 * late * k, 0.075 * k, energiaV, energiaV > 0.6 ? '#1f9070' : energiaV > 0.3 ? '#e09a00' : '#c3261c');
     }
     /* ondas */
     const o = ondas.at; o.iR.array.fill(0);

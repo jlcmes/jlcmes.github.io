@@ -12,8 +12,8 @@ Todo está en [`ajustes.js`](ajustes.js). Al guardarlo en `master`, en un par de
 | Qué | Dónde |
 |---|---|
 | Que sea más fácil o más difícil | `ENEMIGOS` (vida, velocidad y golpe) y `OLEADAS` (cuánto crece todo en cada oleada) |
-| Cuántas mejoras sueltan y cuánto valen | `mejora` en cada enemigo, y `MEJORAS` |
-| Tu vida y tu velocidad | `JUGADOR` |
+| Cuánta energía y cuántas mejoras sueltan, y cuánto valen | `energia` y `mejora` en cada enemigo, y `MEJORAS` |
+| Tu energía, lo que gastas al moverte y al disparar, y tu velocidad | `JUGADOR` |
 | El disparo: alcance, cadencia, anchura | `DISPARO` |
 | Cuánto estorban las piezas | `PIEZAS` |
 | Las ruedas que te lanzan: velocidad, daño y aviso | `LANZADAS`. Quién lanza y cada cuánto, `tira` y `piezas` en `ENEMIGOS` |
@@ -25,7 +25,8 @@ Todo está en [`ajustes.js`](ajustes.js). Al guardarlo en `master`, en un par de
 Ejemplos:
 
 - Más tranquilo: en `OLEADAS`, `rapidez: 0.02` y `aLaVez: [2, 8]`.
-- Que salgan más pilas y sensores: sube `mejora` de los enemigos a `0.5`.
+- Que suelten más energía: sube `energia` de los enemigos. Para más ruedas y sensores, `mejora`.
+- Que moverse y disparar no gasten: pon a `0` `gastaMoverse` y `gastaDisparar`.
 - Un jefe cada tres oleadas: `jefeCada: 3`.
 
 ## Cómo está hecho
@@ -33,7 +34,7 @@ Ejemplos:
 | Archivo | Qué hace |
 |---|---|
 | `js/motor.js` | Las reglas, sin dibujo. Cada paso devuelve lo que ha ocurrido |
-| `js/escena.js` | El dibujo en 3D: robots, piezas sueltas, ondas, anillo de vida y cámara |
+| `js/escena.js` | El dibujo en 3D: robots, piezas sueltas, ondas, anillo de energía y cámara |
 | `js/sonidos.js` | Efectos y música, sintetizados en el navegador |
 | `js/principal.js` | Teclado, táctil, marcador y paneles |
 | `estilo.css` | El aspecto del marcador, los mandos y los paneles |
