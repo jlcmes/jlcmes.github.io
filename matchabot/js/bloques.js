@@ -125,6 +125,6 @@ export async function crearEditor(caja, { pregunta, alCambiar }) {
     pon(json) { try { B.serialization.workspaces.load(json, ws); } catch (e) { console.warn(e); B.serialization.workspaces.load(VACIO, ws); return false; } ws.scrollbar?.set(0, 0); ws.scroll?.(20, 20); return true; },
     ajusta() { B.svgResize(ws); },
     cierra() { B.hideChaff(); },
-    brilla(ids) { const pon = (id, si) => ws.getBlockById(id)?.getSvgRoot().classList.toggle('corre', si); for (const id of brillan) if (!ids.has(id)) pon(id, false); for (const id of ids) pon(id, true); brillan = ids; },
+    brilla(ids) { if (ids.size && !brillan.size) B.getSelected?.()?.unselect?.(); const pon = (id, si) => ws.getBlockById(id)?.getSvgRoot().classList.toggle('corre', si); for (const id of brillan) if (!ids.has(id)) pon(id, false); for (const id of ids) pon(id, true); brillan = ids; },
   };
 }

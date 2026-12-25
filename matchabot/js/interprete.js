@@ -3,15 +3,18 @@
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 
+/* los que solo deciden o repiten no se iluminan: se ilumina la orden que llevan dentro */
+const DECIDEN = new Set(['r_siempre', 'r_repite', 'r_hasta', 'r_si', 'r_sino']);
+
 export class Interprete {
   /* mundo: sensores y órdenes (lo pone principal.js) */
-  constructor(mundo) { this.m = mundo; this.hilos = []; this.vars = {}; this.activos = new Map(); this.pilas = []; this.t0 = 0; this.t = 0; }
+  constructor(mundo) { this.m = mundo; this.hilos = []; this.vars = {}; this.pilas = []; this.t0 = 0; this.t = 0; }
   carga(json) { this.pilas = (json?.blocks?.blocks || []).filter((b) => b.type.startsWith('r_al_')); }
   get corre() { return this.hilos.length > 0; }
   empieza() { this.para(); this.vars = {}; this.t0 = this.t; for (const b of this.pilas) if (b.type === 'r_al_empezar') this.lanza(b); }
   boton(n) { for (const b of this.pilas) if (b.type === 'r_al_boton' && b.fields.N === n) { this.hilos = this.hilos.filter((h) => h.id !== b.id); this.lanza(b); } }
   lanza(b) { this.hilos.push({ id: b.id, g: this.pila(b.next?.block) }); }
-  para() { this.hilos = []; this.activos.clear(); this.m.motores(0, 0); }
+  para() { this.hilos = []; this.m.motores(0, 0); }
   paso(dt) {
     this.t += dt;
     for (const h of [...this.hilos]) {
@@ -19,10 +22,10 @@ export class Interprete {
       if (r.done) this.hilos = this.hilos.filter((x) => x !== h);
     }
   }
-  *pila(b) { for (; b; b = b.next?.block) { if (b.enabled === false || b.disabledReasons) continue; this.activos.set(b.id, this.t); yield* this.haz(b); } }
+  *pila(b) { for (; b; b = b.next?.block) { if (b.enabled === false || b.disabledReasons) continue; if (!DECIDEN.has(b.type)) this.hilo.orden = b.id; yield* this.haz(b); } }
   *espera(s) { const f = this.t + Math.max(0, s); do yield; while (this.t < f); }
-  /* los que se han ejecutado hace un momento, para iluminarlos sin parpadeos */
-  recientes() { for (const [k, t] of this.activos) if (this.t - t > 0.45) this.activos.delete(k); return new Set(this.activos.keys()); }
+  /* la última orden de cada hilo, para iluminarla: una sola, y sigue así hasta que llega otra */
+  recientes() { return new Set(this.hilos.map((h) => h.orden).filter(Boolean)); }
   v(b, n, d = 0) { const i = b.inputs?.[n], q = i?.block || i?.shadow; return q ? this.vale(q) : d; }
   dentro(b, n) { return b.inputs?.[n]?.block; }
   *haz(b) {
