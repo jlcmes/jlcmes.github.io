@@ -57,12 +57,18 @@ T = {
         "en": "Free tools and resources designed for the classroom. The tools' code is on GitHub.",
         "fr": "Outils libres et ressources pensés pour la classe. Le code des outils est sur GitHub.",
     },
+    "h_juegos": {"es": "Juegos", "en": "Games", "fr": "Jeux"},
+    "sub_juegos": {
+        "es": "Gratis, sin registro y en el navegador, también en el móvil.",
+        "en": "Free, no sign-up, in your browser, on phones too.",
+        "fr": "Gratuits, sans inscription, dans le navigateur, sur téléphone aussi.",
+    },
     "h_trayectoria": {"es": "Trayectoria", "en": "Experience", "fr": "Parcours"},
     "h_anteriores": {"es": "Proyectos anteriores", "en": "Legacy projects", "fr": "Projets antérieurs"},
     "sub_anteriores": {
-        "es": "De mi etapa como desarrollador y como profesor en Estados Unidos.",
-        "en": "From my years as a developer and as a teacher in the United States.",
-        "fr": "De mes années de développeur et de professeur aux États-Unis.",
+        "es": "De mis años de estudiante, de desarrollador y de profesor en Estados Unidos.",
+        "en": "From my years as a student, as a developer and as a teacher in the United States.",
+        "fr": "De mes années d'études, de développeur et de professeur aux États-Unis.",
     },
     "h_contacto": {"es": "Contacto", "en": "Contact", "fr": "Contact"},
     "contacto_txt": {
@@ -277,21 +283,6 @@ IDIOMAS_CV = {
 # ---------------------------------------------------------------- proyectos
 DESTACADOS = [
     {
-        "nombre": {"es": "MatchABot", "en": "MatchABot", "fr": "MatchABot"},
-        "icono": "robot",
-        "url": {"es": "https://jlcmes.github.io/matchabot/?lang=es", "en": "https://jlcmes.github.io/matchabot/?lang=en", "fr": "https://jlcmes.github.io/matchabot/?lang=fr"},
-        "etiquetas": ["JavaScript", "Blockly", "3D"],
-        "texto": {
-            "es": "Simulador multijugador de robots educativos en 3D. Cada persona programa su robot con bloques como los de Scratch, o lo conduce, y compite en mini soccer, sumo, latas y carreras, de 1 contra 1 a 4 contra 4. Los robots tienen ultrasonidos, sensor de color y siguelíneas. Se entra con un código o desde una lista de partidas, sin registro ni datos personales. En español, inglés y francés.",
-            "en": "A multiplayer 3D simulator of educational robots. Everyone codes their robot with Scratch-like blocks, or drives it, and competes in mini soccer, sumo, cans and races, from 1 vs 1 to 4 vs 4. The robots have ultrasonic, colour and line sensors. Join with a code or from a list of matches, with no sign-up and no personal data. In English, Spanish and French.",
-            "fr": "Un simulateur multijoueur de robots éducatifs en 3D. Chacun programme son robot avec des blocs comme ceux de Scratch, ou le pilote, et s'affronte au mini foot, au sumo, aux canettes et à la course, de 1 contre 1 à 4 contre 4. Les robots ont des capteurs à ultrasons, de couleur et de ligne. On entre avec un code ou depuis une liste de parties, sans inscription ni données personnelles. En français, anglais et espagnol.",
-        },
-        "enlaces": [
-            ({"es": "Jugar", "en": "Play", "fr": "Jouer"}, {"es": "https://jlcmes.github.io/matchabot/?lang=es", "en": "https://jlcmes.github.io/matchabot/?lang=en", "fr": "https://jlcmes.github.io/matchabot/?lang=fr"}),
-            ("codigo", "https://github.com/jlcmes/jlcmes.github.io/tree/master/matchabot"),
-        ],
-    },
-    {
         "nombre": {"es": "Corrector Hoja de Burbujas", "en": "Bubble Sheet Grader", "fr": "Correcteur de feuilles QCM"},
         "icono": "burbujas",
         "etiquetas": ["JavaScript", "OMR", "Python"],
@@ -333,6 +324,71 @@ DESTACADOS = [
         },
         "enlaces": [
             ({"es": "Ver la web", "en": "Visit the site (Spanish)", "fr": "Voir le site (espagnol)"}, "https://jlcmes.wordpress.com/robotica/"),
+        ],
+    },
+]
+
+# ---------------------------------------------------------------- juegos
+# foto: archivo de pizarra/fotos/, ancho y alto en píxeles
+JUEGOS = [
+    {
+        "nombre": {"es": "MatchABot", "en": "MatchABot", "fr": "MatchABot"},
+        "foto": ("matchabot-carrera.webp", 1000, 680),
+        "url": {"es": "https://jlcmes.github.io/matchabot/?lang=es", "en": "https://jlcmes.github.io/matchabot/?lang=en", "fr": "https://jlcmes.github.io/matchabot/?lang=fr"},
+        "etiquetas": ["JavaScript", "Blockly", "3D"],
+        "texto": {
+            "es": "Simulador multijugador de robots educativos en 3D. Cada persona programa su robot con bloques como los de Scratch, o lo conduce, y compite en mini soccer, sumo, latas y carreras, de 1 contra 1 a 4 contra 4. Los robots tienen ultrasonidos, sensor de color y siguelíneas. Se entra con un código o desde una lista de partidas, sin registro ni datos personales. En español, inglés y francés.",
+            "en": "A multiplayer 3D simulator of educational robots. Everyone codes their robot with Scratch-like blocks, or drives it, and competes in mini soccer, sumo, cans and races, from 1 vs 1 to 4 vs 4. The robots have ultrasonic, colour and line sensors. Join with a code or from a list of matches, with no sign-up and no personal data. In English, Spanish and French.",
+            "fr": "Un simulateur multijoueur de robots éducatifs en 3D. Chacun programme son robot avec des blocs comme ceux de Scratch, ou le pilote, et s'affronte au mini foot, au sumo, aux canettes et à la course, de 1 contre 1 à 4 contre 4. Les robots ont des capteurs à ultrasons, de couleur et de ligne. On entre avec un code ou depuis une liste de parties, sans inscription ni données personnelles. En français, anglais et espagnol.",
+        },
+        "enlaces": [
+            ({"es": "Jugar", "en": "Play", "fr": "Jouer"}, {"es": "https://jlcmes.github.io/matchabot/?lang=es", "en": "https://jlcmes.github.io/matchabot/?lang=en", "fr": "https://jlcmes.github.io/matchabot/?lang=fr"}),
+            ("codigo", "https://github.com/jlcmes/jlcmes.github.io/tree/master/matchabot"),
+        ],
+    },
+    {
+        "nombre": "Píntame",
+        "foto": ("pintame.webp", 1000, 625),
+        "url": "https://jlcmes.github.io/pintame/",
+        "etiquetas": ["JavaScript", "Canvas", "Android"],
+        "texto": {
+            "es": "Juego para colorear pensado para los más pequeños, en móvil y tableta. Tiene 53 dibujos, 9 herramientas y 24 colores, y también se pueden pintar fotos propias. Todo se guarda solo en el dispositivo.",
+            "en": "A colouring game for little ones, on phones and tablets. It has 53 drawings, 9 tools and 24 colours, and you can colour your own photos too. Everything stays on the device.",
+            "fr": "Un jeu de coloriage pour les tout-petits, sur téléphone et tablette. Il propose 53 dessins, 9 outils et 24 couleurs, et on peut aussi colorier ses propres photos. Tout reste sur l'appareil.",
+        },
+        "enlaces": [
+            ({"es": "Jugar", "en": "Play (Spanish)", "fr": "Jouer (espagnol)"}, "https://jlcmes.github.io/pintame/"),
+            ("codigo", "https://github.com/jlcmes/pintame"),
+        ],
+    },
+    {
+        "nombre": "La garra de los regalos",
+        "foto": ("garra.webp", 1000, 625),
+        "url": "https://jlcmes.github.io/juego-garra/",
+        "etiquetas": ["JavaScript", "3D", "Android"],
+        "texto": {
+            "es": "Máquina de gancho en 3D. Se mueve la garra con una palanca, un láser marca dónde va a caer y salen animales, dinosaurios, coches, barcos y astronautas. Hay 49 regalos en nueve colecciones.",
+            "en": "A 3D claw machine. You move the claw with a joystick, a laser shows where it will drop, and out come animals, dinosaurs, cars, boats and astronauts. There are 49 prizes in nine collections.",
+            "fr": "Une machine à pince en 3D. On déplace la pince avec un joystick, un laser montre où elle va tomber, et on gagne des animaux, des dinosaures, des voitures, des bateaux et des astronautes. Il y a 49 cadeaux dans neuf collections.",
+        },
+        "enlaces": [
+            ({"es": "Jugar", "en": "Play (Spanish)", "fr": "Jouer (espagnol)"}, "https://jlcmes.github.io/juego-garra/"),
+            ("codigo", "https://github.com/jlcmes/juego-garra"),
+        ],
+    },
+    {
+        "nombre": "BreakABot",
+        "foto": ("breakabot.webp", 1000, 650),
+        "url": {"es": "https://jlcmes.github.io/#breakabot", "en": "https://jlcmes.github.io/en/#breakabot", "fr": "https://jlcmes.github.io/fr/#breakabot"},
+        "etiquetas": ["JavaScript", "3D"],
+        "texto": {
+            "es": "Los robots de la pizarra persiguen al 841 por oleadas, cada vez más duros y rápidos, y hay que desmontarlos con ondas de ultrasonidos antes de quedarse sin energía. Se juega dentro de mi clase 3D.",
+            "en": "The robots on the whiteboard chase robot 841 in waves, tougher and faster each time. Take them apart with ultrasonic waves before you run out of energy. You play it inside my 3D classroom.",
+            "fr": "Les robots du tableau poursuivent le 841 par vagues, de plus en plus résistants et rapides. Il faut les démonter avec des ondes à ultrasons avant de manquer d'énergie. On y joue dans ma classe en 3D.",
+        },
+        "enlaces": [
+            ({"es": "Jugar", "en": "Play", "fr": "Jouer"}, {"es": "https://jlcmes.github.io/#breakabot", "en": "https://jlcmes.github.io/en/#breakabot", "fr": "https://jlcmes.github.io/fr/#breakabot"}),
+            ("codigo", "https://github.com/jlcmes/jlcmes.github.io/tree/master/juego"),
         ],
     },
 ]
@@ -404,6 +460,18 @@ ANTERIORES = [
             "fr": "Utilitaire Windows qui rappelle de faire des pauses pour reposer les yeux.",
         },
         "url": "eyesshield.html",
+    },
+    {
+        "icono": "juego",
+        "nombre": {"es": "Juegos en Turbo Pascal", "en": "Turbo Pascal games", "fr": "Jeux en Turbo Pascal"},
+        "anio": "1998 – 2000",
+        "texto": {
+            "es": "Mis programas del bachillerato, para jugar en el navegador: Rompe-Tanketes, dos versiones del Tribial y Choka-Koches.",
+            "en": "The programs I wrote in high school, playable in the browser: Rompe-Tanketes (a battleship game with tanks), two trivia games and Choka-Koches (a crossroads animation). In Spanish.",
+            "fr": "Mes programmes du lycée, jouables dans le navigateur : Rompe-Tanketes (une bataille navale avec des chars), deux jeux de questions et Choka-Koches (l'animation d'un carrefour). En espagnol.",
+        },
+        "url": "https://jlcmes.github.io/JuegosEnPascal/",
+        "extra": ("codigo", "https://github.com/jlcmes/JuegosEnPascal"),
     },
 ]
 

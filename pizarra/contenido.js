@@ -33,6 +33,7 @@
      como      'foto' (con borde blanco e imán), 'papel' (hoja con celo)
                o 'movil' (dentro de un teléfono). Si no lo pones, es 'foto'
      pie       texto a mano en el borde de la foto (opcional)
+     url       adónde lleva la foto al pulsarla (opcional). '#breakabot' empieza el juego de la pizarra
      encima    lo que se escribe sobre la foto (opcional). Las posiciones van de
                0 a 1, desde la esquina superior izquierda:
                  { texto: '9', x: .9, y: .4, tam: .08, color: 'rojo' }
@@ -66,25 +67,6 @@ export const PARADAS = [
       { nombre: { es: 'Robótica', en: 'Robotics', fr: 'Robotique' }, color: 'rojo', imanes: ['WPILib', 'RobotC', 'VEX', 'mBot', 'micro:bit', 'Raspberry Pi'] },
       { nombre: { es: 'Sistemas', en: 'Systems', fr: 'Systèmes' }, color: 'verde', imanes: ['Linux', 'LliureX', 'Windows', { es: 'Redes', en: 'Networking', fr: 'Réseaux' }, { es: 'Hardware', en: 'Hardware', fr: 'Matériel' }] },
       { nombre: { es: 'Aula digital', en: 'Digital classroom', fr: 'Classe numérique' }, color: 'amarillo', imanes: ['Moodle', 'SCORM', 'Microsoft 365', { es: 'IA', en: 'AI', fr: 'IA' }] },
-    ],
-  },
-
-  {
-    id: 'matchabot',
-    titulo: 'MatchABot',
-    subtitulo: { es: 'Simulador multijugador de robots educativos', en: 'Multiplayer simulator of educational robots', fr: 'Simulateur multijoueur de robots éducatifs' },
-    color: 'azul',
-    lineas: {
-      es: ['Se programan con bloques o se conducen', 'Mini soccer, sumo, latas y carreras en 3D', 'De 1 contra 1 a 4 contra 4, con código o lista', 'Gratis y sin registro, en el navegador'],
-      en: ['Code them with blocks or drive them', 'Mini soccer, sumo, cans and races in 3D', 'From 1 vs 1 to 4 vs 4, by code or list', 'Free, no sign-up, in your browser'],
-      fr: ['On les programme en blocs ou on les pilote', 'Mini foot, sumo, canettes et courses en 3D', 'De 1 contre 1 à 4 contre 4, par code ou liste', 'Gratuit, sans inscription, dans le navigateur'],
-    },
-    fotos: [
-      { archivo: 'matchabot-carrera.webp', alt: { es: 'Carrera de robots por un circuito con un puente apoyado en lápices', en: 'Robots racing on a track with a bridge held up by pencils', fr: 'Course de robots sur un circuit avec un pont posé sur des crayons' } },
-      { archivo: 'matchabot-movil.webp', como: 'movil', alt: { es: 'El juego de las latas en el móvil, con la palanca táctil', en: 'The cans game on a phone, with the touch stick', fr: 'Le jeu des canettes sur téléphone, avec le joystick tactile' } },
-    ],
-    enlaces: [
-      { texto: { es: 'Jugar', en: 'Play', fr: 'Jouer' }, url: { es: 'matchabot/?lang=es', en: 'matchabot/?lang=en', fr: 'matchabot/?lang=fr' } },
     ],
   },
 
@@ -147,6 +129,24 @@ export const PARADAS = [
   },
 
   {
+    id: 'juegos',
+    titulo: { es: 'Juegos', en: 'Games', fr: 'Jeux' },
+    subtitulo: { es: 'Toca una captura para jugar, gratis y sin registro', en: 'Tap a screenshot to play, free and with no sign-up', fr: 'Touchez une image pour jouer, gratuit et sans inscription' },
+    color: 'azul',
+    lineas: {
+      es: ['MatchABot: robots que se programan con bloques y compiten en línea', 'Píntame: dibujos para colorear, para los más pequeños', 'La garra: una máquina de gancho en 3D con 49 regalos', 'BreakABot: el robot de esta pizarra contra los demás'],
+      en: ['MatchABot: code robots with blocks and compete online', 'Píntame: a colouring book for little ones', 'La garra: a 3D claw machine with 49 prizes', 'BreakABot: the robot on this board against the rest'],
+      fr: ['MatchABot : des robots à programmer en blocs, en ligne', 'Píntame : des coloriages pour les tout-petits', 'La garra : une machine à pince en 3D, avec 49 cadeaux', 'BreakABot : le robot de ce tableau contre les autres'],
+    },
+    fotos: [
+      { archivo: 'matchabot-carrera.webp', pie: 'MatchABot', url: { es: 'matchabot/?lang=es', en: 'matchabot/?lang=en', fr: 'matchabot/?lang=fr' }, alt: { es: 'MatchABot: carrera de robots por un circuito con un puente apoyado en lápices', en: 'MatchABot: robots racing on a track with a bridge held up by pencils', fr: 'MatchABot : course de robots sur un circuit avec un pont posé sur des crayons' } },
+      { archivo: 'pintame.webp', pie: 'Píntame', url: 'https://jlcmes.github.io/pintame/', alt: { es: 'Píntame: un unicornio a medio colorear, con las herramientas y los colores a los lados', en: 'Píntame: a unicorn being coloured in, with the tools and colours at the sides', fr: 'Píntame : une licorne en cours de coloriage, avec les outils et les couleurs sur les côtés' } },
+      { archivo: 'garra.webp', pie: 'La garra', url: 'https://jlcmes.github.io/juego-garra/', alt: { es: 'La garra de los regalos: el gancho sobre un montón de peluches y bolas con premios', en: 'La garra de los regalos: the claw above a pile of soft toys and prize balls', fr: 'La garra de los regalos : la pince au-dessus des peluches et des boules à cadeaux' } },
+      { archivo: 'breakabot.webp', pie: 'BreakABot', url: '#breakabot', alt: { es: 'BreakABot: el robot 841 rodeado de otros robots en la pizarra', en: 'BreakABot: robot 841 surrounded by other robots on the whiteboard', fr: "BreakABot : le robot 841 entouré d'autres robots sur le tableau" } },
+    ],
+  },
+
+  {
     id: 'robotica-educativa',
     titulo: { es: 'Robótica educativa', en: 'Educational robotics', fr: 'Robotique éducative' },
     subtitulo: { es: 'Recursos para programar robots y placas en clase', en: 'Resources to program robots and boards in class', fr: 'Ressources pour programmer robots et cartes en classe' },
@@ -195,6 +195,7 @@ export const PARADAS = [
       { titulo: { es: 'Repara tu PC, para Android', en: 'How to fix your PC, for Android', fr: 'Réparer son PC, pour Android' }, fecha: '2012', dibujo: 'reparar', url: 'https://how-to-fix-your-pc.es.aptoide.com/app' },
       { titulo: { es: 'EyesShield, descansos para la vista', en: 'EyesShield, breaks for your eyes', fr: 'EyesShield, des pauses pour les yeux' }, fecha: '2006', dibujo: 'ojo', url: 'eyesshield.html' },
       { titulo: { es: 'Traducciones de programas y juegos', en: 'Software and game translations', fr: 'Traductions de logiciels et de jeux' }, fecha: { es: 'años 2000', en: '2000s', fr: 'années 2000' }, dibujo: 'traducir', url: 'traducciones.html' },
+      { titulo: { es: 'Mis juegos en Turbo Pascal', en: 'My Turbo Pascal games', fr: 'Mes jeux en Turbo Pascal' }, fecha: '1998–2000', dibujo: 'juego', url: 'https://jlcmes.github.io/JuegosEnPascal/' },
       { titulo: { es: 'Más cosas en mi GitHub', en: 'More on my GitHub', fr: 'Plus sur mon GitHub' }, fecha: { es: 'hoy', en: 'today', fr: "aujourd'hui" }, dibujo: 'codigo', url: 'https://github.com/jlcmes' },
     ],
   },
@@ -243,12 +244,10 @@ export const PARADAS = [
 export const TEXTOS = {
   repetir: { es: 'Repetir clase 3D', en: 'Replay 3D class', fr: 'Revoir la classe 3D' },
   clasica: { es: 'Versión 2D', en: '2D version', fr: 'Version 2D' },
-  /* lo que pregunta el robot al tocarlo */
-  juego: { es: '¿Jugamos a BreakABot?', en: 'Shall we play BreakABot?', fr: 'On joue à BreakABot ?' },
-  jugar: { es: 'Jugar', en: 'Play', fr: 'Jouer' },
+  /* si BreakABot no arranca al tocar el robot */
   sinJuego: { es: 'El juego no ha podido arrancar', en: 'The game couldn’t start', fr: 'Le jeu n’a pas pu démarrer' },
-  ahoraNo: { es: 'Ahora no', en: 'Not now', fr: 'Pas maintenant' },
+  cerrar: { es: 'Cerrar', en: 'Close', fr: 'Fermer' },
 };
 
 /* Enlaces antiguos a trozos de la web que ahora están en otra parada */
-export const ANTES = { proyectos: 'corrector', anteriores: 'antes' };
+export const ANTES = { proyectos: 'corrector', matchabot: 'juegos', anteriores: 'antes' };

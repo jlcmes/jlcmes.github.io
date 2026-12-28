@@ -12,7 +12,7 @@ depender de ningún servicio externo.
 | Las fotos de la pizarra | carpeta `pizarra/fotos/`, y su nombre en `contenido.js` | Nada |
 | Las fotos de la tele | carpeta `img/carrusel/`, y su nombre en `contenido.js` | Nada |
 | Colores, velocidad, tamaño de la letra y robots pequeños | [`pizarra/ajustes.js`](pizarra/ajustes.js) | Nada |
-| BreakABot, el juego que esconde el robot: dificultad, textos y música | [`juego/ajustes.js`](juego/ajustes.js) | Nada |
+| BreakABot, el juego que empieza al tocar el robot: dificultad, textos y música | [`juego/ajustes.js`](juego/ajustes.js) | Nada |
 | MatchABot, el simulador de robots (`matchabot/`, en inglés, español y francés): juegos, robots, apodos y servidores | [`matchabot/ajustes.js`](matchabot/ajustes.js) | Nada |
 | La versión clásica, el CV y la barra de arriba | [`_build/contenido.py`](_build/contenido.py) | Generar |
 | Páginas sueltas: traducciones, Eyes Shield, aviso legal | carpeta `_build/paginas/` | Generar |
@@ -46,6 +46,14 @@ solo lo ves tú: si la pizarra no puede arrancar, las visitas pasan a la versió
    `id` y los textos. La pizarra crece y el robot cambia de ruta sin tocar nada más.
 2. Para que salga también en la versión clásica, añádelo a `DESTACADOS` en
    `_build/contenido.py` y genera la web.
+
+## Añadir un juego
+
+1. En `pizarra/contenido.js`, la parada `juegos` tiene una línea y una captura con enlace
+   por juego. Caben cuatro capturas, así que para un quinto juego, copia la parada entera y cambia el `id`.
+2. En la versión clásica, añádelo a `JUEGOS` en `_build/contenido.py` y genera la web.
+
+Las capturas están en `pizarra/fotos/` y las usan las dos versiones.
 
 ## Probarlo antes de publicar
 

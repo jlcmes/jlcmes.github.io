@@ -29,17 +29,17 @@ PARADAS.forEach((e, i) => {
   if (!e.titulo) avisos.push(`${d}: le falta el título`);
   if (!TIPOS.includes(e.tipo)) avisos.push(`${d}: no existe el tipo «${e.tipo}»`);
   if (e.tipo === 'contacto' && i < PARADAS.length - 1) avisos.push(`${d}: la de contacto tiene que ser la última`);
-  if (!e.tipo && (e.fotos || []).length > 3) avisos.push(`${d}: solo caben tres fotos y hay ${e.fotos.length}`);
+  if (!e.tipo && (e.fotos || []).length > 4) avisos.push(`${d}: solo caben cuatro fotos y hay ${e.fotos.length}`);
   for (const f of e.fotos || []) archivo(f.archivo.includes('/') ? f.archivo : 'fotos/' + f.archivo, d);
   for (const n of e.dibujos || []) archivo(`dibujos/${n}.svg`, d);
   for (const t of e.tarjetas || []) {
     if (t.dibujo) archivo(`dibujos/${t.dibujo}.svg`, d);
     for (const c of t.cartas || []) archivo(`cartas/${c}.svg`, d);
   }
-  for (const l of [...(e.enlaces || []), ...(e.tarjetas || [])]) {
+  for (const l of [...(e.enlaces || []), ...(e.tarjetas || []), ...(e.fotos || []).filter((x) => x.url)]) {
     if (l.icono) archivo(`iconos/${l.icono}.svg`, d);
     if (!l.url) avisos.push(`${d}: hay un enlace sin url`);
-    else for (const u of typeof l.url === 'string' ? [l.url] : Object.values(l.url)) if (!/^[a-z]+:/.test(u)) pendientes.push(existe(enlace(u)).then((si) => { if (!si) avisos.push(`${d}: no encuentro la página ${u}`); }));
+    else for (const u of typeof l.url === 'string' ? [l.url] : Object.values(l.url)) if (!/^([a-z]+:|#)/.test(u)) pendientes.push(existe(enlace(u)).then((si) => { if (!si) avisos.push(`${d}: no encuentro la página ${u}`); }));
   }
   traducciones(e, d);
 });

@@ -54,8 +54,7 @@ export const MOVIMIENTO = {
   entrada: 3.2,                   // segundos del vuelo inicial desde el aula
 };
 
-/* Al tocar el robot, pita y pregunta si quieres jugar a BreakABot. La pregunta está en
-   contenido.js, en TEXTOS. La melodía se escribe con el nombre de las notas: do re mi fa
+/* Al tocar el robot, pita y empieza BreakABot. La melodía se escribe con el nombre de las notas: do re mi fa
    sol la si, con # si es sostenida, la octava (de 2 a 7) y, si dura más, :pulsos.
    El guion es silencio, y pulso, lo que dura cada nota en segundos */
 export const ROBOT = { volumen: 0.5, pulso: 0.06, pitido: 'la5 mi6' };

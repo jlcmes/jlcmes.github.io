@@ -52,7 +52,8 @@ function sinPizarra(motivo) {
   doc.classList.remove('cargando');
   PARADAS.forEach((e, i) => {
     const d = secciones[i].querySelector('.texto');
-    for (const l of [...(e.enlaces || []), ...(e.tarjetas || []).map((t) => ({ texto: t.titulo, url: t.url }))]) {
+    const fotos = (e.fotos || []).filter((f) => f.url && !f.url.startsWith('#')).map((f) => ({ texto: f.pie || f.alt, url: f.url }));   // con #, solo en la pizarra
+    for (const l of [...(e.enlaces || []), ...fotos, ...(e.tarjetas || []).map((t) => ({ texto: t.titulo, url: t.url }))]) {
       const a = document.createElement('a'); a.href = enlace(l.url); a.textContent = l.texto; a.className = 'boton'; d.append(a);
     }
   });
@@ -345,23 +346,22 @@ export function fotograma(dt) {
   render.render(escena, camara);
 }
 
-/* ---- el robot pregunta si quieres jugar: es la única entrada al juego ---- */
+/* ---- globo del robot: solo sale si BreakABot no ha podido arrancar ---- */
 const globo = document.createElement('div');
-globo.className = 'globo'; globo.setAttribute('role', 'dialog'); globo.setAttribute('aria-labelledby', 'globo-texto');
-globo.innerHTML = '<p id="globo-texto"></p><button class="boton lleno" type="button"></button><button class="boton" type="button"></button>';
-globo.children[0].textContent = TEXTOS.juego; globo.children[1].textContent = TEXTOS.jugar; globo.children[2].textContent = TEXTOS.ahoraNo;
-globo.children[1].addEventListener('click', jugar);
-globo.children[2].addEventListener('click', () => pregunta(false));
+globo.className = 'globo'; globo.setAttribute('role', 'alert');
+globo.innerHTML = '<p></p><button class="boton" type="button"></button>';
+globo.children[1].textContent = TEXTOS.cerrar;
+globo.children[1].addEventListener('click', () => avisa(''));
 document.body.append(globo);
-let preguntaEn = 0;
-function pregunta(si) {
-  if (si === globo.classList.contains('abierto')) return;
-  globo.classList.toggle('abierto', si); robot.atento = si; preguntaEn = pos.meta;
-  if (si) { preparaJuego().catch(() => {}); robot.saluda(); colocaGlobo(); globo.children[1].focus({ preventScroll: true }); } else if (globo.contains(document.activeElement)) document.activeElement.blur();
+let avisoEn = 0;
+/* con un texto, abre el globo; sin texto, lo cierra */
+function avisa(texto) {
+  if (texto) { globo.children[0].textContent = texto; avisoEn = pos.meta; colocaGlobo(); }
+  globo.classList.toggle('abierto', !!texto);
 }
 /* encima del robot, sin salirse de la pantalla. Si te vas a otra parada, se quita */
 function colocaGlobo() {
-  if (Math.abs(pos.meta - preguntaEn) > 0.25) { pregunta(false); return; }
+  if (Math.abs(pos.meta - avisoEn) > 0.25) { avisa(''); return; }
   const w = globo.offsetWidth, h = globo.offsetHeight, m = 10;
   v1.copy(robot.grupo.position); v1.y += 0.42; v1.z = 0.3; v1.project(camara);
   const rx = ((v1.x + 1) / 2) * ancho, x = lim(rx - w / 2, m, ancho - w - m), y = lim(((1 - v1.y) / 2) * alto - h - 14, 66, alto - h - m);
@@ -370,22 +370,22 @@ function colocaGlobo() {
 }
 
 /* ---- BreakABot: se juega en esta misma pizarra, encima de lo escrito ----
-   También se puede entrar directamente con la dirección acabada en #breakabot */
+   Se entra tocando el robot, su captura en la parada de juegos o con la dirección acabada en #breakabot */
 const AQUI = '#breakabot';
 let juego = null, preparando = null, entra = 0, alFin = 0, panel = 180, conSombra = [];
-/* se va cargando mientras te piensas la respuesta, así que la web no pesa más por tener el juego */
+/* se carga al ir a jugar, así que la web no pesa más por tener el juego */
 function preparaJuego() {
   return preparando ||= import('../../juego/js/principal.js')
     .then((x) => x.crearJuego({ grupo: escena, camara, render, mundo: escena, salir }))
     .then((j) => { j.medida(ancho, alto); return (juego = j); });
 }
 async function jugar() {
+  robot.atento = true;                                                   // mientras carga, abre los ojos
   try { await preparaJuego(); } catch (e) {
     preparando = null; console.warn('BreakABot:', e);
-    globo.children[0].textContent = TEXTOS.sinJuego + (window.revisando ? `. Revisa juego/ajustes.js: ${e.message}` : ''); globo.children[1].hidden = true;
-    pregunta(true); return;
-  }
-  pregunta(false);
+    avisa(TEXTOS.sinJuego + (window.revisando ? `. Revisa juego/ajustes.js: ${e.message}` : '')); return;
+  } finally { robot.atento = false; }
+  avisa('');
   if (juego.activo || !mundo || montando) return;
   if (entra > 0) finJuego();
   if (location.hash !== AQUI) history.pushState({ juego: true }, '', AQUI);
@@ -404,7 +404,7 @@ function finJuego() {
 }
 addEventListener('popstate', () => { if (location.hash === AQUI) jugar(); else dejaJuego(); });
 
-/* ---- tocar cosas: el robot pregunta, la tele pasa de foto y los imanes, si quieres, se arrastran ---- */
+/* ---- tocar cosas: el robot empieza BreakABot, la tele pasa de foto y los imanes, si quieres, se arrastran ---- */
 const rayo = new T.Raycaster(), plano = new T.Plane(new T.Vector3(0, 0, 1), -0.06), p2 = new T.Vector2();
 function apunta(ev) { p2.set((ev.clientX / ancho) * 2 - 1, 1 - (ev.clientY / alto) * 2); rayo.setFromCamera(p2, camara); }
 function bajo(ev) {
@@ -416,7 +416,7 @@ function bajo(ev) {
   return o ? o.userData.dueno : null;
 }
 function interaccion() {
-  let q = null, dx = 0, dy = 0, mov = 0;
+  let q = null, dx = 0, dy = 0, mov = 0, enRobot = false;
   addEventListener('pointermove', (ev) => {
     if (ev.pointerType === 'mouse') { raton.x = (ev.clientX / ancho) * 2 - 1; raton.y = (ev.clientY / alto) * 2 - 1; }
     if (!mundo) return;
@@ -430,7 +430,7 @@ function interaccion() {
     }
   }, { passive: true });
   lienzo.addEventListener('pointerdown', (ev) => {
-    const b = bajo(ev); mov = 0;
+    const b = bajo(ev); mov = 0; enRobot = b === 'robot';
     if (b && b.iman) {
       q = b; q.arrastra = true;
       if (rayo.ray.intersectPlane(plano, v1)) { dx = v1.x - (q.dx || 0); dy = v1.y - (q.dy || 0); }
@@ -441,7 +441,8 @@ function interaccion() {
   lienzo.addEventListener('pointerup', (ev) => {
     const b = q ? null : bajo(ev);
     if (juego?.activo) { if (b && b.tele) b.tele.siguiente(); return; }
-    pregunta(b === 'robot' && !globo.classList.contains('abierto'));
+    avisa('');
+    if (b === 'robot' && enRobot) { robot.saluda(); jugar(); }           // hay que pulsar y soltar en el robot
     if (b && b.tele) b.tele.siguiente();
     if (b && b.visita) b.visita.tocar();
     suelta();
@@ -453,7 +454,7 @@ function interaccion() {
   }
   addEventListener('keydown', (ev) => {
     if (juego?.activo) return;
-    if (ev.key === 'Escape') pregunta(false);
+    if (ev.key === 'Escape') avisa('');
     const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[ev.key];
     if (d && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ir(lim(Math.round(pos.meta) + d, 0, N - 1)); }
   });
@@ -468,10 +469,12 @@ function llegada() {
   return como === 'back_forward' || como === 'reload' ? recuerda() : parada(location.hash);
 }
 history.scrollRestoration = 'manual';
-addEventListener('pagehide', () => { recuerda(Math.round(pos.meta)); pregunta(false); });
+addEventListener('pagehide', () => { recuerda(Math.round(pos.meta)); avisa(''); });
 /* los enlaces a un trozo de esta página viajan por la pizarra */
 document.addEventListener('click', (ev) => {
-  const a = !ev.defaultPrevented && ev.target.closest('a[href^="#"]'), i = a ? parada(a.hash) : -1;
+  const a = !ev.defaultPrevented && ev.target.closest('a[href^="#"]');
+  if (a && a.hash === AQUI) { ev.preventDefault(); jugar(); return; }
+  const i = a ? parada(a.hash) : -1;
   if (i >= 0) { ev.preventDefault(); ir(i); }
 });
 /* repetir la clase: se vuelve a entrar por el aula */
@@ -531,7 +534,7 @@ async function empezar() {
   calentar();
   doc.classList.remove('cargando');
   if (location.hash === AQUI) jugar();
-  if (new URLSearchParams(location.search).has('prueba')) { window.pizarra = { pregunta, jugar, salir, juego: () => juego, entra: () => entra, camara: () => camara, fotograma, pos, ir, mundo: () => mundo, vuela: (v) => { vuelo = v; }, render, robot: () => robot }; return; }
+  if (new URLSearchParams(location.search).has('prueba')) { window.pizarra = { jugar, salir, juego: () => juego, entra: () => entra, camara: () => camara, fotograma, pos, ir, mundo: () => mundo, vuela: (v) => { vuelo = v; }, render, robot: () => robot }; return; }
 
   /* si el dispositivo va justo, baja la resolución antes que la fluidez */
   let ant = performance.now(), lento = 0, n = 0;

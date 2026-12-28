@@ -1,6 +1,6 @@
 /* BreakABot. Une las reglas (motor.js), el dibujo (escena.js), el sonido y los mandos.
-   Se juega dentro de la clase 3D: pizarra/js/principal.js carga este archivo cuando el
-   robot pregunta si quieres jugar, y le presta la escena, el robot y la pizarra. */
+   Se juega dentro de la clase 3D: pizarra/js/principal.js carga este archivo al
+   tocar el robot o la captura del juego, y le presta la escena, el robot y la pizarra. */
 import { recurso, traducir } from '../../pizarra/js/base.js';
 import { escribir } from '../../pizarra/js/tinta.js';
 import { Vector3 } from '../../pizarra/js/three.min.js';

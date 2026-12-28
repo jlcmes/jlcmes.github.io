@@ -286,6 +286,33 @@ def carrusel(lang):
 """
 
 
+def tarjeta(pr, lang):
+    """Tarjeta de un proyecto o de un juego. Los juegos llevan una captura ("foto") en vez de un icono."""
+    etiquetas = "".join(f"<li>{e(x)}</li>" for x in pr["etiquetas"])
+    enl = []
+    for texto, url in pr["enlaces"]:
+        url = loc(url, lang)
+        if texto == "codigo":
+            enl.append(f'<a href="{url}">{ICONOS["github"]} {t("ver_codigo", lang)}</a>')
+        else:
+            enl.append(f'<a href="{url}">{e(loc(texto, lang))} {ICONOS["flecha"]}</a>')
+    destino = loc(pr.get("url"), lang) or next(u for tx, u in pr["enlaces"] if tx == "codigo")
+    titulo = f"<h3>{e(loc(pr['nombre'], lang))}</h3>"
+    if pr.get("foto"):
+        archivo, ancho, alto = pr["foto"]
+        cabeza = (f'<a class="enlace-proyecto con-captura" href="{destino}"><img src="{prefijo(lang)}pizarra/fotos/{archivo}" '
+                  f'width="{ancho}" height="{alto}" alt="" loading="lazy">{titulo}</a>')
+    else:
+        cabeza = f'<a class="cabeza-proyecto enlace-proyecto" href="{destino}">{icono_proyecto(pr["icono"])}{titulo}</a>'
+    return f"""
+    <article class="tarjeta">
+      {cabeza}
+      <ul class="etiquetas">{etiquetas}</ul>
+      <p>{e(pr['texto'][lang])}</p>
+      <p class="enlaces">{''.join(enl)}</p>
+    </article>"""
+
+
 def pagina_web(lang):
     p = prefijo(lang)
     out = [cabecera_html(lang, "clasica.html", f"{t('titulo_web', lang)} · {t('btn_clasica', lang)}", t("descripcion", lang))]
@@ -309,22 +336,16 @@ def pagina_web(lang):
   <h2>{t('h_destacados', lang)}</h2>
   <p class="sub">{e(t('sub_destacados', lang))}</p>
   <div class="tarjetas">""")
-    for i, pr in enumerate(DESTACADOS, 1):
-        etiquetas = "".join(f"<li>{e(x)}</li>" for x in pr["etiquetas"])
-        enl = []
-        for texto, url in pr["enlaces"]:
-            url = loc(url, lang)
-            if texto == "codigo":
-                enl.append(f'<a href="{url}">{ICONOS["github"]} {t("ver_codigo", lang)}</a>')
-            else:
-                enl.append(f'<a href="{url}">{e(loc(texto, lang))} {ICONOS["flecha"]}</a>')
-        out.append(f"""
-    <article class="tarjeta">
-      <a class="cabeza-proyecto enlace-proyecto" href="{loc(pr.get('url'), lang) or next(u for tx, u in pr['enlaces'] if tx == 'codigo')}">{icono_proyecto(pr['icono'])}<h3>{e(loc(pr['nombre'], lang))}</h3></a>
-      <ul class="etiquetas">{etiquetas}</ul>
-      <p>{e(pr['texto'][lang])}</p>
-      <p class="enlaces">{''.join(enl)}</p>
-    </article>""")
+    out += [tarjeta(pr, lang) for pr in DESTACADOS]
+    out.append(f"""
+  </div>
+</section>
+
+<section id="juegos" class="envoltorio bloque">
+  <h2>{t('h_juegos', lang)}</h2>
+  <p class="sub">{e(t('sub_juegos', lang))}</p>
+  <div class="tarjetas de-dos">""")
+    out += [tarjeta(j, lang) for j in JUEGOS]
     out.append("""
   </div>
 </section>
@@ -344,7 +365,8 @@ def pagina_web(lang):
             cabeza = f'<div class="cabeza-proyecto">{cab}</div>'
         extra = ""
         if a.get("extra"):
-            extra = f'\n      <p class="mas"><a href="{a["extra"][1]}">{e(loc(a["extra"][0], lang))} {ICONOS["flecha"]}</a></p>'
+            texto = t("ver_codigo", lang) if a["extra"][0] == "codigo" else loc(a["extra"][0], lang)
+            extra = f'\n      <p class="mas"><a href="{a["extra"][1]}">{e(texto)} {ICONOS["flecha"]}</a></p>'
         out.append(f"""
     <li>
       {cabeza}

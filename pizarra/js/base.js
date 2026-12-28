@@ -15,4 +15,4 @@ export function traducir(v) {
 }
 export const PARADAS = traducir(C.PARADAS), TEXTOS = traducir(C.TEXTOS), ANTES = C.ANTES;
 export const recurso = (r) => new URL(r, PIZARRA).href;                          // fotos, dibujos, letra…
-export const enlace = (u) => (/^[a-z]+:/.test(u) ? u : new URL(u, WEB).href);    // los de la propia web, desde la raíz
+export const enlace = (u) => (/^([a-z]+:|#)/.test(u) ? u : new URL(u, WEB).href);    // los de la propia web, desde la raíz; con #, en esta página

@@ -15,7 +15,6 @@ La web de siempre está en `clasica.html`, y se llega desde la barra de arriba.
 | Los dibujos a rotulador | carpeta `dibujos/` (SVG de líneas, de 24 × 24) |
 | Las fotos de la tele, lo que duran y las notas de alrededor | la parada `contacto` de `contenido.js` |
 | Los iconos de esas notas | carpeta `iconos/` (SVG cuadrado, de un solo color) |
-| Lo que pregunta el robot al tocarlo | `juego`, `jugar` y `ahoraNo`, en `TEXTOS` de `contenido.js` |
 | El pitido del robot y su volumen | `ROBOT`, en `ajustes.js` |
 | Los robots pequeños: cuántos salen, cuáles y a qué velocidad | `VISITAS`, en `ajustes.js` (`cuantas: 0` los quita) |
 | Que las etiquetas de Tecnologías se puedan arrastrar | `arrastrarImanes`, en `ajustes.js` |
@@ -32,13 +31,15 @@ elige solo (`PROPORCION`, en `ajustes.js`). Si escribes demasiado, la letra se h
 
 **Añadir una foto.** Cópiala en `fotos/` (con 1000 píxeles de ancho basta, y en WebP
 pesa la mitad que en JPG, aunque valen los dos) y añade
-una línea en la parada, dentro de `fotos`. Caben hasta tres por parada:
+una línea en la parada, dentro de `fotos`. Caben hasta cuatro por parada:
 
 ```js
 { archivo: 'robot-vex.jpg', alt: 'Robot VEX con pinza' },
 ```
 
 Con `pie: 'Nuestro robot VEX'` se escribe además un texto en el borde de la foto.
+Con `url: 'https://…'`, la foto se puede pulsar y lleva a esa dirección.
+Así están hechas las de la parada de juegos.
 
 **Añadir un proyecto.** Copia un bloque de `PARADAS` y cambia el `id`, que no puede
 repetirse:
@@ -62,11 +63,11 @@ la octava y, si dura más de un pulso, los pulsos:
 { que: 'bicho', pulso: 0.07, melodia: 'la5 re6 la5 re6 fa#6 la6:2' },
 ```
 
-## El juego escondido
+## BreakABot
 
-Al tocar el robot 841, pregunta si quieres jugar a BreakABot, y se juega en la misma
-pizarra, encima de lo escrito. No hay ningún otro enlace. Con la dirección acabada en
-`#breakabot` se entra directamente. Para cambiarlo, ver [`juego/LEEME.md`](../juego/LEEME.md).
+Al tocar el robot 841 empieza BreakABot, y se juega en la misma pizarra, encima de lo
+escrito. También se entra desde su captura, en la parada de juegos, y con la dirección
+acabada en `#breakabot`. Para cambiarlo, ver [`juego/LEEME.md`](../juego/LEEME.md).
 
 ## Los tres idiomas
 

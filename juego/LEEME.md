@@ -1,6 +1,6 @@
 # BreakABot, el minijuego
 
-Está escondido en la clase 3D: al tocar el robot 841, pregunta si quieres jugar. Se juega
+Empieza al tocar el robot 841 de la clase 3D, o su captura en la parada de juegos. Se juega
 en la misma pizarra, con lo escrito de fondo, y los robots pequeños que ya estaban en ella
 son los primeros en ir a por ti. Al acabar, la cámara enfoca la tele con las fotos y los
 pósits. Para compartirlo: `https://jlcmes.github.io/#breakabot`.
