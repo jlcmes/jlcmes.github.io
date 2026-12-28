@@ -32,7 +32,7 @@ const secciones = PARADAS.map((e) => {
   for (const l of e.lineas || []) pon('p', l);
   for (const g of e.grupos || []) pon('p', `${g.nombre}: ${g.imanes.join(', ')}`);
   for (const h of e.hitos || []) pon('p', `${h.fecha}: ${h.titulo}. ${h.texto}`);
-  for (const f of e.fotos || []) pon('p', `Foto: ${f.alt}`);
+  for (const f of e.fotos || []) { pon('p', `Foto: ${f.alt}`); if (f.texto) pon('p', f.texto); }
   s.append(d); rutas.append(s);
   return s;
 });

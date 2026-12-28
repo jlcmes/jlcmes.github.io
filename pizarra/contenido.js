@@ -33,6 +33,8 @@
      como      'foto' (con borde blanco e imán), 'papel' (hoja con celo)
                o 'movil' (dentro de un teléfono). Si no lo pones, es 'foto'
      pie       texto a mano en el borde de la foto (opcional)
+     texto     descripción que se escribe debajo de la foto (opcional). Si alguna la lleva,
+               las fotos ocupan toda la parada, sin líneas ni enlaces aparte
      url       adónde lleva la foto al pulsarla (opcional). '#breakabot' empieza el juego de la pizarra
      encima    lo que se escribe sobre la foto (opcional). Las posiciones van de
                0 a 1, desde la esquina superior izquierda:
@@ -133,16 +135,11 @@ export const PARADAS = [
     titulo: { es: 'Juegos', en: 'Games', fr: 'Jeux' },
     subtitulo: { es: 'Toca una captura para jugar, gratis y sin registro', en: 'Tap a screenshot to play, free and with no sign-up', fr: 'Touchez une image pour jouer, gratuit et sans inscription' },
     color: 'azul',
-    lineas: {
-      es: ['MatchABot: robots que se programan con bloques y compiten en línea', 'Píntame: dibujos para colorear, para los más pequeños', 'La garra: una máquina de gancho en 3D con 49 regalos', 'BreakABot: el robot de esta pizarra contra los demás'],
-      en: ['MatchABot: code robots with blocks and compete online', 'Píntame: a colouring book for little ones', 'La garra: a 3D claw machine with 49 prizes', 'BreakABot: the robot on this board against the rest'],
-      fr: ['MatchABot : des robots à programmer en blocs, en ligne', 'Píntame : des coloriages pour les tout-petits', 'La garra : une machine à pince en 3D, avec 49 cadeaux', 'BreakABot : le robot de ce tableau contre les autres'],
-    },
     fotos: [
-      { archivo: 'matchabot-carrera.webp', pie: 'MatchABot', url: { es: 'matchabot/?lang=es', en: 'matchabot/?lang=en', fr: 'matchabot/?lang=fr' }, alt: { es: 'MatchABot: carrera de robots por un circuito con un puente apoyado en lápices', en: 'MatchABot: robots racing on a track with a bridge held up by pencils', fr: 'MatchABot : course de robots sur un circuit avec un pont posé sur des crayons' } },
-      { archivo: 'pintame.webp', pie: 'Píntame', url: 'https://jlcmes.github.io/pintame/', alt: { es: 'Píntame: un unicornio a medio colorear, con las herramientas y los colores a los lados', en: 'Píntame: a unicorn being coloured in, with the tools and colours at the sides', fr: 'Píntame : une licorne en cours de coloriage, avec les outils et les couleurs sur les côtés' } },
-      { archivo: 'garra.webp', pie: 'La garra', url: 'https://jlcmes.github.io/juego-garra/', alt: { es: 'La garra de los regalos: el gancho sobre un montón de peluches y bolas con premios', en: 'La garra de los regalos: the claw above a pile of soft toys and prize balls', fr: 'La garra de los regalos : la pince au-dessus des peluches et des boules à cadeaux' } },
-      { archivo: 'breakabot.webp', pie: 'BreakABot', url: '#breakabot', alt: { es: 'BreakABot: el robot 841 rodeado de otros robots en la pizarra', en: 'BreakABot: robot 841 surrounded by other robots on the whiteboard', fr: "BreakABot : le robot 841 entouré d'autres robots sur le tableau" } },
+      { archivo: 'matchabot-carrera.webp', pie: 'MatchABot', texto: { es: 'Robots que se programan con bloques y compiten en línea', en: 'Code robots with blocks and compete online', fr: 'Des robots à programmer en blocs, en ligne' }, url: { es: 'matchabot/?lang=es', en: 'matchabot/?lang=en', fr: 'matchabot/?lang=fr' }, alt: { es: 'MatchABot: carrera de robots por un circuito con un puente apoyado en lápices', en: 'MatchABot: robots racing on a track with a bridge held up by pencils', fr: 'MatchABot : course de robots sur un circuit avec un pont posé sur des crayons' } },
+      { archivo: 'pintame.webp', pie: 'Píntame', texto: { es: 'Dibujos para colorear, para los más pequeños', en: 'A colouring book for little ones', fr: 'Des coloriages pour les tout-petits' }, url: 'https://jlcmes.github.io/pintame/', alt: { es: 'Píntame: un unicornio a medio colorear, con las herramientas y los colores a los lados', en: 'Píntame: a unicorn being coloured in, with the tools and colours at the sides', fr: 'Píntame : une licorne en cours de coloriage, avec les outils et les couleurs sur les côtés' } },
+      { archivo: 'garra.webp', pie: 'La garra', texto: { es: 'Una máquina de gancho en 3D con 49 regalos', en: 'A 3D claw machine with 49 prizes', fr: 'Une machine à pince en 3D, avec 49 cadeaux' }, url: 'https://jlcmes.github.io/juego-garra/', alt: { es: 'La garra de los regalos: el gancho sobre un montón de peluches y bolas con premios', en: 'La garra de los regalos: the claw above a pile of soft toys and prize balls', fr: 'La garra de los regalos : la pince au-dessus des peluches et des boules à cadeaux' } },
+      { archivo: 'breakabot.webp', pie: 'BreakABot', texto: { es: 'El robot de esta pizarra contra los demás', en: 'The robot on this board against the rest', fr: 'Le robot de ce tableau contre les autres' }, url: '#breakabot', alt: { es: 'BreakABot: el robot 841 rodeado de otros robots en la pizarra', en: 'BreakABot: robot 841 surrounded by other robots on the whiteboard', fr: "BreakABot : le robot 841 entouré d'autres robots sur le tableau" } },
     ],
   },
 

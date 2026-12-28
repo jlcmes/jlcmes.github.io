@@ -39,7 +39,7 @@ una línea en la parada, dentro de `fotos`. Caben hasta cuatro por parada:
 
 Con `pie: 'Nuestro robot VEX'` se escribe además un texto en el borde de la foto.
 Con `url: 'https://…'`, la foto se puede pulsar y lleva a esa dirección.
-Así están hechas las de la parada de juegos.
+Con `texto: '…'`, la descripción se escribe debajo de la foto. Así está hecha la parada de juegos.
 
 **Añadir un proyecto.** Copia un bloque de `PARADAS` y cambia el `id`, que no puede
 repetirse:

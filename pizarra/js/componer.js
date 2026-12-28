@@ -185,6 +185,29 @@ export async function componer(e, vertical, indice) {
     return r;
   }
 
+  /* ---- fotos con su descripción debajo: en fila, o de dos en dos en el móvil ---- */
+  if ((e.fotos || []).some((f) => f.texto)) {
+    const lista = e.fotos, col = vertical ? 2 : lista.length, filas = Math.ceil(lista.length / col);
+    const texturas = await Promise.all(lista.map((f) => cargarFoto(recurso('fotos/' + f.archivo))));
+    const y = cabecera(A.x0, A.y1, A.w) - 0.08, cw = A.w / col, ch = (y - A.y0) / filas, w = cw - 0.12, aire = 0.1;
+    const fotos = lista.map((f, i) => texturas[i] && foto(f, texturas[i], w, ch * 0.7, i + indice));
+    const hf = Math.max(0, ...fotos.map((o) => (o ? o.userData.caja[1] : 0)));      // la misma altura de texto en todas
+    const texto = (f, k, x, yy) => escribir(f.texto || '', { x, y: yy, tam: L.texto * k, ancho: w - 0.08, centro: true, interlinea: 1.08 });
+    const alto = (k) => Math.max(...lista.map((f) => texto(f, k, 0, 0).h));
+    let k = 1.1;
+    while (k > 0.5 && hf + aire + alto(k) > ch - 0.1) k -= 0.04;
+    const sobra = Math.max(0, ch - hf - aire - alto(k)) / 2;
+    lista.forEach((f, i) => {
+      const x = A.x0 + (i % col + 0.5) * cw, arriba = y - Math.floor(i / col) * ch - Math.min(sobra, 0.2), o = fotos[i];
+      if (o) {
+        poner(o, x, arriba - hf / 2, [-0.025, 0.02, 0.016, -0.022][i % 4], 0.35 + i * 0.32, { boton: !!f.url });
+        if (f.url) enlazar(o, { texto: f.pie || f.alt, url: f.url });
+      }
+      tinta(texto(f, k, x, arriba - hf - aire).trazos, 0.4);
+    });
+    return r;
+  }
+
   /* ---- proyecto ---- */
   const lista = e.fotos || [];
   const texturas = await Promise.all(lista.map((f) => cargarFoto(recurso('fotos/' + f.archivo))));

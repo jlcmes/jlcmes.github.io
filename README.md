@@ -49,8 +49,8 @@ solo lo ves tú: si la pizarra no puede arrancar, las visitas pasan a la versió
 
 ## Añadir un juego
 
-1. En `pizarra/contenido.js`, la parada `juegos` tiene una línea y una captura con enlace
-   por juego. Caben cuatro capturas, así que para un quinto juego, copia la parada entera y cambia el `id`.
+1. En `pizarra/contenido.js`, la parada `juegos` tiene una captura por juego, con su
+   descripción (`texto`) y su enlace (`url`). Caben cuatro capturas, así que para un quinto juego, copia la parada entera y cambia el `id`.
 2. En la versión clásica, añádelo a `JUEGOS` en `_build/contenido.py` y genera la web.
 
 Las capturas están en `pizarra/fotos/` y las usan las dos versiones.
