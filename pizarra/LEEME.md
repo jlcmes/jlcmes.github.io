@@ -17,6 +17,7 @@ La web de siempre está en `clasica.html`, y se llega desde la barra de arriba.
 | Los iconos de esas notas | carpeta `iconos/` (SVG cuadrado, de un solo color) |
 | El pitido del robot y su volumen | `ROBOT`, en `ajustes.js` |
 | Los robots pequeños: cuántos salen, cuáles y a qué velocidad | `VISITAS`, en `ajustes.js` (`cuantas: 0` los quita) |
+| Con cuánto detalle se dibuja en el móvil | `MOVIL`, en `ajustes.js` |
 | Que las etiquetas de Tecnologías se puedan arrastrar | `arrastrarImanes`, en `ajustes.js` |
 | Lo que enseña la pantalla de la placa electrónica | `PANTALLAS`, en `js/placa.js` |
 | El tipo de letra | ver «Cambiar la letra» |
@@ -114,7 +115,7 @@ poco para que no haya dos iguales; cuánto, se cambia con `temblor` en `ajustes.
 | `base.js` | Idioma y rutas de los archivos |
 | `principal.js` | Cámara, scroll, robot, enlaces y bucle de dibujo |
 | `componer.js` | Coloca el contenido de cada parada |
-| `adelanta.js` | Pide las fotos cuanto antes |
+| `adelanta.js` | Pide y descomprime las fotos cuanto antes, sin parar la página |
 | `tinta.js` | Los trazos de rotulador |
 | `objetos.js` | Fotos, papeles, imanes, notas, teléfono y rotulador |
 | `vigilar.js`, `revisar.js` | Avisan si hay un error al editar (en tu ordenador o con `?revisar`) |
@@ -127,6 +128,9 @@ poco para que no haya dos iguales; cuánto, se cambia con `temblor` en `ajustes.
 - Al cambiar de idioma o volver desde otra página, sigues en la misma parada.
 - Si el dispositivo pide menos movimiento, todo aparece ya escrito y la cámara no vuela.
 - En dispositivos lentos baja sola la resolución para que siga fluida.
+- En el móvil, durante el vuelo de entrada, la pizarra es una foto de sí misma hecha en ese momento
+  (`ponFoto`, en `principal.js`), con menos resolución y texturas más pequeñas. Al llegar se cambia por la de verdad.
+- Las fotos de la tele acabadas en `-1600` se cambian en el móvil por las `-800`, si existen.
 
 Licencias: three.js es MIT y la letra sale de Kalam (SIL Open Font License).
 Los textos de las licencias están junto a cada archivo.

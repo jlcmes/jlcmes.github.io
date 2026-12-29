@@ -2,6 +2,7 @@
    con ordenadores y la pizarra blanca con su marco. Medidas: 1 unidad ≈ 16 cm. */
 import * as T from './three.min.js';
 import { COLOR } from '../ajustes.js';
+import { TACTIL } from './base.js';
 import { conSol } from './luz.js';
 import { azar } from './tinta.js';
 import { cajaRedonda, fundir, plastico, rotulador, iman } from './objetos.js';
@@ -9,9 +10,11 @@ import { cajaRedonda, fundir, plastico, rotulador, iman } from './objetos.js';
 const std = (o) => new T.MeshStandardMaterial(o);
 function lienzo(w, h, f, rep) {
   const c = document.createElement('canvas');
-  c.width = w; c.height = h; f(c.getContext('2d'), w, h);
+  const k = TACTIL ? 0.5 : 1;                         // en el móvil, texturas a la mitad: no se nota y pesan la cuarta parte
+  c.width = w * k; c.height = h * k;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.scale(k, k); f(x, w, h);
   const t = new T.CanvasTexture(c);
-  t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+  t.colorSpace = T.SRGBColorSpace; t.anisotropy = TACTIL ? 2 : 8;
   if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); }
   return t;
 }
@@ -141,7 +144,7 @@ export function crearAula(W, H, hueco = 0) {
   for (const [geo, ma, [x, y, z]] of PIEZAS) {
     const o = new T.InstancedMesh(geo, ma, sitios.length);
     sitios.forEach(([sx, sz], i) => o.setMatrixAt(i, mtx.makeTranslation(sx + x, suelo + y, sz + z)));
-    o.castShadow = o.receiveShadow = true; o.frustumCulled = false; mesas.add(o);
+    o.castShadow = o.receiveShadow = !TACTIL; o.frustumCulled = false; mesas.add(o);
   }
   for (const o of [g, ban, bor, ven, cor]) fundir(o);
   return { grupo: g, mesas, suelo, fondo, bandeja: new T.Vector3(bw * 0.05, -H / 2 - 0.36 + 0.17, 0.1 + 0.42) };   // bandeja: donde se deja el rotulador

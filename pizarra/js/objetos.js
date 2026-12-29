@@ -2,6 +2,7 @@
    y el rotulador. Cada función devuelve un grupo de three.js mirando hacia +z. */
 import * as T from './three.min.js';
 import { COLOR, LETRA, TINTA } from '../ajustes.js';
+import { mapaDeBits } from './adelanta.js';
 import { recurso } from './base.js';
 import { conSol } from './luz.js';
 import { crearTinta, escribir, medir } from './tinta.js';
@@ -83,9 +84,15 @@ export function etiqueta(texto, color, tam) {
 
 /* ---- papel, fotos y teléfono ---- */
 const cargador = new T.TextureLoader();
-export const cargarFoto = (url) => new Promise((si) => cargador.load(url, (t) => {
-  t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; si(t);
-}, undefined, () => si(null)));
+export async function cargarFoto(url) {
+  const b = await mapaDeBits(url);
+  let t;
+  if (b) {                                          // un ImageBitmap no se puede girar al subirlo: se le da la vuelta aquí
+    t = new T.Texture(b); t.flipY = false; t.repeat.y = -1; t.offset.y = 1; t.needsUpdate = true;
+  } else t = await cargador.loadAsync(url).catch(() => null);
+  if (t) { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; }
+  return t;
+}
 
 function celo(w = 0.42) {
   const m = new T.Mesh(new T.PlaneGeometry(w, 0.15), mat('celo', () => std({ color: '#efe6c2', roughness: 0.55, transparent: true, opacity: 0.72, depthWrite: false })));

@@ -1,7 +1,7 @@
 /* Monta la pizarra y mueve la cámara y el robot con el scroll. */
 import * as T from './three.min.js';
-import { ANTES, PARADAS, TEXTOS, enlace, recurso } from './base.js';
-import { CELDA, COLOR, MOVIMIENTO as M, PROPORCION } from '../ajustes.js';
+import { ANTES, PARADAS, TACTIL, TEXTOS, enlace, recurso } from './base.js';
+import { CELDA, COLOR, MOVIL, MOVIMIENTO as M, PROPORCION } from '../ajustes.js';
 import { cargarLetra, crearTinta, escribir, medir, subrayado } from './tinta.js';
 import { componer } from './componer.js';
 import { crearAula } from './aula.js';
@@ -62,12 +62,14 @@ function sinPizarra(motivo) {
 /* ---- escena ---- */
 const v1 = new T.Vector3(), v2 = new T.Vector3();
 const YA = 1e6;                                        // toda la tinta está escrita desde el principio
+const SOMBRAS = TACTIL ? MOVIL.sombras : 2048;
 let render, escena, camara, sol, aula, robot, mundo = null;
 const reloj = { t: 0 }, raton = { x: 0, y: 0, sx: 0, sy: 0 };
 
 function preparar() {
   render = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
   render.shadowMap.enabled = true;
+  render.shadowMap.autoUpdate = !TACTIL;
   render.shadowMap.type = T.PCFShadowMap;
   escena = new T.Scene();
   escena.background = new T.Color('#cfccc2');
@@ -76,8 +78,8 @@ function preparar() {
   camara = new T.PerspectiveCamera(35, 1, 0.3, 140);
   sol = new T.DirectionalLight('#fffaf2', 2.75);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
-  sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.012; sol.shadow.radius = 3.2;
+  sol.shadow.mapSize.set(SOMBRAS, SOMBRAS);
+  sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.012; sol.shadow.radius = 3.2 * SOMBRAS / 2048;
   escena.add(sol, sol.target);
 }
 
@@ -240,28 +242,69 @@ function poseEn(s) {
   return e;
 }
 const pos = { s: 0, meta: 0 };
+let cuadro = 0, posado = 0;                            // fotogramas dibujados, y segundos desde que acabó el vuelo
 let vuelo = 0;                                         // 0 = en el aula, 1 = delante de la pizarra
 export function ir(i, brusco) { scrollTo({ top: secciones[0].offsetTop + i * paso(), behavior: brusco || quieto.matches ? 'instant' : 'smooth' }); }
 const paso = () => secciones[1].offsetTop - secciones[0].offsetTop;
 
+/* ---- la pizarra en una foto: solo en el móvil y durante el vuelo de entrada ----
+   Desde el fondo del aula se ven todas las paradas a la vez, y dibujarlas es lo que más cuesta. Mientras
+   dura el vuelo, todas menos la primera se cambian por una foto de la pizarra hecha en ese momento */
+let foto = null;
+function ponFoto() {
+  if (!TACTIL || !MOVIL.fotoPizarra || foto || quieto.matches) return;
+  const m = mundo, { W, H, V } = m, w = Math.min(MOVIL.fotoPizarra, render.capabilities.maxTextureSize);
+  const otras = m.paradas.filter((P) => P.i !== 0 && P.i !== TELE), estorban = [m.paradas[0].g, robot.grupo, m.camino, aula.mesas];
+  const lienzoFoto = new T.WebGLRenderTarget(w, Math.round((w * H) / W), { type: T.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter });
+  const deFrente = new T.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 40);
+  deFrente.position.z = 20;
+  const veia = estorban.map((o) => o.visible);
+  for (const o of estorban) o.visible = false;
+  render.shadowMap.needsUpdate = true;
+  render.setRenderTarget(lienzoFoto); render.render(escena, deFrente); render.setRenderTarget(null);
+  estorban.forEach((o, i) => { o.visible = veia[i]; });
+  const malla = new T.Group(), papel = new T.MeshBasicMaterial({ map: lienzoFoto.texture });
+  for (const P of otras) {                               // un trozo de foto en cada casilla
+    const g = new T.PlaneGeometry(V.paso, V.h), p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (P.cx + p.getX(i)) / W + 0.5, (P.cy + p.getY(i)) / H + 0.5);
+    const o = new T.Mesh(g, papel);
+    o.position.set(P.cx, P.cy, 0.003); malla.add(o);
+    P.g.visible = false;
+  }
+  m.grupo.add(malla);
+  render.shadowMap.needsUpdate = true;
+  foto = () => {
+    for (const P of otras) P.g.visible = true;
+    m.grupo.remove(malla);
+    for (const o of malla.children) o.geometry.dispose();
+    papel.dispose(); lienzoFoto.dispose(); foto = null;
+    render.shadowMap.needsUpdate = true;
+  };
+}
+const quitaFoto = () => foto?.();
+
 /* ---- un fotograma ---- */
-export function fotograma(dt) {
+/* dt: segundos que avanza la animación, sin saltos bruscos. real: los que han pasado de verdad, para que el
+   vuelo de entrada no se alargue en un móvil lento */
+export function fotograma(dt, real = dt) {
   const m = mundo, fijo = quieto.matches;
   reloj.t += dt; const t = reloj.t;
   uBrisa.value = fijo ? 0 : t;
-  if (vuelo < 1) vuelo = fijo ? 1 : Math.min(1, vuelo + dt / M.entrada);
+  if (vuelo < 1) vuelo = fijo ? 1 : Math.min(1, vuelo + real / M.entrada);
+  posado = vuelo < 1 ? 0 : posado + dt;
   pos.meta = lim((scrollY - secciones[0].offsetTop) / paso(), 0, N - 1);
   if (fijo) pos.s = Math.round(pos.meta);
   else pos.s += (pos.meta - pos.s) * (1 - Math.exp(-dt * M.suavidad));
   if (Math.abs(pos.meta - pos.s) < 0.0004) pos.s = pos.meta;
   uDia.value = pos.s * 0.018;
+  if (vuelo === 1 || pos.s > 0.02) quitaFoto();
 
   /* si se está jugando, manda el juego: la cámara y el robot pasan de un sitio al otro sin cortes */
   const J = juego && (juego.activo || entra > 0) ? juego : null;
   if (J) entra = fijo ? +J.activo : lim(entra + (J.activo ? dt / 1.1 : -dt / 0.9), 0, 1);
   const k = J ? suave(entra) : 0;
   if (J) J.paso(dt, k);
-  aula.mesas.visible = !J;                             // las mesas quedarían delante de la cámara del juego
+  aula.mesas.visible = !J && !(TACTIL && vuelo === 1);  // las mesas quedarían delante de la cámara del juego, y en el móvil solo se ven al entrar
 
   /* cámara */
   raton.sx += (raton.x - raton.sx) * Math.min(1, dt * 4); raton.sy += (raton.y - raton.sy) * Math.min(1, dt * 4);
@@ -277,8 +320,8 @@ export function fotograma(dt) {
   camara.lookAt(e.x, e.y, 0);
   camara.updateMatrixWorld();
 
-  if (m.tele) m.tele.animar(dt, fijo);
-  if (k < 1) m.visitas.animar(dt, t, pos.s, fijo);
+  if (m.tele) m.tele.animar(dt, fijo, posado < 1);
+  if (k < 1 && !foto) m.visitas.animar(dt, t, pos.s, fijo);
   if (J) for (const v of m.visitas.lista) { v.g.visible = !J.activo && k < 0.5; v.g.scale.setScalar(v.escala * suave(1 - k * 2) + 0.001); }   // se han ido a jugar
 
   /* sol: la zona con sombras sigue a la cámara */
@@ -286,7 +329,8 @@ export function fotograma(dt) {
   if (sol.shadow.camera.right !== S) {
     Object.assign(sol.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 120 });
     sol.shadow.camera.updateProjectionMatrix();
-    sol.shadow.radius = 3.4 * 8.5 / S;
+    sol.shadow.radius = 3.4 * 8.5 / S * SOMBRAS / 2048;
+    render.shadowMap.needsUpdate = true;
   }
   const g = S / 16;
   sol.target.position.set(Math.round(e.x / g) * g, Math.round(e.y / g) * g, S > 20 ? 8 : 0);
@@ -343,6 +387,7 @@ export function fotograma(dt) {
   apuntaIdiomas();
   if (J) J.avisa();
   if (J && !J.activo && entra === 0) finJuego();
+  if (TACTIL && ++cuadro % MOVIL.sombrasCada === 0) render.shadowMap.needsUpdate = true;
   render.render(escena, camara);
 }
 
@@ -387,6 +432,7 @@ async function jugar() {
   } finally { robot.atento = false; }
   avisa('');
   if (juego.activo || !mundo || montando) return;
+  quitaFoto();
   if (entra > 0) finJuego();
   if (location.hash !== AQUI) history.pushState({ juego: true }, '', AQUI);
   doc.classList.add('jugando');
@@ -483,6 +529,7 @@ function repetir(ev) {
   doc.classList.add('cargando');
   setTimeout(() => {
     ir(0, true); pos.s = pos.meta = 0; vuelo = 0;
+    fotograma(0.0001); ponFoto();
     doc.classList.remove('cargando');
   }, quieto.matches ? 0 : 900);
 }
@@ -497,7 +544,8 @@ function apuntaIdiomas() {
 }
 
 /* ---- arranque ---- */
-let calidad = Math.min(devicePixelRatio || 1, 2), montando = false;
+const TOPE = Math.min(devicePixelRatio || 1, TACTIL ? MOVIL.resolucion : 2);
+let calidad = TACTIL ? Math.min(TOPE, MOVIL.resolucionInicial) : TOPE, montando = false;
 async function medida() {
   ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
   const vertical = ancho / alto < 0.95;
@@ -505,7 +553,7 @@ async function medida() {
     if (montando) return;
     montando = true;
     const viejo = mundo;
-    if (viejo) { escena.remove(viejo.grupo); viejo.enlaces.forEach((l) => l.a.remove()); mundo = null; }
+    if (viejo) { quitaFoto(); escena.remove(viejo.grupo); viejo.enlaces.forEach((l) => l.a.remove()); mundo = null; }
     camara.fov = vertical ? 38 : 35;
     const nuevo = await montar(vertical);
     escena.add(nuevo.grupo); mundo = nuevo; montando = false;
@@ -532,21 +580,29 @@ async function empezar() {
   new ResizeObserver(() => medida()).observe(lienzo);
   await render.compileAsync(escena, camara);
   calentar();
+  if (vuelo < 1) ponFoto();
   doc.classList.remove('cargando');
   if (location.hash === AQUI) jugar();
   if (new URLSearchParams(location.search).has('prueba')) { window.pizarra = { jugar, salir, juego: () => juego, entra: () => entra, camara: () => camara, fotograma, pos, ir, mundo: () => mundo, vuela: (v) => { vuelo = v; }, render, robot: () => robot }; return; }
 
-  /* si el dispositivo va justo, baja la resolución antes que la fluidez */
-  let ant = performance.now(), lento = 0, n = 0;
+  /* si el dispositivo va justo, baja la resolución antes que la fluidez. En el móvil se entra con
+     menos resolución y solo sube, al acabar el vuelo, si ha ido fluido (50 fotogramas por segundo o más) */
+  const cambiaCalidad = (c) => { calidad = c; render.setPixelRatio(c); render.setSize(ancho, alto, false); };
+  let ant = performance.now(), lento = 0, n = 0, suma = 0, volando = vuelo < 1;
   render.setAnimationLoop((ahora) => {
     const dt = Math.min(0.05, (ahora - ant) / 1000), ms = ahora - ant; ant = ahora;
     if (!mundo || document.hidden) return;
-    fotograma(dt);
-    if (ms < 200) { n++; if (ms > 25) lento++; }
-    if (n === 90) {
-      if (lento > 45 && calidad > 0.9) { calidad = Math.max(0.9, calidad * 0.8); render.setPixelRatio(calidad); render.setSize(ancho, alto, false); }
-      else if (lento > 45 && sol.castShadow && sol.shadow.mapSize.x > 1024) { sol.shadow.mapSize.set(1024, 1024); sol.shadow.map?.dispose(); sol.shadow.map = null; }
-      n = lento = 0;
+    fotograma(dt, Math.min(0.12, ms / 1000));
+    if (ms < 500) { n++; suma += ms; if (ms > 25) lento++; }
+    if (volando) {
+      if (vuelo < 1) return;
+      volando = false;
+      if (TACTIL && suma / n < 20) cambiaCalidad(TOPE);
+      n = lento = suma = 0;
+    } else if (n >= 90 || (n >= 10 && suma > 1000)) {       // cada segundo, o cada 90 fotogramas si va muy fluido
+      if (lento > n / 2 && calidad > 0.9) cambiaCalidad(Math.max(0.9, calidad * 0.8));
+      else if (lento > n / 2 && sol.castShadow && sol.shadow.mapSize.x > 1024) { sol.shadow.mapSize.set(1024, 1024); sol.shadow.map?.dispose(); sol.shadow.map = null; }
+      n = lento = suma = 0;
     }
   });
 }

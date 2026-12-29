@@ -46,6 +46,16 @@ export const LETRA = {
   temblor: 1,                     // 0 = todas las letras iguales, 2 = muy irregular
 };
 
+/* En móviles y tabletas se dibuja con menos detalle, sobre todo en el vuelo de entrada,
+   que es lo que más cuesta porque se ve el aula entera */
+export const MOVIL = {
+  resolucionInicial: 1.5,         // píxeles dibujados por punto de pantalla al entrar
+  fotoPizarra: 2048,              // en el vuelo, la pizarra es una foto de este ancho. 0 = se dibuja entera
+  resolucion: 2,                  // y al acabar el vuelo, si ha ido fluido. Si el móvil no puede, baja sola
+  sombras: 1024,                  // tamaño del mapa de sombras (en ordenador, 2048)
+  sombrasCada: 3,                 // las sombras se recalculan uno de cada tantos fotogramas
+};
+
 export const MOVIMIENTO = {
   pantallasPorParada: 1.35,       // cuánto scroll hay entre paradas
   suavidad: 5.5,                  // más alto = la cámara sigue más deprisa

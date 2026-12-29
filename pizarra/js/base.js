@@ -14,5 +14,6 @@ export function traducir(v) {
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, traducir(x)]));
 }
 export const PARADAS = traducir(C.PARADAS), TEXTOS = traducir(C.TEXTOS), ANTES = C.ANTES;
+export const TACTIL = matchMedia('(pointer: coarse)').matches;                     // móvil o tableta: se dibuja con menos detalle
 export const recurso = (r) => new URL(r, PIZARRA).href;                          // fotos, dibujos, letra…
 export const enlace = (u) => (/^([a-z]+:|#)/.test(u) ? u : new URL(u, WEB).href);    // los de la propia web, desde la raíz; con #, en esta página

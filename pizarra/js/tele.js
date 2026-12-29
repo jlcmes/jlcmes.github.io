@@ -1,7 +1,7 @@
 /* La televisión del aula: pasa las fotos de una en una, con un fundido, y su luz
    se refleja un poco en la pared. */
 import * as T from './three.min.js';
-import { recurso } from './base.js';
+import { TACTIL, recurso } from './base.js';
 import { cajaRedonda, cargarFoto, fundir, plastico } from './objetos.js';
 
 const COMUN = `
@@ -55,7 +55,8 @@ export function crearTele({ fotos, segundos = 4 }, w, xc = -w * 0.3) {   // xc: 
   const encaja = (v, i, zoom) => {
     const t = listas[i], a = t.image.width / t.image.height, s = 16 / 9, [fx, fy] = fotos[i].foco || [0.5, 0.5];
     const x = (a > s ? s / a : 1) / zoom, y = (a > s ? 1 : a / s) / zoom;
-    v.value.set((1 - x) * fx, (1 - y) * (1 - fy), x, y);
+    const y0 = (1 - y) * (1 - fy);
+    if (t.flipY) v.value.set((1 - x) * fx, y0, x, y); else v.value.set((1 - x) * fx, 1 - y0, x, -y);   // las que vienen del revés
   };
   const listas = [];
   let act = -1, sig = -1, t = 0, fundido = 0, edad = 0, edadB = 0;
@@ -64,7 +65,8 @@ export function crearTele({ fotos, segundos = 4 }, w, xc = -w * 0.3) {   // xc: 
   const pide = async () => {
     pedidas = true;
     for (const [i, f] of fotos.entries()) {
-      listas[i] = await cargarFoto(recurso(f.archivo.includes('/') ? f.archivo : 'fotos/' + f.archivo));
+      const url = recurso(f.archivo.includes('/') ? f.archivo : 'fotos/' + f.archivo);
+      listas[i] = (TACTIL && /-1600\./.test(url) && await cargarFoto(url.replace('-1600.', '-800.'))) || await cargarFoto(url);   // en el móvil, la pequeña si la hay
       if (listas[i] && act < 0) { act = i; u.tA.value = listas[i]; encaja(u.vA, i, 1); }
     }
   };
@@ -76,8 +78,8 @@ export function crearTele({ fotos, segundos = 4 }, w, xc = -w * 0.3) {   // xc: 
   g.userData.tele = {
     pantalla,
     siguiente() { if (act >= 0 && sig < 0) { cambia(); t = 0; } },
-    animar(dt, quieto) {
-      if (!pedidas) pide();
+    animar(dt, quieto, volando) {
+      if (!pedidas && !(TACTIL && volando)) pide();       // en el móvil, un segundo después del vuelo de entrada
       if (act < 0) return;
       t += dt; edad += dt; edadB += dt;
       const zoom = (e) => (quieto ? 1 : 1 + Math.min(0.09, e * 0.011));

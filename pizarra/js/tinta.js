@@ -114,7 +114,7 @@ export async function leerDibujo(url) {
   const svg = document.importNode(doc, true);
   svg.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden';
   document.body.append(svg);
-  const trazos = [];
+  const trazos = [], medir = [];                       // primero se añaden todos y luego se miden: así solo se colocan una vez
   for (const el of svg.querySelectorAll('path,line,rect,circle,ellipse,polyline,polygon')) {
     if (el.tagName === 'circle' && el.getAttribute('fill') === 'currentColor') {
       trazos.push({ punto: [el.cx.baseVal.value, el.cy.baseVal.value], r: el.r.baseVal.value });
@@ -125,10 +125,13 @@ export async function leerDibujo(url) {
     for (const d of partes) {
       const e = d === null ? el : document.createElementNS('http://www.w3.org/2000/svg', 'path');
       if (d !== null) { e.setAttribute('d', d); svg.append(e); }
-      const L = e.getTotalLength(), n = Math.max(2, Math.ceil(L / 0.45)), p = [];
-      for (let i = 0; i <= n; i++) { const q = e.getPointAtLength((L * i) / n); p.push(q.x, q.y); }
-      trazos.push({ p });
+      const p = [];
+      trazos.push({ p }); medir.push([e, p]);
     }
+  }
+  for (const [e, p] of medir) {
+    const L = e.getTotalLength(), n = Math.max(2, Math.ceil(L / 0.45));
+    for (let i = 0; i <= n; i++) { const q = e.getPointAtLength((L * i) / n); p.push(q.x, q.y); }
   }
   svg.remove();
   return trazos;
