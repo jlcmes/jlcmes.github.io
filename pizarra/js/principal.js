@@ -219,6 +219,7 @@ function encuadrar() {
   const dist = (w, h, abajo = 0) => Math.max(h / (2 * tan * (1 - barra - abajo)), w / (2 * tan * asp));
   m.marco = (i, abajo) => {
     const p = m.paradas[i], tele = p.marco;
+    if (tele && alto < 480 && !m.vertical) abajo *= 0.75;             // móvil tumbado: los botones tapan ordenadores, y a cambio la tele sale más grande
     const d = tele ? dist(tele.w, tele.h, abajo) : dist(m.V.w * (m.vertical ? 1.0 : 1.02), m.V.h * 1.02, abajo);
     const y = p.cy + (tele ? tele.dy : 0) + tan * d * (barra - abajo);
     return tele ? { x: p.cx + tele.dx, y, d, yaw: -M.giroCamara * (m.vertical ? 0.4 : 1.1), pit: 0.02 }
@@ -326,7 +327,7 @@ export function fotograma(dt, real = dt) {
   if (J) for (const v of m.visitas.lista) { v.g.visible = !J.activo && k < 0.5; v.g.scale.setScalar(v.escala * suave(1 - k * 2) + 0.001); }   // se han ido a jugar
 
   /* sol: la zona con sombras sigue a la cámara */
-  const S = k > 0.5 && alFin < 0.5 ? J.sombra : e.d > 22 ? 34 : e.d > 13 ? 16 : 8.5;
+  const S = k > 0.5 && alFin < 0.5 ? J.sombra : e.d > 22 ? 34 : e.d > 13 ? 16 : m.vertical ? 5.2 : 8.5;   // en el móvil se ve menos ancho: más juntas, más nítidas
   if (sol.shadow.camera.right !== S) {
     Object.assign(sol.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 120 });
     sol.shadow.camera.updateProjectionMatrix();
@@ -387,7 +388,10 @@ export function fotograma(dt, real = dt) {
   apuntaIdiomas();
   if (J) J.avisa();
   if (J && !J.activo && entra === 0) finJuego();
-  if (TACTIL && ++cuadro % MOVIL.sombrasCada === 0) render.shadowMap.needsUpdate = true;
+  /* en el móvil, con todo quieto o durante el vuelo, las sombras se recalculan solo de vez en cuando. Si el robot
+     se mueve, en cada fotograma: si no, su sombra se queda atrás */
+  const corre = vuelo === 1 && (pos.s !== pos.meta || J);
+  if (TACTIL && (corre || ++cuadro % MOVIL.sombrasCada === 0)) render.shadowMap.needsUpdate = true;
   render.render(escena, camara);
 }
 

@@ -52,7 +52,7 @@ export const MOVIL = {
   fotoPizarra: 2048,              // en el vuelo, la pizarra es una foto de este ancho. 0 = se dibuja entera
   resolucion: 2,                  // y al acabar el vuelo, si ha ido fluido. Si el móvil no puede, baja sola
   sombras: 1024,                  // tamaño del mapa de sombras (en ordenador, 2048)
-  sombrasCada: 3,                 // las sombras se recalculan uno de cada tantos fotogramas
+  sombrasCada: 3,                 // con el robot quieto, las sombras se recalculan uno de cada tantos fotogramas
 };
 
 /* La línea negra que sigue el robot, como las de los circuitos de siguelíneas */
@@ -66,6 +66,8 @@ export const MESAS = {
   ancha: { distancia: 6, filas: 3 },    // ordenador. distancia: de la pizarra a la primera fila
   alta: { distancia: 8, filas: 5 },     // móvil en vertical
   entreFilas: 8.5,
+  porFila: 6,                           // ordenadores en cada fila
+  pasillo: 3,
 };
 
 /* Luz que entra por la ventana, a la derecha de la tele */

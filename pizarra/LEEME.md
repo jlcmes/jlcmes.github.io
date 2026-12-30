@@ -17,7 +17,7 @@ La web de siempre está en `clasica.html`, y se llega desde la barra de arriba.
 | Los iconos de esos rótulos | carpeta `iconos/` (SVG cuadrado, de un solo color) |
 | El pitido del robot y su volumen | `ROBOT`, en `ajustes.js` |
 | La línea negra que sigue el robot | `LINEA`, en `ajustes.js` (ancho y curvas) |
-| Las mesas con ordenadores: distancia a la pizarra y filas | `MESAS`, en `ajustes.js` |
+| Las mesas con ordenadores: cuántos por fila y distancia a la pizarra | `MESAS`, en `ajustes.js` |
 | La luz que entra por la ventana | `LUZ`, en `ajustes.js` |
 | Los robots pequeños: cuántos salen, cuáles y a qué velocidad | `VISITAS`, en `ajustes.js` (`cuantas: 0` los quita) |
 | Con cuánto detalle se dibuja en el móvil | `MOVIL`, en `ajustes.js` |
