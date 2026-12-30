@@ -19,7 +19,6 @@ export const COLOR = {
   azulejoVerde: '#2f5742',
   pared: '#dcd9cf',
   madera: '#c98f56',              // mesas de haya
-  corcho: '#b27a45',
   imanes: { azul: '#2f6fd6', rojo: '#dc3b2e', verde: '#1f9070', amarillo: '#f2bd1d', negro: '#2a2c30' },
   notas: ['#ffe45c', '#8fe3c4', '#ffab9c', '#a9d3ff'],
   parachoques: '#c9231d',         // el rojo del 841
@@ -62,11 +61,19 @@ export const LINEA = {
   curvas: 0.2,                    // lo que se desvía en las eses que hay entre parada y parada
 };
 
-/* Mesas con ordenadores que se ven en el vuelo de entrada */
+/* Mesas con ordenadores. No tapan la pizarra porque su borde de abajo queda a la altura de los monitores */
 export const MESAS = {
   ancha: { distancia: 6, filas: 3 },    // ordenador. distancia: de la pizarra a la primera fila
-  alta: { distancia: 16, filas: 5 },    // móvil en vertical: más cerca taparían la pizarra
+  alta: { distancia: 8, filas: 5 },     // móvil en vertical
   entreFilas: 8.5,
+};
+
+/* Luz que entra por la ventana, a la derecha de la tele */
+export const LUZ = {
+  rayos: 0.09,                    // fuerza de los rayos en el aire. 0 = no se ven
+  manchas: 0.1,                   // fuerza de la luz que cae en la pared
+  color: '#fff0cf',
+  hacia: [-0.8, -0.42, -0.55],    // hacia dónde van: izquierda, abajo y a la pared
 };
 
 export const MOVIMIENTO = {

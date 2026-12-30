@@ -13,8 +13,8 @@
      'imanes'        grupos de etiquetas magnéticas
      'tarjetas'      fichas pequeñas, cada una con su enlace
      'cronologia'    línea del tiempo
-     'contacto'      la tele del aula, que pasa fotos sola, con notas adhesivas de
-                     enlaces alrededor. Va fuera de la pizarra: solo una, y la última
+     'contacto'      la tele del aula, que pasa fotos sola, con los enlaces en
+                     rótulos de neón alrededor. Va fuera de la pizarra: solo una, y la última
 
    Idiomas: un texto puede ser uno solo ('Python'), y sale igual en todos, o uno por
    idioma: { es: 'Código', en: 'Code', fr: 'Code' }. Si falta alguno, sale el español.
@@ -218,11 +218,11 @@ export const PARADAS = [
     tipo: 'contacto',
     titulo: { es: '¿Hablamos?', en: "Let's talk", fr: 'On en parle ?' },
     color: 'verde',
-    enlaces: [                         // icono: SVG de la carpeta iconos/
-      { texto: { es: 'Correo', en: 'Email', fr: 'E-mail' }, icono: 'correo', url: 'mailto:cebrianmarquez@gmail.com' },
-      { texto: 'LinkedIn', icono: 'linkedin', url: 'https://www.linkedin.com/in/jlcmes/' },
-      { texto: 'GitHub', icono: 'github', url: 'https://github.com/jlcmes' },
-      { texto: 'YouTube', icono: 'youtube', url: 'https://www.youtube.com/@jlcmes' },
+    enlaces: [                         // rótulos de neón. icono: SVG de la carpeta iconos/; neon: su color
+      { texto: { es: 'Correo', en: 'Email', fr: 'E-mail' }, icono: 'correo', neon: '#ffc23d', url: 'mailto:cebrianmarquez@gmail.com' },
+      { texto: 'LinkedIn', icono: 'linkedin', neon: '#3fa9ff', url: 'https://www.linkedin.com/in/jlcmes/' },
+      { texto: 'GitHub', icono: 'github', neon: '#c58bff', url: 'https://github.com/jlcmes' },
+      { texto: 'YouTube', icono: 'youtube', neon: '#ff4a55', url: 'https://www.youtube.com/@jlcmes' },
     ],
     // Lo que pasa por la tele: las mismas fotos del carrusel de la portada. Si pones solo el
     // nombre, la busca en fotos/. foco: el punto que no se debe cortar (0 a 1, desde arriba a la izquierda)

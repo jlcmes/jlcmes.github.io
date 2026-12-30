@@ -1,11 +1,11 @@
-/* El aula: pared de azulejo con la franja verde, corcho, suelo de terrazo, mesas
+/* El aula: pared de azulejo con la franja verde, suelo de terrazo, mesas
    con ordenadores y la pizarra blanca con su marco. Medidas: 1 unidad ≈ 16 cm. */
 import * as T from './three.min.js';
 import { COLOR, MESAS } from '../ajustes.js';
 import { TACTIL } from './base.js';
-import { conSol } from './luz.js';
+import { conSol, rayosDeSol } from './luz.js';
 import { azar } from './tinta.js';
-import { cajaRedonda, fundir, plastico, rotulador, iman } from './objetos.js';
+import { cajaRedonda, fundir, plastico, rotulador } from './objetos.js';
 
 const std = (o) => new T.MeshStandardMaterial(o);
 function lienzo(w, h, f, rep) {
@@ -36,9 +36,23 @@ function azulejos(base, junta, n, semilla) {
   };
 }
 
+/* lo que hay en los monitores: un terminal, y en los de n = 1 también una ventana blanca al lado */
+const monitor = (n) => lienzo(512, 290, (x, w, h) => {
+  const rnd = azar(40 + n), texto = (x0, y0, ancho, filas, colores) => {
+    for (let i = 0; i < filas; i++) for (let a = x0 + (rnd() * 3 | 0) * 12; a < x0 + ancho * (0.35 + rnd() * 0.6);) {
+      const l = 8 + rnd() * 34; x.fillStyle = colores[(rnd() * colores.length) | 0]; x.fillRect(a, y0 + i * 11, l, 4); a += l + 7;
+    }
+  };
+  x.fillStyle = '#12323d'; x.fillRect(0, 0, w, h);
+  texto(12, 14, n ? 250 : 480, 22, ['#9fc3c4', '#7fb0a8', '#d9e4df', '#c9a95c']);
+  if (n) { x.fillStyle = '#eef1f2'; x.fillRect(278, 0, w, h); x.fillStyle = '#c9d2d8'; x.fillRect(278, 0, w, 16); texto(292, 30, 210, 9, ['#7d8890', '#4a545c']); x.fillStyle = '#17323c'; x.fillRect(296, 140, 190, 110); }
+  x.fillStyle = '#dfe6ea'; x.fillRect(0, h - 14, w, 14);
+  ['#2f6fd6', '#dc3b2e', '#1f9070', '#f2bd1d'].forEach((c, i) => { x.fillStyle = c; x.fillRect(w / 2 - 40 + i * 20, h - 11, 9, 8); });
+});
+
 /* hueco: sitio que hay que dejar a la derecha de la pizarra para la tele */
 export function crearAula(W, H, hueco = 0, vertical = false) {
-  const g = new T.Group(), suelo = -H / 2 - 5.2, alto = 11.5, fondo = -0.32;
+  const g = new T.Group(), suelo = -H / 2 - 7.6, alto = 11.5, fondo = -0.32;
 
   /* pared */
   const pared = new T.Mesh(new T.PlaneGeometry(110, 70), conSol(std({ color: COLOR.pared, roughness: 0.95 })));
@@ -98,21 +112,8 @@ export function crearAula(W, H, hueco = 0, vertical = false) {
   caja(1.1, 0.16, 0.42, std({ color: '#3b3f45', roughness: 1 }), 0, 0.08, 0, bor);
   const lomo = new T.Mesh(cajaRedonda(1.06, 0.4, 0.2, 0.06), plastico('#1f63b5', 0.4)); lomo.rotation.x = -Math.PI / 2; lomo.position.set(0, 0.16, 0); lomo.castShadow = true; bor.add(lomo);
 
-  /* corcho */
-  const cor = new T.Group(); cor.position.set(W / 2 + hueco + 5, suelo + 9.6, fondo + 0.1); g.add(cor);
-  const tcor = lienzo(256, 256, (x, w) => {
-    const rnd = azar(8); x.fillStyle = COLOR.corcho; x.fillRect(0, 0, w, w);
-    for (let i = 0; i < 1500; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(80,45,20,.22)' : 'rgba(235,190,130,.25)'; x.fillRect(rnd() * w, rnd() * w, 1 + rnd() * 3, 1 + rnd() * 3); }
-  }, [3, 2]);
-  caja(6.2, 4.4, 0.14, std({ color: '#a87b4d', roughness: 0.7 }), 0, 0, 0, cor);
-  const tc = new T.Mesh(new T.PlaneGeometry(5.9, 4.1), std({ map: tcor, roughness: 1 })); tc.position.z = 0.08; tc.receiveShadow = true; cor.add(tc);
-  [['#fff', -1.7, 0.4, 1.3, 1.8, 0.05], ['#cfe5ff', 0.1, 0.7, 1.5, 1.1, -0.06], ['#fff3b0', 1.8, 0.2, 1.2, 1.7, 0.03], ['#fff', 0.2, -1.1, 1.4, 1, 0.04]].forEach(([c, x, y, w, h, r], i) => {
-    const o = caja(w, h, 0.015, std({ color: c, roughness: 0.9 }), x, y, 0.1, cor); o.rotation.z = r;
-    const k = iman(['rojo', 'azul', 'verde', 'rojo'][i], 0.07); k.position.set(x, y + h / 2 - 0.12, 0.11); cor.add(k);
-  });
-
   /* pared de las ventanas, a la derecha */
-  const vx = Math.max(W / 2 + hueco + 13, 24), ven = new T.Group(); ven.position.set(vx, suelo, 0); g.add(ven);
+  const vx = W / 2 + hueco + 1.5, ven = new T.Group(); ven.position.set(vx, suelo, 0); g.add(ven);
   const lat = new T.Mesh(new T.PlaneGeometry(75, 70).rotateY(-Math.PI / 2), std({ color: COLOR.pared, roughness: 0.95 })); lat.position.set(0, 35, 75 / 2); ven.add(lat);
   const cielo = new T.MeshBasicMaterial({ color: new T.Color('#f4f8ff').multiplyScalar(1.5) }), al = std({ color: '#d9dbd8', roughness: 0.5, metalness: 0.4 });
   const lama = std({ color: '#a9aca6', roughness: 0.7 });
@@ -123,29 +124,36 @@ export function crearAula(W, H, hueco = 0, vertical = false) {
     for (const zz of [-5.6, -1.9, 1.9, 5.6]) caja(0.35, 9.4, 0.35, al, -0.2, 10, z + zz, ven, false);
     for (let k = 0; k < 7 - i; k++) caja(0.18, 0.42, 11, lama, -0.22, 14.2 - k * 0.5, z, ven, false);
   }
+  ven.add(rayosDeSol({ x: -0.3, cristales: [[0.6, 3.9], [4.3, 7.7], [8.1, 11.4]], y0: 5.6, y1: 14.4, pared: fondo, laminas: TACTIL ? 1 : 3 }));
 
   /* mesas con ordenadores: se repiten con instancias para que no pesen */
   const mesas = new T.Group(); g.add(mesas);
-  const negro = std({ color: '#17191c', roughness: 0.45 }), pantalla = std({ color: '#0d1013', roughness: 0.14 }), haya = std({ color: COLOR.madera, roughness: 0.42 });
+  const negro = std({ color: '#17191c', roughness: 0.45 }), frontal = std({ color: '#2b2e32', roughness: 0.6 }), haya = std({ color: COLOR.madera, roughness: 0.42 });
   const tubo = std({ color: '#8f979b', roughness: 0.4, metalness: 0.6 });
   const PIEZAS = [                                          // geometría, material, posición dentro del puesto
     [new T.BoxGeometry(5.6, 0.2, 4.2), haya, [0, 4.7, 0]],
     [new T.CylinderGeometry(0.16, 0.16, 4.6, 10), tubo, [-2.5, 2.3, 1.8]], [new T.CylinderGeometry(0.16, 0.16, 4.6, 10), tubo, [-2.5, 2.3, -1.8]],
-    [new T.BoxGeometry(1.15, 2.6, 2.5), negro, [-1.95, 6.1, -0.5]],
-    [new T.BoxGeometry(3.4, 2.05, 0.14), negro, [0.35, 6.55, -0.35]], [new T.PlaneGeometry(3.24, 1.88), pantalla, [0.35, 6.57, -0.27]],
-    [new T.BoxGeometry(0.4, 1.1, 0.16), negro, [0.35, 5.4, -0.5]], [new T.BoxGeometry(1.4, 0.07, 1), negro, [0.35, 4.84, -0.45]],
-    [new T.BoxGeometry(2.8, 0.13, 0.95), negro, [0.35, 4.88, 1.15]], [new T.SphereGeometry(0.22, 12, 8).scale(1, 0.55, 1.5), negro, [2.2, 4.86, 1.15]],
+    /* la torre, a la izquierda y medio tapada por el monitor, como en el aula de verdad */
+    [new T.BoxGeometry(1.4, 2.7, 3), negro, [-1.85, 6.15, -0.75]], [new T.PlaneGeometry(1.1, 2.4), frontal, [-1.85, 6.15, 0.76]],
+    ...[0, 1, 2, 3, 4].map((i) => [new T.BoxGeometry(0.9, 0.05, 0.03), negro, [-1.85, 5.3 + i * 0.22, 0.77]]),
+    [new T.BoxGeometry(3.9, 2.3, 0.14), negro, [0.6, 6.5, 0.85]],
+    [new T.BoxGeometry(0.4, 1.1, 0.16), negro, [0.6, 5.3, 0.7]], [new T.BoxGeometry(1.4, 0.07, 1), negro, [0.6, 4.84, 0.7]],
+    [new T.BoxGeometry(2.8, 0.13, 0.85), negro, [0.5, 4.88, 1.58]], [new T.SphereGeometry(0.22, 12, 8).scale(1, 0.55, 1.5), negro, [2.3, 4.86, 1.55]],
     [new T.BoxGeometry(2.3, 0.12, 2.1), haya, [0.35, 2.85, 3.5]], [new T.BoxGeometry(2.2, 1.05, 0.12), haya, [0.35, 5, 4.6]],
     ...[[-0.65, 2.6], [1.35, 2.6], [-0.65, 4.55], [1.35, 4.55]].map(([x, z]) => [new T.CylinderGeometry(0.075, 0.075, z > 4 ? 5.2 : 2.8, 8), tubo, [x, z > 4 ? 2.6 : 1.4, z]]),
   ];
-  const sitios = [], { distancia, filas } = vertical ? MESAS.alta : MESAS.ancha;
-  for (let f = 0; f < filas; f++) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) sitios.push([s * (4.6 + i * 5.6), distancia + f * MESAS.entreFilas]);
+  const { distancia, filas } = vertical ? MESAS.alta : MESAS.ancha, sitios = [], xs = [-15.8, -10.2, -4.6];   // con pasillo en medio
+  for (let x = 4.6; x < vx - 3.5; x += 5.6) xs.push(x);         // a la derecha, hasta la ventana
+  for (let f = 0; f < filas; f++) for (const x of xs) sitios.push([x, distancia + f * MESAS.entreFilas]);
   const mtx = new T.Matrix4();
-  for (const [geo, ma, [x, y, z]] of PIEZAS) {
-    const o = new T.InstancedMesh(geo, ma, sitios.length);
-    sitios.forEach(([sx, sz], i) => o.setMatrixAt(i, mtx.makeTranslation(sx + x, suelo + y, sz + z)));
-    o.castShadow = o.receiveShadow = !TACTIL; o.frustumCulled = false; mesas.add(o);
-  }
-  for (const o of [g, ban, bor, ven, cor]) fundir(o);
+  const repite = (geo, ma, [x, y, z], donde, sombra) => {
+    const o = new T.InstancedMesh(geo, ma, donde.length);
+    donde.forEach(([sx, sz], i) => o.setMatrixAt(i, mtx.makeTranslation(sx + x, suelo + y, sz + z)));
+    o.castShadow = o.receiveShadow = sombra; o.frustumCulled = false; mesas.add(o);
+  };
+  for (const [geo, ma, lugar] of PIEZAS) repite(geo, ma, lugar, sitios, !TACTIL);
+  for (const k of [0, 1]) repite(new T.PlaneGeometry(3.74, 2.12), new T.MeshBasicMaterial({ map: monitor(k), toneMapped: false }), [0.6, 6.52, 0.93], sitios.filter((_, i) => (i * 7) % 3 % 2 === k), false);
+  mesas.userData.caja = new T.Box3().setFromObject(mesas);      // para no dibujarlas cuando no se ven
+  for (const o of [g, ban, bor, ven]) fundir(o);
   return { grupo: g, mesas, suelo, fondo, bandeja: new T.Vector3(bw * 0.05, -H / 2 - 0.36 + 0.17, 0.1 + 0.42) };   // bandeja: donde se deja el rotulador
 }

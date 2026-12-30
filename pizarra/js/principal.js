@@ -6,7 +6,8 @@ import { cargarLetra, crearTinta, escribir, medir, subrayado } from './tinta.js'
 import { componer } from './componer.js';
 import { crearAula } from './aula.js';
 import { crearRobot } from './robot.js';
-import { cartel, notaIcono } from './objetos.js';
+import { cartel } from './objetos.js';
+import { rotuloNeon } from './neon.js';
 import { crearTele } from './tele.js';
 import { crearVisitas } from './visitas.js';
 import { reflejos, uBrisa, uDia } from './luz.js';
@@ -60,7 +61,7 @@ function sinPizarra(motivo) {
 }
 
 /* ---- escena ---- */
-const v1 = new T.Vector3(), v2 = new T.Vector3();
+const v1 = new T.Vector3(), v2 = new T.Vector3(), mv = new T.Matrix4(), vista = new T.Frustum();
 const YA = 1e6;                                        // toda la tinta está escrita desde el principio
 const SOMBRAS = TACTIL ? MOVIL.sombras : 2048;
 let render, escena, camara, sol, aula, robot, mundo = null;
@@ -92,7 +93,7 @@ async function montar(vertical) {
     .map((x) => ({ ...x, mal: x.huecos + x.W / x.H * 0.1 + 50 * Math.max(0, pmin - x.W / x.H, x.W / x.H - pmax) }))
     .sort((a, b) => a.mal - b.mal)[0];
   const m = { vertical, V, W, H, grupo: new T.Group(), paradas: [], enlaces: [], tocables: [] };
-  const wt = 10.4, hueco = TELE >= 0 ? wt + (vertical ? 2.6 : 9) : 0;    // ancho de la tele y del sitio que ocupa con sus notas
+  const wt = 10.4, hueco = TELE >= 0 ? wt + (vertical ? 2.6 : 8) : 0;    // ancho de la tele y del sitio que ocupa con sus rótulos
   aula = crearAula(W, H, hueco, vertical);
   m.grupo.add(aula.grupo);
   m.suelo = aula.suelo;
@@ -169,14 +170,14 @@ function colgar(m, P, o, l) {
   if (l) m.enlaces.push({ ...l, q, P, a: ancla(l, P.i) });
 }
 
-/* la última parada: la tele pasando fotos, un cartel encima y las notas alrededor.
-   En pantallas anchas van a los lados; en el móvil, encima y debajo */
+/* la última parada: la tele pasando fotos, un cartel encima y los enlaces en rótulos de neón.
+   En pantallas anchas van a los lados; en el móvil, en fila entre el cartel y la tele */
 async function ponerTele(m, e, i, x, w) {
-  const h = (w * 9) / 16, v = m.vertical, y = m.suelo + (v ? 14.6 : 10.2), g = new T.Group(), tele = crearTele(e, w, v ? 0 : undefined);
-  const en = e.enlaces || [], lado = v ? 3.7 : 2.9, mitad = Math.ceil(en.length / 2);
+  const h = (w * 9) / 16, v = m.vertical, y = m.suelo + (v ? 14.6 : 11.4), g = new T.Group(), tele = crearTele(e, w, v ? 0 : undefined);
+  const en = e.enlaces || [], lado = v ? 2.2 : 2.6, mitad = v ? en.length : Math.ceil(en.length / 2);
   g.position.set(x, y, aula.fondo + 0.05); m.grupo.add(g); g.add(tele);
   const tam = Math.min(v ? 1.75 : 1.05, (w * 0.8) / medir(e.titulo, 1)), t = escribir(e.titulo, { x: 0, y: 0, tam, centro: true, grosor: 1.1 });
-  const cw = t.w + tam * 1.1, ch = t.h + tam * 0.4, base = h / 2 + 0.42 + (v && en.length ? lado + 0.45 : 0), cy = base + ch / 2, c = cartel(cw, ch);
+  const cw = t.w + tam * 1.1, ch = t.h + tam * 0.4, base = h / 2 + 0.42 + (v && en.length ? lado + 0.7 : 0), cy = base + ch / 2, c = cartel(cw, ch);
   c.position.set(0, cy, 0.12); g.add(c);          // por delante del cable
   for (const q of t.trazos) for (let k = 1; k < q.p.length; k += 2) q.p[k] += cy + t.h / 2;
   const tinta = crearTinta([{ trazos: t.trazos, ini: 0, dur: 0.9 }, { trazos: subrayado(-t.w * 0.46, cy - t.h / 2 + tam * 0.06, t.w * 0.9, e.color, tam * 0.05), ini: 1, dur: 0.25 }]);
@@ -184,14 +185,14 @@ async function ponerTele(m, e, i, x, w) {
   tele.userData.dueno = { tele: tele.userData.tele };
   m.tocables.push(tele); m.tele = tele.userData.tele;
   const P = { i, g, cx: x, cy: y, objetos: [] };
-  const notas = await Promise.all(en.map((l, n) => notaIcono(l.texto, l.icono, lado, lado * 0.2, COLOR.notas[n % COLOR.notas.length])));
+  const rotulos = await Promise.all(en.map((l) => rotuloNeon(l, lado)));
   en.forEach((l, n) => {
     const primera = n < mitad, de = primera ? mitad : en.length - mitad, k = primera ? n : n - mitad, s = k - (de - 1) / 2;
-    const px = v ? s * (w / de) * 0.96 : (primera ? -1 : 1) * (w / 2 + 0.75 + lado / 2) , py = v ? (primera ? 1 : -1) * (h / 2 + 0.5 + lado / 2) - (primera ? 0 : 0.15) : -s * (lado + 0.45);
-    colgar(m, P, { obj: notas[n], x: px, y: py, giro: [-0.045, 0.035, 0.03, -0.04][n % 4], alza: 0.03, boton: true }, { ...l, obj: notas[n] });
+    const px = v ? s * (w / de) : (primera ? -1 : 1) * (w / 2 + 0.75 + lado / 2) , py = v ? h / 2 + 0.62 + lado / 2 : -s * (lado + 0.7);
+    colgar(m, P, { obj: rotulos[n], x: px, y: py, giro: 0, alza: 0, boton: true }, { ...l, obj: rotulos[n] });
   });
-  const arriba = base + ch, abajo = v && en.length ? h / 2 + 0.65 + lado : h / 2 + 0.3;
-  P.marco = { w: v ? w * 1.07 : w + 2 * (lado + 2.1), h: arriba + abajo + 0.9, dy: (arriba - abajo) / 2 };
+  const arriba = base + ch, abajo = h / 2 + (v ? 8 : 3);      // por debajo asoman los ordenadores
+  P.marco = { w: v ? w * 1.5 : w + 2 * (lado + 3), h: arriba + abajo + 0.9, dx: v ? 1.8 : 1.5, dy: (arriba - abajo) / 2 };   // dx: hacia la ventana
   return P;
 }
 
@@ -199,7 +200,7 @@ async function ponerTele(m, e, i, x, w) {
    abrir en otra pestaña y los lectores de pantalla */
 function ancla(l, i) {
   const a = document.createElement('a');
-  a.href = enlace(l.url); a.className = 'ancla'; a.setAttribute('aria-label', l.texto);
+  a.href = enlace(l.url); a.className = 'ancla'; a.setAttribute('aria-label', l.texto); a.title = l.texto;
   if (/^http/.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; }
   a.addEventListener('focus', () => { if (a.matches(':focus-visible') && Math.abs(pos.s - i) > 0.5) ir(i); });
   secciones[i].append(a);
@@ -220,7 +221,7 @@ function encuadrar() {
     const p = m.paradas[i], tele = p.marco;
     const d = tele ? dist(tele.w, tele.h, abajo) : dist(m.V.w * (m.vertical ? 1.0 : 1.02), m.V.h * 1.02, abajo);
     const y = p.cy + (tele ? tele.dy : 0) + tan * d * (barra - abajo);
-    return tele ? { x: p.cx, y, d, yaw: -M.giroCamara * (m.vertical ? 0.4 : 1.1), pit: 0.02 }
+    return tele ? { x: p.cx + tele.dx, y, d, yaw: -M.giroCamara * (m.vertical ? 0.4 : 1.1), pit: 0.02 }
       : { x: p.cx, y, d, yaw: (i % 2 ? 1 : -1) * M.giroCamara * (m.vertical ? 0.55 : 1), pit: 0.035 };
   };
   encuadres = m.paradas.map((p, i) => m.marco(i, tapado(i === N - 1 ? cierre.offsetHeight + 24 : 0)));
@@ -303,7 +304,6 @@ export function fotograma(dt, real = dt) {
   if (J) entra = fijo ? +J.activo : lim(entra + (J.activo ? dt / 1.1 : -dt / 0.9), 0, 1);
   const k = J ? suave(entra) : 0;
   if (J) J.paso(dt, k);
-  aula.mesas.visible = !J && vuelo < 1;                 // solo se ven al entrar: después quedarían delante de la cámara
 
   /* cámara */
   raton.sx += (raton.x - raton.sx) * Math.min(1, dt * 4); raton.sy += (raton.y - raton.sy) * Math.min(1, dt * 4);
@@ -318,6 +318,8 @@ export function fotograma(dt, real = dt) {
   camara.position.set(e.x + Math.sin(yaw) * Math.cos(pit) * e.d, Math.max(m.suelo + 6.2 - k * 9, e.y + Math.sin(pit) * e.d), Math.cos(yaw) * Math.cos(pit) * e.d);
   camara.lookAt(e.x, e.y, 0);
   camara.updateMatrixWorld();
+  /* las mesas: al jugar, la cámara baja y quedarían delante; y mirando la pizarra de cerca no se ven, así que no se dibujan */
+  aula.mesas.visible = (!J || alFin > 0) && vista.setFromProjectionMatrix(mv.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse)).intersectsBox(aula.mesas.userData.caja);
 
   if (m.tele) m.tele.animar(dt, fijo, posado < 1);
   if (k < 1 && !foto) m.visitas.animar(dt, t, pos.s, fijo);

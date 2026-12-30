@@ -13,11 +13,12 @@ La web de siempre está en `clasica.html`, y se llega desde la barra de arriba.
 | Las fotos | carpeta `fotos/` |
 | La baraja española | carpeta `cartas/` (SVG de 200 × 308) |
 | Los dibujos a rotulador | carpeta `dibujos/` (SVG de líneas, de 24 × 24) |
-| Las fotos de la tele, lo que duran y las notas de alrededor | la parada `contacto` de `contenido.js` |
-| Los iconos de esas notas | carpeta `iconos/` (SVG cuadrado, de un solo color) |
+| Las fotos de la tele, lo que duran y los rótulos de neón (`neon` es su color) | la parada `contacto` de `contenido.js` |
+| Los iconos de esos rótulos | carpeta `iconos/` (SVG cuadrado, de un solo color) |
 | El pitido del robot y su volumen | `ROBOT`, en `ajustes.js` |
 | La línea negra que sigue el robot | `LINEA`, en `ajustes.js` (ancho y curvas) |
-| Las mesas con ordenadores: distancia a la pizarra | `MESAS`, en `ajustes.js` |
+| Las mesas con ordenadores: distancia a la pizarra y filas | `MESAS`, en `ajustes.js` |
+| La luz que entra por la ventana | `LUZ`, en `ajustes.js` |
 | Los robots pequeños: cuántos salen, cuáles y a qué velocidad | `VISITAS`, en `ajustes.js` (`cuantas: 0` los quita) |
 | Con cuánto detalle se dibuja en el móvil | `MOVIL`, en `ajustes.js` |
 | Que las etiquetas de Tecnologías se puedan arrastrar | `arrastrarImanes`, en `ajustes.js` |
@@ -119,6 +120,7 @@ poco para que no haya dos iguales; cuánto, se cambia con `temblor` en `ajustes.
 | `componer.js` | Coloca el contenido de cada parada |
 | `adelanta.js` | Pide y descomprime las fotos cuanto antes, sin parar la página |
 | `tinta.js` | Los trazos de rotulador |
+| `neon.js` | Los rótulos de neón de la última parada, a partir de un SVG |
 | `objetos.js` | Fotos, papeles, imanes, notas, teléfono y rotulador |
 | `vigilar.js`, `revisar.js` | Avisan si hay un error al editar (en tu ordenador o con `?revisar`) |
 | `musica.js` | Los pitidos del robot |
