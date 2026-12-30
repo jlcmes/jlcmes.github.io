@@ -1,7 +1,7 @@
 /* Monta la pizarra y mueve la cámara y el robot con el scroll. */
 import * as T from './three.min.js';
 import { ANTES, PARADAS, TACTIL, TEXTOS, enlace, recurso } from './base.js';
-import { CELDA, COLOR, MOVIL, MOVIMIENTO as M, PROPORCION } from '../ajustes.js';
+import { CELDA, COLOR, LINEA, MOVIL, MOVIMIENTO as M, PROPORCION } from '../ajustes.js';
 import { cargarLetra, crearTinta, escribir, medir, subrayado } from './tinta.js';
 import { componer } from './componer.js';
 import { crearAula } from './aula.js';
@@ -93,7 +93,7 @@ async function montar(vertical) {
     .sort((a, b) => a.mal - b.mal)[0];
   const m = { vertical, V, W, H, grupo: new T.Group(), paradas: [], enlaces: [], tocables: [] };
   const wt = 10.4, hueco = TELE >= 0 ? wt + (vertical ? 2.6 : 9) : 0;    // ancho de la tele y del sitio que ocupa con sus notas
-  aula = crearAula(W, H, hueco);
+  aula = crearAula(W, H, hueco, vertical);
   m.grupo.add(aula.grupo);
   m.suelo = aula.suelo;
 
@@ -123,9 +123,9 @@ async function montar(vertical) {
   for (let i = 0; i < NC; i++) {
     const [cx, , d] = centro(i), y = yR(i), primero = i % col === 0;
     if (i === 0) { p3(cx - V.w * 0.44, y + 0.02); p3(cx - V.w * 0.36, y); }
-    else if (!primero) {                                              // un rizo al cambiar de parada
-      const bx = cx - (d * V.paso) / 2, R = 0.2;
-      for (let k = 0; k <= 14; k++) { const a = -Math.PI / 2 + d * (k / 14) * Math.PI * 2; p3(bx + Math.cos(a) * R + d * (k / 14 - 0.5) * 0.34, y + R + Math.sin(a) * R); }
+    else if (!primero) {                                              // una ese al cambiar de parada
+      const bx = cx - (d * V.paso) / 2;
+      for (let k = -6; k <= 6; k++) p3(bx + d * k * 0.13, y - Math.sin((k / 6) * Math.PI) * LINEA.curvas);
     }
     marcas.push(pts.length);
     p3(cx - d * V.w * (vertical ? 0.2 : 0.12), y + 0.015);
@@ -144,9 +144,9 @@ async function montar(vertical) {
   const sitio = marcas.map((k) => Ls[Math.round((k / (pts.length - 1)) * 1600)]);
   m.aparca = PARADAS.map((e, i) => sitio[Math.max(0, esTele(e) ? NC - 1 : CASILLA[i])]);   // en la tele, el robot espera
 
-  /* la línea verde que va dejando */
-  const linea = m.curva.getSpacedPoints(Math.round(m.largo * 16)), tr = { p: linea.flatMap((v) => [v.x, v.y]), r: 0.03, color: 'verde' };
-  m.camino = crearTinta([{ trazos: [tr], ini: 0, dur: m.largo }]);
+  /* la línea negra que sigue, dibujada entera desde el principio */
+  const linea = m.curva.getSpacedPoints(Math.round(m.largo * 16)), tr = { p: linea.flatMap((v) => [v.x, v.y]), r: LINEA.ancho / 2, color: 'negro' };
+  m.camino = crearTinta([{ trazos: [tr], ini: 0, dur: 1 }]); m.camino.poner(2);
   m.camino.position.z = 0.004; m.camino.renderOrder = 1; m.grupo.add(m.camino);
 
   robot = crearRobot(); m.grupo.add(robot.grupo);
@@ -228,7 +228,6 @@ function encuadrar() {
   const dF = dist(m.W * 1.1, m.H * 1.1);
   m.aula = m.vertical ? { x: 0.6, y: -tan * dF * 0.32, d: dF * 1.1, yaw: 0.2, pit: 0.15 }
     : { x: 2.4, y: -m.H * 0.13, d: dF * 1.22, yaw: 0.42, pit: 0.09 };
-  aula.mesas.position.z = Math.max(0, dF - 34);
 }
 const mezcla = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, d: a.d + (b.d - a.d) * k, yaw: a.yaw + (b.yaw - a.yaw) * k, pit: a.pit + (b.pit - a.pit) * k });
 function poseEn(s) {
@@ -304,7 +303,7 @@ export function fotograma(dt, real = dt) {
   if (J) entra = fijo ? +J.activo : lim(entra + (J.activo ? dt / 1.1 : -dt / 0.9), 0, 1);
   const k = J ? suave(entra) : 0;
   if (J) J.paso(dt, k);
-  aula.mesas.visible = !J && !(TACTIL && vuelo === 1);  // las mesas quedarían delante de la cámara del juego, y en el móvil solo se ven al entrar
+  aula.mesas.visible = !J && vuelo < 1;                 // solo se ven al entrar: después quedarían delante de la cámara
 
   /* cámara */
   raton.sx += (raton.x - raton.sx) * Math.min(1, dt * 4); raton.sy += (raton.y - raton.sy) * Math.min(1, dt * 4);
@@ -336,7 +335,7 @@ export function fotograma(dt, real = dt) {
   sol.target.position.set(Math.round(e.x / g) * g, Math.round(e.y / g) * g, S > 20 ? 8 : 0);
   sol.position.copy(sol.target.position).add(v1.set(0.5, 0.62, 0.9).normalize().multiplyScalar(60));
 
-  /* robot y su línea */
+  /* el robot, siguiendo su línea */
   const i = Math.max(0, Math.min(Math.floor(pos.s), N - 2)), f = pos.s - i;
   const u = m.aparca[i] + (m.aparca[i + 1] - m.aparca[i]) * suave((f - 0.04) / 0.86);
   if (!J || !J.activo) {
@@ -347,7 +346,6 @@ export function fotograma(dt, real = dt) {
     robot.grupo.rotation.z = rumbo;
     robot.derecho(rumbo);
     robot.mover(u, t, fijo ? 0.016 : dt, lim(raton.sx, -1, 1) * 0.6 * -Math.cos(rumbo));
-    m.camino.poner(u + robot.cola * robot.grupo.scale.x);
   }
   if (globo.classList.contains('abierto')) colocaGlobo();
 

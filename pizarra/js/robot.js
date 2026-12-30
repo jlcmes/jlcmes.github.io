@@ -1,7 +1,7 @@
 /* El robot que recorre la pizarra. Mira hacia +x y su «arriba» es +z.
-   Lleva un rotulador verde detrás, con el que dibuja su camino. */
+   Lleva delante una barra de sensores, con la que sigue la línea negra. */
 import * as T from './three.min.js';
-import { COLOR, ROBOT, TINTA } from '../ajustes.js';
+import { COLOR, ROBOT } from '../ajustes.js';
 import { leerMelodia, tocar } from './musica.js';
 import { cajaRedonda, fundir, plastico } from './objetos.js';
 import { crearTinta, escribir } from './tinta.js';
@@ -65,10 +65,9 @@ export function crearRobot() {
   const antena = new T.Group(); antena.position.set(-0.24, 0.12, 0.12); g.add(antena);
   pon(new T.CylinderGeometry(0.006, 0.008, 0.34, 8).rotateX(Math.PI / 2), alu, 0, 0, 0.17, antena);
   pon(new T.SphereGeometry(0.03, 14, 10), rojo, 0, 0, 0.35, antena);
-  /* rotulador de cola */
-  pon(new T.CylinderGeometry(0.035, 0.035, 0.22, 16).rotateX(Math.PI / 2), plastico('#f3f4f2', 0.3), -0.45, 0, 0.17);
-  pon(new T.CylinderGeometry(0.036, 0.012, 0.06, 16).rotateX(Math.PI / 2), plastico(TINTA.verde, 0.4), -0.45, 0, 0.03);
-  pon(new T.BoxGeometry(0.09, 0.06, 0.04), alu, -0.41, 0, 0.16);
+  /* barra de sensores de línea, delante del parachoques y pegada a la pizarra */
+  pon(new T.BoxGeometry(0.1, 0.3, 0.014), plastico('#1d59b8', 0.35), 0.45, 0, 0.045);
+  for (let i = -2; i <= 2; i++) pon(new T.BoxGeometry(0.03, 0.03, 0.02), negro, 0.465, i * 0.058, 0.058);
 
   led.userData.suelto = true;
   for (const o of ojos) o.userData.suelto = true;
@@ -78,7 +77,7 @@ export function crearRobot() {
   let ant = 0, mira = 0, alza = 0, atento = 0;
 
   return {
-    grupo: raiz, cola: -0.45, partes: { cuello, cabeza, antena, cuerpo: g },       // las partes las mueve el juego
+    grupo: raiz, partes: { cuello, cabeza, antena, cuerpo: g },       // las partes las mueve el juego
     /* al tocarlo: pita y levanta la vista mientras espera la respuesta */
     saluda() { tocar(pitido, ROBOT.volumen); },
     set atento(v) { atento = v ? 1 : 0; },

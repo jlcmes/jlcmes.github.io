@@ -16,6 +16,8 @@ La web de siempre está en `clasica.html`, y se llega desde la barra de arriba.
 | Las fotos de la tele, lo que duran y las notas de alrededor | la parada `contacto` de `contenido.js` |
 | Los iconos de esas notas | carpeta `iconos/` (SVG cuadrado, de un solo color) |
 | El pitido del robot y su volumen | `ROBOT`, en `ajustes.js` |
+| La línea negra que sigue el robot | `LINEA`, en `ajustes.js` (ancho y curvas) |
+| Las mesas con ordenadores: distancia a la pizarra | `MESAS`, en `ajustes.js` |
 | Los robots pequeños: cuántos salen, cuáles y a qué velocidad | `VISITAS`, en `ajustes.js` (`cuantas: 0` los quita) |
 | Con cuánto detalle se dibuja en el móvil | `MOVIL`, en `ajustes.js` |
 | Que las etiquetas de Tecnologías se puedan arrastrar | `arrastrarImanes`, en `ajustes.js` |

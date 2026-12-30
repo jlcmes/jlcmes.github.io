@@ -56,6 +56,19 @@ export const MOVIL = {
   sombrasCada: 3,                 // las sombras se recalculan uno de cada tantos fotogramas
 };
 
+/* La línea negra que sigue el robot, como las de los circuitos de siguelíneas */
+export const LINEA = {
+  ancho: 0.1,                     // 1 ≈ 16 cm
+  curvas: 0.2,                    // lo que se desvía en las eses que hay entre parada y parada
+};
+
+/* Mesas con ordenadores que se ven en el vuelo de entrada */
+export const MESAS = {
+  ancha: { distancia: 6, filas: 3 },    // ordenador. distancia: de la pizarra a la primera fila
+  alta: { distancia: 16, filas: 5 },    // móvil en vertical: más cerca taparían la pizarra
+  entreFilas: 8.5,
+};
+
 export const MOVIMIENTO = {
   pantallasPorParada: 1.35,       // cuánto scroll hay entre paradas
   suavidad: 5.5,                  // más alto = la cámara sigue más deprisa

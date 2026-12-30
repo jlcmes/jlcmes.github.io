@@ -1,7 +1,7 @@
 /* El aula: pared de azulejo con la franja verde, corcho, suelo de terrazo, mesas
    con ordenadores y la pizarra blanca con su marco. Medidas: 1 unidad ≈ 16 cm. */
 import * as T from './three.min.js';
-import { COLOR } from '../ajustes.js';
+import { COLOR, MESAS } from '../ajustes.js';
 import { TACTIL } from './base.js';
 import { conSol } from './luz.js';
 import { azar } from './tinta.js';
@@ -37,7 +37,7 @@ function azulejos(base, junta, n, semilla) {
 }
 
 /* hueco: sitio que hay que dejar a la derecha de la pizarra para la tele */
-export function crearAula(W, H, hueco = 0) {
+export function crearAula(W, H, hueco = 0, vertical = false) {
   const g = new T.Group(), suelo = -H / 2 - 5.2, alto = 11.5, fondo = -0.32;
 
   /* pared */
@@ -138,8 +138,8 @@ export function crearAula(W, H, hueco = 0) {
     [new T.BoxGeometry(2.3, 0.12, 2.1), haya, [0.35, 2.85, 3.5]], [new T.BoxGeometry(2.2, 1.05, 0.12), haya, [0.35, 5, 4.6]],
     ...[[-0.65, 2.6], [1.35, 2.6], [-0.65, 4.55], [1.35, 4.55]].map(([x, z]) => [new T.CylinderGeometry(0.075, 0.075, z > 4 ? 5.2 : 2.8, 8), tubo, [x, z > 4 ? 2.6 : 1.4, z]]),
   ];
-  const sitios = [];
-  for (const z of [9, 17.5, 26]) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) sitios.push([s * (4.6 + i * 5.6), z]);
+  const sitios = [], { distancia, filas } = vertical ? MESAS.alta : MESAS.ancha;
+  for (let f = 0; f < filas; f++) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) sitios.push([s * (4.6 + i * 5.6), distancia + f * MESAS.entreFilas]);
   const mtx = new T.Matrix4();
   for (const [geo, ma, [x, y, z]] of PIEZAS) {
     const o = new T.InstancedMesh(geo, ma, sitios.length);
