@@ -66,8 +66,7 @@ export const MESAS = {
   ancha: { distancia: 6, filas: 3 },    // ordenador. distancia: de la pizarra a la primera fila
   alta: { distancia: 8, filas: 5 },     // móvil en vertical
   entreFilas: 8.5,
-  porFila: 6,                           // ordenadores en cada fila
-  pasillo: 3,
+  porFila: 6,                           // ordenadores en cada fila, todos seguidos
 };
 
 /* Luz que entra por la ventana, a la derecha de la tele */

@@ -139,8 +139,8 @@ export function crearAula(W, H, hueco = 0, vertical = false) {
   const mesas = new T.Group(); g.add(mesas);
   const negro = std({ color: '#17191c', roughness: 0.45 }), frontal = std({ color: '#2b2e32', roughness: 0.6 }), haya = std({ color: COLOR.madera, roughness: 0.42 });
   const tubo = std({ color: '#8f979b', roughness: 0.4, metalness: 0.6 });
-  /* las filas van del borde izquierdo de la pizarra a la ventana, con un pasillo en medio */
-  const n = MESAS.porFila, izq = -W / 2, puesto = (vx - 2 - izq - MESAS.pasillo) / n;
+  /* las filas van del borde izquierdo de la pizarra a la ventana, sin huecos */
+  const n = MESAS.porFila, izq = -W / 2, puesto = (vx - 2 - izq) / n;
   const PIEZAS = [                                          // geometría, material, posición dentro del puesto
     [new T.BoxGeometry(puesto, 0.2, 4.2), haya, [0, 4.7, 0]],
     [new T.CylinderGeometry(0.16, 0.16, 4.6, 10), tubo, [0.35 - puesto / 2, 2.3, 1.8]], [new T.CylinderGeometry(0.16, 0.16, 4.6, 10), tubo, [0.35 - puesto / 2, 2.3, -1.8]],
@@ -154,7 +154,7 @@ export function crearAula(W, H, hueco = 0, vertical = false) {
     ...[[-0.65, 2.6], [1.35, 2.6], [-0.65, 4.55], [1.35, 4.55]].map(([x, z]) => [new T.CylinderGeometry(0.075, 0.075, z > 4 ? 5.2 : 2.8, 8), tubo, [x, z > 4 ? 2.6 : 1.4, z]]),
   ];
   const { distancia, filas } = vertical ? MESAS.alta : MESAS.ancha, sitios = [];
-  const xs = Array.from({ length: n }, (_, i) => izq + puesto * (i + 0.5) + (i < n / 2 ? 0 : MESAS.pasillo));
+  const xs = Array.from({ length: n }, (_, i) => izq + puesto * (i + 0.5));
   for (let f = 0; f < filas; f++) for (const x of xs) sitios.push([x, distancia + f * MESAS.entreFilas]);
   const mtx = new T.Matrix4();
   const repite = (geo, ma, [x, y, z], donde, sombra) => {
