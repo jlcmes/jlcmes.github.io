@@ -29,8 +29,8 @@ const TOPE = 2;                                          // la luz más fuerte q
 /* ---- luces de cada momento. r, g, b: cuánta luz da cada unidad de superficie.
    Solo importa la proporción entre ellas: al final se ajusta todo para que la pared del frente quede, de media, en «pared» */
 const MOMENTOS = {
-  dia: { cielo: [2.3, 2.6, 3.0], sol: [5, 4.4, 3.4], lamparas: [1.5, 1.5, 1.42], pantallas: [0.05, 0.08, 0.1], tele: [0.15, 0.17, 0.2], neon: 0.25, foco: [0, 0, 0], pared: 0.64 },
-  noche: { cielo: [0.02, 0.03, 0.07], sol: [0, 0, 0], lamparas: [0, 0, 0], pantallas: [0.5, 0.85, 1.05], tele: [2.2, 2.5, 3.1], neon: 5, foco: [5.2, 4.3, 3.1], pared: 0.26 },
+  dia: { cielo: [2.3, 2.6, 3.0], sol: [5, 4.4, 3.4], lamparas: [1.5, 1.5, 1.42], pantallas: [0.05, 0.08, 0.1], tele: [0.15, 0.17, 0.2], neon: 0.25, foco: [0, 0, 0], pared: 0.64, suave: 3 },
+  noche: { cielo: [0.02, 0.03, 0.07], sol: [0, 0, 0], lamparas: [0, 0, 0], pantallas: [0.2, 0.33, 0.42], tele: [2.2, 2.5, 3.1], neon: 5, foco: [5.2, 4.3, 3.1], pared: 0.26, suave: 9 },
 };
 
 /* ---- la escena, en cajas ---- */
@@ -237,14 +237,14 @@ function trabajo({ vertical, momento, muestras, hilo, hilos, neones, paradas }) 
 
 /* ---- de números a imagen ---- */
 const hombro = (x) => (x < 0.55 ? x : 0.55 + 0.47 * (1 - Math.exp(-(x - 0.55) / 0.47)));      // que el sol no queme: nunca pasa de 1,02
-function suaviza(d, { w, h }) {                          // quita el ruido, sin mezclar con lo que tapan los muebles
-  const sale = new Float32Array(d.length), R = 3;
+function suaviza(d, { w, h }, suave) {                          // quita el ruido, sin mezclar con lo que tapan los muebles
+  const sale = new Float32Array(d.length), R = suave > 4 ? 5 : 3;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const s = [0, 0, 0]; let t = 0;
     for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) {
       const x = i + a, y = j + b; if (x < 0 || y < 0 || x >= w || y >= h) continue;
       const q = (y * w + x) * 4; if (!d[q + 3]) continue;
-      const k = Math.exp(-(a * a + b * b) / 3); t += k; for (let c = 0; c < 3; c++) s[c] += d[q + c] * k;
+      const k = Math.exp(-(a * a + b * b) / suave); t += k; for (let c = 0; c < 3; c++) s[c] += d[q + c] * k;
     }
     const q = (j * w + i) * 4; if (t) for (let c = 0; c < 3; c++) sale[q + c] = s[c] / t;
     sale[q + 3] = d[q + 3] ? d[q + 3] - 1 : 0;
@@ -278,7 +278,7 @@ async function hornear(vertical, momento, muestras) {
   })));
   const D = Object.fromEntries(Object.entries(R).map(([n, r]) => [n, new Float32Array(r.w * r.h * 4)]));
   for (const q of partes) for (const [n, j, fila] of q.filas) D[n].set(fila, j * R[n].w * 4);
-  for (const n in D) D[n] = suaviza(D[n], R[n]);
+  for (const n in D) D[n] = suaviza(D[n], R[n], M.suave);
   const luma = (a, i = 0) => 0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2];
   let s = 0, k = 0;
   for (let i = 0; i < D.frente.length; i += 4) { const l = luma(D.frente, i); if (l > 0) { s += l; k++; } }
