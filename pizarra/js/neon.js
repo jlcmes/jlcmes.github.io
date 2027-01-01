@@ -18,6 +18,8 @@ async function leerIcono(nombre) {
   } catch { return null; }
 }
 
+export const encendido = { value: 1 };                  // cuánto brillan: de noche, más (MOMENTOS en ajustes.js)
+
 const lamina = (lado, pinta) => {
   const c = document.createElement('canvas'); c.width = c.height = N;
   pinta(c.getContext('2d'));
@@ -57,7 +59,8 @@ export async function rotuloNeon(l, lado) {
     caja: [lado, lado],
     animar(t, desde, encima) {                           // al pasar por encima, se enciende más
       brilla += ((encima ? 1.35 : 1) - brilla) * 0.15;
-      luz.material.color.setScalar(brilla); halo.material.opacity = 0.5 * brilla;
+      const e = encendido.value;
+      luz.material.color.setScalar(brilla * (0.75 + 0.35 * e)); halo.material.opacity = 0.55 * brilla * e;
     },
   };
   return g;

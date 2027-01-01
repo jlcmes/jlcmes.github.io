@@ -4,6 +4,7 @@ import { ROBOT, VISITAS } from '../ajustes.js';
 import { PARADAS } from '../contenido.js';
 import { enlace, recurso } from './base.js';
 import { NOTA } from './musica.js';
+import { crearPlano, huella } from './plano.js';
 
 const TIPOS = [undefined, 'imanes', 'tarjetas', 'cronologia', 'contacto'], avisos = [];
 const existe = async (r) => { try { return (await fetch(r, { method: 'HEAD' })).ok; } catch { return false; } };
@@ -47,6 +48,10 @@ for (const t of [{ que: 'pitido', melodia: ROBOT.pitido }, ...VISITAS.robots]) {
   if (!['pitido', 'dosruedas', 'siguelineas', 'bicho'].includes(t.que)) avisos.push(`Robot: no existe «${t.que}»`);
   for (const n of t.melodia.trim().split(/\s+/)) if (!NOTA.test(n)) avisos.push(`Robot, ${t.que}: no entiendo la nota «${n}»`);
 }
+const contacto = PARADAS.find((e) => e.tipo === 'contacto'), enPizarra = PARADAS.filter((e) => e !== contacto).length;
+for (const forma of ['ancha', 'alta']) for (const luz of ['dia', 'noche']) pendientes.push(fetch(recurso(`luz/${forma}-${luz}.json`)).then((r) => r.json()).catch(() => ({})).then((d) => {
+  if (d.huella !== huella(crearPlano(enPizarra, contacto ? (contacto.enlaces || []).length : null, forma === 'alta'))) avisos.push(`La luz del aula (${forma}-${luz}) no es la de estas medidas: ejecuta node _build/luz/hornear.mjs`);
+}));
 await Promise.all(pendientes);
 
 const caja = document.createElement('aside');

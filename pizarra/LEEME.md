@@ -18,7 +18,8 @@ La web de siempre está en `clasica.html`, y se llega desde la barra de arriba.
 | El pitido del robot y su volumen | `ROBOT`, en `ajustes.js` |
 | La línea negra que sigue el robot | `LINEA`, en `ajustes.js` (ancho y curvas) |
 | Las mesas con ordenadores: cuántos por fila y distancia a la pizarra | `MESAS`, en `ajustes.js` |
-| La luz que entra por la ventana | `LUZ`, en `ajustes.js` |
+| La hora del aula (día, tarde o noche) y cómo se ve cada una | `HORA` y `MOMENTOS`, en `ajustes.js` |
+| Hacia dónde entra el sol | `LUZ`, en `ajustes.js`, y después calcular la luz (ver «La luz del aula») |
 | Los robots pequeños: cuántos salen, cuáles y a qué velocidad | `VISITAS`, en `ajustes.js` (`cuantas: 0` los quita) |
 | Con cuánto detalle se dibuja en el móvil | `MOVIL`, en `ajustes.js` |
 | Que las etiquetas de Tecnologías se puedan arrastrar | `arrastrarImanes`, en `ajustes.js` |
@@ -111,6 +112,27 @@ Funcionan mejor las fuentes de trazo uniforme, como las que imitan un rotulador.
 quedan a la misma altura, así que no hay que retocar tamaños. Cada letra se deforma un
 poco para que no haya dos iguales; cuánto, se cambia con `temblor` en `ajustes.js`.
 
+## La luz del aula
+
+Las sombras suaves y el sol de paredes, suelo, techo y mesas no se calculan en el navegador:
+están guardados en `luz/`. Los calcula un script que sigue el camino de la luz por el aula,
+con Node (sin instalar nada) y Google Chrome o Chromium para guardar la imagen:
+
+```
+node _build/luz/hornear.mjs             # las cuatro: unos 10 minutos
+node _build/luz/hornear.mjs --rapido    # con más ruido, para probar: menos de un minuto
+node _build/luz/hornear.mjs alta-noche  # solo una (ancha o alta, dia o noche)
+```
+
+Hay que repetirlo si cambian las medidas del aula, el número de paradas o de enlaces de la
+tele, `MESAS`, `LUZ`, o el color de los neones o de las paredes. Con `?revisar` sale un aviso si
+las medidas ya no coinciden; mientras tanto, el aula se ve con una luz uniforme. Los textos,
+las fotos y `MOMENTOS` se pueden cambiar sin recalcular nada. Cuánta luz da cada cosa está
+en `MOMENTOS`, al principio del script.
+
+«Tarde» usa la luz de «día» con otro color. Para ver un momento concreto, añade
+`?momento=dia`, `?momento=tarde` o `?momento=noche` a la dirección.
+
 ## Cómo está hecho
 
 | Archivo de `js/` | Qué hace |
@@ -121,6 +143,8 @@ poco para que no haya dos iguales; cuánto, se cambia con `temblor` en `ajustes.
 | `adelanta.js` | Pide y descomprime las fotos cuanto antes, sin parar la página |
 | `tinta.js` | Los trazos de rotulador |
 | `neon.js` | Los rótulos de neón de la última parada, a partir de un SVG |
+| `plano.js`, `puesto.js`, `formas.js` | Las medidas del aula y las piezas de un puesto con ordenador. También los usa el script de la luz |
+| `hora.js` | Qué momento del día es en el aula |
 | `objetos.js` | Fotos, papeles, imanes, notas, teléfono y rotulador |
 | `vigilar.js`, `revisar.js` | Avisan si hay un error al editar (en tu ordenador o con `?revisar`) |
 | `musica.js` | Los pitidos del robot |

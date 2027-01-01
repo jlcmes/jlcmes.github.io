@@ -241,6 +241,9 @@ export const PARADAS = [
 export const TEXTOS = {
   repetir: { es: 'Repetir clase 3D', en: 'Replay 3D class', fr: 'Revoir la classe 3D' },
   clasica: { es: 'Versión 2D', en: '2D version', fr: 'Version 2D' },
+  /* cambia la luz del aula; si no se toca, es la de la hora del reloj */
+  deNoche: { es: 'Ver de noche', en: 'See it at night', fr: 'Voir de nuit' },
+  deDia: { es: 'Ver de día', en: 'See it by day', fr: 'Voir de jour' },
   /* si BreakABot no arranca al tocar el robot */
   sinJuego: { es: 'El juego no ha podido arrancar', en: 'The game couldn’t start', fr: 'Le jeu n’a pas pu démarrer' },
   cerrar: { es: 'Cerrar', en: 'Close', fr: 'Fermer' },

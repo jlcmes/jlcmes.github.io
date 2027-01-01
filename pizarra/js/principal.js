@@ -1,16 +1,19 @@
 /* Monta la pizarra y mueve la cámara y el robot con el scroll. */
 import * as T from './three.min.js';
 import { ANTES, PARADAS, TACTIL, TEXTOS, enlace, recurso } from './base.js';
-import { CELDA, COLOR, LINEA, MOVIL, MOVIMIENTO as M, PROPORCION } from '../ajustes.js';
+import { CELDA, LINEA, MOMENTOS, MOVIL, MOVIMIENTO as M } from '../ajustes.js';
 import { cargarLetra, crearTinta, escribir, medir, subrayado } from './tinta.js';
 import { componer } from './componer.js';
 import { crearAula } from './aula.js';
 import { crearRobot } from './robot.js';
 import { cartel } from './objetos.js';
-import { rotuloNeon } from './neon.js';
+import { encendido, rotuloNeon } from './neon.js';
 import { crearTele } from './tele.js';
 import { crearVisitas } from './visitas.js';
-import { reflejos, uBrisa, uDia } from './luz.js';
+import { esVertical } from './adelanta.js';
+import { crearPlano } from './plano.js';
+import { momentoInicial } from './hora.js';
+import { reflejos, uBrisa, uDia, uFoco, uManchas, uMarco } from './luz.js';
 
 const N = PARADAS.length;
 /* casilla de cada parada en la pizarra; la tele está en la pared y no ocupa ninguna */
@@ -40,10 +43,12 @@ const secciones = PARADAS.map((e) => {
 /* los botones de la última parada */
 const cierre = document.createElement('div');
 cierre.className = 'cierre';
-cierre.innerHTML = '<a class="boton lleno" href="#"></a><a class="boton" href="clasica.html"></a><a class="aviso-legal"></a>';
+cierre.innerHTML = '<a class="boton lleno" href="#"></a><a class="boton" href="clasica.html"></a><p><button type="button"></button> · <a class="aviso-legal"></a></p>';
 cierre.children[0].textContent = TEXTOS.repetir;
 cierre.children[1].textContent = TEXTOS.clasica;
-cierre.children[2].textContent = rutas.dataset.legalTexto; cierre.children[2].href = rutas.dataset.legal;
+const cambiaLuz = cierre.querySelector('button'), legal = cierre.querySelector('.aviso-legal');
+legal.textContent = rutas.dataset.legalTexto; legal.href = rutas.dataset.legal;
+cambiaLuz.addEventListener('click', () => mundo && ponMomento(momento === 'noche' ? 'dia' : 'noche'));
 cierre.children[0].addEventListener('click', repetir);
 rutas.append(cierre);
 
@@ -73,9 +78,8 @@ function preparar() {
   render.shadowMap.autoUpdate = !TACTIL;
   render.shadowMap.type = T.PCFShadowMap;
   escena = new T.Scene();
-  escena.background = new T.Color('#cfccc2');
+  escena.background = new T.Color('#8d8a82');
   escena.environment = reflejos(render);
-  escena.environmentIntensity = 0.7;
   camara = new T.PerspectiveCamera(35, 1, 0.3, 140);
   sol = new T.DirectionalLight('#fffaf2', 2.75);
   sol.castShadow = true;
@@ -84,26 +88,31 @@ function preparar() {
   escena.add(sol, sol.target);
 }
 
+/* el momento del día: cambia las luces, el aula, los neones y el botón del final */
+let momento = momentoInicial();
+async function ponMomento(nombre, m = mundo) {
+  const Q = MOMENTOS[nombre];
+  await m.clase.momento(nombre, Q);
+  momento = nombre;
+  sol.color.set(Q.sol[0]); sol.intensity = Q.sol[1]; escena.environmentIntensity = Q.entorno;
+  uManchas.value = Q.manchas; uFoco.value = Q.foco; uMarco.value = Q.marco; encendido.value = Q.neon;
+  cambiaLuz.textContent = nombre === 'noche' ? TEXTOS.deDia : TEXTOS.deNoche;
+}
+
 /* Todo lo que depende de la forma de la pantalla */
 async function montar(vertical) {
-  const V = vertical ? CELDA.alta : CELDA.ancha, margen = 0.5, [pmin, pmax] = PROPORCION;
-  const mide = (c) => { const f = Math.ceil(NC / c); return { c, f, W: c * V.paso + 2 * margen, H: f * V.h + 2 * margen, huecos: c * f - NC }; };
-  /* siempre horizontal: descarta las formas altas y se queda con la que deja menos huecos */
-  const { c: col, f: filas, W, H } = Array.from({ length: NC }, (_, i) => mide(i + 1))
-    .map((x) => ({ ...x, mal: x.huecos + x.W / x.H * 0.1 + 50 * Math.max(0, pmin - x.W / x.H, x.W / x.H - pmax) }))
-    .sort((a, b) => a.mal - b.mal)[0];
-  const m = { vertical, V, W, H, grupo: new T.Group(), paradas: [], enlaces: [], tocables: [] };
-  const wt = 10.4, hueco = TELE >= 0 ? wt + (vertical ? 2.6 : 8) : 0;    // ancho de la tele y del sitio que ocupa con sus rótulos
-  aula = crearAula(W, H, hueco, vertical);
+  const plano = crearPlano(NC, TELE >= 0 ? (PARADAS[TELE].enlaces || []).length : null, vertical), { V, col, filas, W, H } = plano;
+  const m = { vertical, V, W, H, plano, grupo: new T.Group(), paradas: [], enlaces: [], tocables: [] };
+  aula = crearAula(plano);
   m.grupo.add(aula.grupo);
-  m.suelo = aula.suelo;
+  m.suelo = aula.suelo; m.clase = aula;
 
   /* las paradas van en zigzag: izquierda a derecha, luego derecha a izquierda… */
   const centro = (i) => {
     const f = Math.floor(i / col), c = f % 2 ? col - 1 - (i % col) : i % col;
     return [(c - (col - 1) / 2) * V.paso, ((filas - 1) / 2 - f) * V.h, f % 2 ? -1 : 1];
   };
-  const compuestas = await Promise.all(PARADAS.map((e, i) => (esTele(e) ? ponerTele(m, e, i, W / 2 + 0.42 + hueco / 2 - 0.1, wt) : componer(e, vertical, CASILLA[i]))));
+  const compuestas = await Promise.all(PARADAS.map((e, i) => (esTele(e) ? ponerTele(m, e, i) : componer(e, vertical, CASILLA[i]))));
   compuestas.forEach((c, i) => {
     if (i === TELE) { m.paradas.push(c); return; }
     const [cx, cy] = centro(CASILLA[i]), g = new T.Group();
@@ -131,7 +140,7 @@ async function montar(vertical) {
     marcas.push(pts.length);
     p3(cx - d * V.w * (vertical ? 0.2 : 0.12), y + 0.015);
     if (i % col === col - 1 && i < NC - 1) {                           // baja a la fila siguiente por el margen
-      const bx = cx + d * (V.paso / 2 + margen * 0.42), y2 = yR(i + 1);
+      const bx = cx + d * (V.paso / 2 + 0.21), y2 = yR(i + 1);
       p3(cx + d * V.w * 0.3, y); p3(bx - d * 0.25, y - 0.12);
       const n = 4; for (let k = 1; k < n; k++) p3(bx + Math.sin(k * 2.1) * 0.06, y + (y2 - y) * (k / n));
       p3(bx - d * 0.25, y2 + 0.12); p3(cx + d * V.w * 0.3, y2);
@@ -172,9 +181,9 @@ function colgar(m, P, o, l) {
 
 /* la última parada: la tele pasando fotos, un cartel encima y los enlaces en rótulos de neón.
    En pantallas anchas van a los lados; en el móvil, en fila entre el cartel y la tele */
-async function ponerTele(m, e, i, x, w) {
-  const h = (w * 9) / 16, v = m.vertical, y = m.suelo + (v ? 14.6 : 11.4), g = new T.Group(), tele = crearTele(e, w, v ? 0 : undefined);
-  const en = e.enlaces || [], lado = v ? 2.2 : 2.6, mitad = v ? en.length : Math.ceil(en.length / 2);
+async function ponerTele(m, e, i) {
+  const { x, y, w, h, lado, rotulos: lugares } = m.plano.tele, v = m.vertical, g = new T.Group(), tele = crearTele(e, w, v ? 0 : undefined);
+  const en = e.enlaces || [];
   g.position.set(x, y, aula.fondo + 0.05); m.grupo.add(g); g.add(tele);
   const tam = Math.min(v ? 1.75 : 1.05, (w * 0.8) / medir(e.titulo, 1)), t = escribir(e.titulo, { x: 0, y: 0, tam, centro: true, grosor: 1.1 });
   const cw = t.w + tam * 1.1, ch = t.h + tam * 0.4, base = h / 2 + 0.42 + (v && en.length ? lado + 0.7 : 0), cy = base + ch / 2, c = cartel(cw, ch);
@@ -187,8 +196,7 @@ async function ponerTele(m, e, i, x, w) {
   const P = { i, g, cx: x, cy: y, objetos: [] };
   const rotulos = await Promise.all(en.map((l) => rotuloNeon(l, lado)));
   en.forEach((l, n) => {
-    const primera = n < mitad, de = primera ? mitad : en.length - mitad, k = primera ? n : n - mitad, s = k - (de - 1) / 2;
-    const px = v ? s * (w / de) : (primera ? -1 : 1) * (w / 2 + 0.75 + lado / 2) , py = v ? h / 2 + 0.62 + lado / 2 : -s * (lado + 0.7);
+    const [px, py] = lugares[n];
     colgar(m, P, { obj: rotulos[n], x: px, y: py, giro: 0, alza: 0, boton: true }, { ...l, obj: rotulos[n] });
   });
   const arriba = base + ch, abajo = h / 2 + (v ? 8 : 3);      // por debajo asoman los ordenadores
@@ -552,7 +560,7 @@ const TOPE = Math.min(devicePixelRatio || 1, TACTIL ? MOVIL.resolucion : 2);
 let calidad = TACTIL ? Math.min(TOPE, MOVIL.resolucionInicial) : TOPE, montando = false;
 async function medida() {
   ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
-  const vertical = ancho / alto < 0.95;
+  const vertical = esVertical(ancho, alto);
   if (!mundo || (mundo.vertical !== vertical && !(juego && (juego.activo || entra > 0)))) {   // la pizarra no cambia de forma a media partida
     if (montando) return;
     montando = true;
@@ -560,6 +568,7 @@ async function medida() {
     if (viejo) { quitaFoto(); escena.remove(viejo.grupo); viejo.enlaces.forEach((l) => l.a.remove()); mundo = null; }
     camara.fov = vertical ? 38 : 35;
     const nuevo = await montar(vertical);
+    await ponMomento(momento, nuevo);
     escena.add(nuevo.grupo); mundo = nuevo; montando = false;
     if (viejo) for (const l of mundo.enlaces) { l.a.onpointerenter = () => { l.q.encima = true; }; l.a.onpointerleave = () => { l.q.encima = false; }; }
   }

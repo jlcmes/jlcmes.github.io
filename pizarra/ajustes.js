@@ -69,12 +69,22 @@ export const MESAS = {
   porFila: 6,                           // ordenadores en cada fila, todos seguidos
 };
 
-/* Luz que entra por la ventana, a la derecha de la tele */
-export const LUZ = {
-  rayos: 0.09,                    // fuerza de los rayos en el aire. 0 = no se ven
-  manchas: 0.1,                   // fuerza de la luz que cae en la pared
-  color: '#fff0cf',
-  hacia: [-0.8, -0.42, -0.55],    // hacia dónde van: izquierda, abajo y a la pared
+/* Hacia dónde va el sol que entra por la ventana: izquierda, abajo y a la pared.
+   Si lo cambias, repite la luz guardada: node _build/luz/hornear.mjs */
+export const LUZ = { hacia: [-0.76, -0.62, -0.07] };
+
+/* Qué hora es en el aula: 'auto' (la del reloj de quien entra) o siempre una: 'dia', 'tarde' o 'noche'.
+   Para probarlas, añade ?momento=noche a la dirección */
+export const HORA = 'auto';
+
+/* Cómo se ve cada momento. luz: qué luz guardada usa (pizarra/luz/), y tinte, el color que se le da.
+   sol: color y fuerza de la luz que da en la pizarra. entorno: cuánto reflejan las cosas. manchas: sol que se mueve
+   por la pizarra. rayos: los que entran por la ventana. neon y pantallas: cuánto brillan. foco: la lámpara de
+   encima de la pizarra, que deja lo de abajo algo más oscuro. marco: la claridad de los marcos de la ventana */
+export const MOMENTOS = {
+  dia: { luz: 'dia', tinte: '#ffffff', sol: ['#fff8ee', 2.55], entorno: 0.66, manchas: 0.55, rayos: ['#fff0cf', 0.034], neon: 0.55, pantallas: 0.62, foco: 0, marco: 0.9 },
+  tarde: { luz: 'dia', tinte: '#f3c9a2', sol: ['#ffdcb8', 2.45], entorno: 0.5, manchas: 0.9, rayos: ['#ff9d4d', 0.075], neon: 0.8, pantallas: 0.7, foco: 0, marco: 0.6 },
+  noche: { luz: 'noche', tinte: '#ffffff', sol: ['#fff4e6', 2.75], entorno: 0.24, manchas: 0, rayos: ['#000000', 0], neon: 1, pantallas: 0.8, foco: 0.22, marco: 0.16 },
 };
 
 export const MOVIMIENTO = {

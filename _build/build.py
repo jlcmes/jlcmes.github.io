@@ -217,26 +217,28 @@ def botonera(lang):
     return f'<nav class="botonera" aria-label="{e(t("nav_contacto", lang))}">{enl}</nav>'
 
 
-def a_mano(texto, tam=34, grosor=2.3):
+def a_mano(texto, tam=34, grosor=2.3, animado=False):
     """Texto escrito con los mismos trazos de rotulador que la pizarra 3D, en SVG."""
     letras = json.load(open(os.path.join(RAIZ, "pizarra", "letra.json"), encoding="utf-8"))
     x, trazos = 3.0, []
     for c in texto:
         g = letras.get(c, letras[" "])
         for tr in g["t"]:
-            pts = [f"{x + tr[i] * tam / 1000:.1f} {tam * .86 - tr[i + 1] * tam / 1000:.1f}" for i in range(0, len(tr), 2)]
-            trazos.append("M" + "L".join(pts))
+            # en décimas y cada punto respecto al anterior: así ocupa la mitad
+            pts = [(round(10 * (x + tr[i] * tam / 1000)), round(10 * (tam * .86 - tr[i + 1] * tam / 1000))) for i in range(0, len(tr), 2)]
+            pasos = [f"{b[0] - a[0]} {b[1] - a[1]}" for a, b in zip(pts, pts[1:])]
+            trazos.append(f"M{pts[0][0]} {pts[0][1]}" + ("l" + " ".join(pasos).replace(" -", "-") if pasos else ""))
         x += g["a"] * tam / 1000
     ancho, alto = x + 3, tam * 1.16
-    caminos = "".join(f'<path pathLength="1" style="--i:{i}" d="{d}"/>' for i, d in enumerate(trazos))
-    return (f'<svg viewBox="0 0 {ancho:.0f} {alto:.0f}" width="{ancho:.0f}" height="{alto:.0f}" aria-hidden="true" fill="none" '
-            f'stroke="currentColor" stroke-width="{grosor}" stroke-linecap="round" stroke-linejoin="round">{caminos}</svg>')
+    caminos = "".join(f'<path{f' pathLength="1" style="--i:{i}"' if animado else ""} d="{d}"/>' for i, d in enumerate(trazos))
+    return (f'<svg viewBox="0 0 {ancho * 10:.0f} {alto * 10:.0f}" width="{ancho:.0f}" height="{alto:.0f}" aria-hidden="true" fill="none" '
+            f'stroke="currentColor" stroke-width="{grosor * 10:g}" stroke-linecap="round" stroke-linejoin="round">{caminos}</svg>')
 
 
 def boton_pizarra(lang):
     """Botón de la web clásica que lleva a la clase en 3D."""
     texto, que = t("btn_pizarra", lang), t("btn_pizarra_que", lang)
-    return (f'<p class="a-pizarra"><a href="{prefijo(lang)}{ruta(lang)}" aria-label="{e(texto)}: {e(que)}">{a_mano(texto)}</a>'
+    return (f'<p class="a-pizarra"><a href="{prefijo(lang)}{ruta(lang)}" aria-label="{e(texto)}: {e(que)}">{a_mano(texto, animado=True)}</a>'
             f'<span>{e(que)}</span></p>')
 
 
@@ -270,24 +272,31 @@ def pagina_3d(lang):
 
 
 # ------------------------------------------------------------------ web
-def carrusel(lang):
-    p = prefijo(lang)
-    n = len(CARRUSEL)
-    figs = []
+def titulo_rotulador(texto, etiqueta="h2", tam=34, grosor=3):
+    """Un título escrito a rotulador. El texto de verdad va también, oculto, para buscadores y lectores de pantalla.
+    Cada palabra es un dibujo suelto: así, si no cabe en la línea, pasa a la siguiente."""
+    palabras = "".join(a_mano(x, tam, grosor) for x in texto.split(" "))
+    return f'<{etiqueta} class="a-mano"><span class="oculto">{e(texto)}</span>{palabras}</{etiqueta}>'
+
+
+# el robot 841 visto desde arriba, mirando a la derecha
+ROBOT = ('<svg class="robot" viewBox="0 0 64 44" aria-hidden="true"><g fill="#c8281e"><rect x="5" y="0" width="17" height="10" rx="3"/><rect x="36" y="0" width="17" height="10" rx="3"/>'
+         '<rect x="5" y="34" width="17" height="10" rx="3"/><rect x="36" y="34" width="17" height="10" rx="3"/></g><rect x="2" y="7" width="54" height="30" rx="5" fill="#3c4450"/>'
+         '<rect x="14" y="12" width="24" height="20" rx="3" fill="#15181c"/><text x="26" y="26.5" text-anchor="middle" font-size="12" font-weight="700" fill="#f6c915">841</text>'
+         '<rect x="50" y="9" width="11" height="26" rx="3" fill="#2f62c4"/><circle cx="56" cy="16" r="4" fill="#eef1f4"/><circle cx="56" cy="28" r="4" fill="#eef1f4"/><circle cx="57" cy="16" r="1.8"/><circle cx="57" cy="28" r="1.8"/></svg>')
+
+
+def fotos_portada(lang):
+    """La foto de la portada, con un imán: van pasando las de CARRUSEL, solo con CSS."""
+    p, figs = prefijo(lang), []
     for i, (arch, pos, pie) in enumerate(CARRUSEL):
-        base = f"{p}img/carrusel/{arch}"
         carga = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
-        figs.append(f"""    <figure style="--i:{i};--pos:{pos}">
-      <img src="{base}-1600.jpg" srcset="{base}-800.jpg 800w, {base}-1600.jpg 1600w" sizes="100vw" alt="{e(pie[lang])}" {carga}>
-    </figure>""")
-    return f"""<section class="carrusel" style="--n:{n}" aria-label="Fotos">
-{chr(10).join(figs)}
-</section>
-"""
+        figs.append(f'<img src="{p}img/carrusel/{arch}-800.jpg" width="800" height="600" style="--i:{i};--pos:{pos}" alt="{e(pie[lang])}" {carga}>')
+    return f'<div class="polaroid" style="--n:{len(CARRUSEL)}"><div>{"".join(figs)}</div></div>'
 
 
 def tarjeta(pr, lang):
-    """Tarjeta de un proyecto o de un juego. Los juegos llevan una captura ("foto") en vez de un icono."""
+    """Tarjeta de un proyecto o de un juego. En vez de un icono pueden llevar una captura ("foto") o dos ("capturas")."""
     etiquetas = "".join(f"<li>{e(x)}</li>" for x in pr["etiquetas"])
     enl = []
     for texto, url in pr["enlaces"]:
@@ -302,6 +311,9 @@ def tarjeta(pr, lang):
         archivo, ancho, alto = pr["foto"]
         cabeza = (f'<a class="enlace-proyecto con-captura" href="{destino}"><img src="{prefijo(lang)}pizarra/fotos/{archivo}" '
                   f'width="{ancho}" height="{alto}" alt="" loading="lazy">{titulo}</a>')
+    elif pr.get("capturas"):
+        imagenes = "".join(f'<img src="{prefijo(lang)}img/capturas/{a}" width="{w}" height="{h}" alt="" loading="lazy">' for a, w, h in pr["capturas"])
+        cabeza = f'<a class="enlace-proyecto capturas {pr["icono"]}" href="{destino}"><span>{imagenes}</span>{titulo}</a>'
     else:
         cabeza = f'<a class="cabeza-proyecto enlace-proyecto" href="{destino}">{icono_proyecto(pr["icono"])}{titulo}</a>'
     return f"""
@@ -316,33 +328,36 @@ def tarjeta(pr, lang):
 def pagina_web(lang):
     p = prefijo(lang)
     out = [cabecera_html(lang, "clasica.html", f"{t('titulo_web', lang)} · {t('btn_clasica', lang)}", t("descripcion", lang))]
-    out.append(f"""<body>
+    out.append(f"""<body class="clase-2d">
 <a class="saltar" href="#principal">↓</a>
 {barra(lang, 'clasica.html')}
 <main id="principal">
-{carrusel(lang)}
-<section id="inicio" class="hero envoltorio">
-  <div class="identidad">
-    <img class="foto" src="{p}assets/foto.jpg" width="64" height="64" alt="{e(NOMBRE)}">
+<section id="inicio" class="portada">
+  <h1><span class="oculto">{e(NOMBRE)}</span><span class="a-mano">{a_mano("José Luis", 60, 5)}</span><span class="a-mano">{a_mano("Cebrián Márquez", 60, 5)}</span></h1>
+  {fotos_portada(lang)}
+  <div class="presenta">
     <p class="rol">{e(t('rol', lang))}</p>
+    <p class="entradilla">{e(t('hero', lang))}</p>
   </div>
-  <h1>{e(NOMBRE)}</h1>
-  <p class="entradilla">{e(t('hero', lang))}</p>
-  {boton_pizarra(lang)}
-  {botonera(lang)}
+  <div class="botones">
+    {boton_pizarra(lang)}
+    {botonera(lang)}
+  </div>
 </section>
 
-<section id="proyectos" class="envoltorio bloque">
-  <h2>{t('h_destacados', lang)}</h2>
+<section id="proyectos" class="bloque">
+  {ROBOT}
+  {titulo_rotulador(t('h_destacados', lang))}
   <p class="sub">{e(t('sub_destacados', lang))}</p>
-  <div class="tarjetas">""")
+  <div class="tarjetas grandes">""")
     out += [tarjeta(pr, lang) for pr in DESTACADOS]
     out.append(f"""
   </div>
 </section>
 
-<section id="juegos" class="envoltorio bloque">
-  <h2>{t('h_juegos', lang)}</h2>
+<section id="juegos" class="bloque">
+  {ROBOT}
+  {titulo_rotulador(t('h_juegos', lang))}
   <p class="sub">{e(t('sub_juegos', lang))}</p>
   <div class="tarjetas de-dos">""")
     out += [tarjeta(j, lang) for j in JUEGOS]
@@ -351,8 +366,9 @@ def pagina_web(lang):
 </section>
 """)
     # anteriores
-    out.append(f"""<section id="anteriores" class="envoltorio bloque">
-  <h2>{t('h_anteriores', lang)}</h2>
+    out.append(f"""<section id="anteriores" class="bloque">
+  {ROBOT}
+  {titulo_rotulador(t('h_anteriores', lang))}
   <p class="sub">{e(t('sub_anteriores', lang))}</p>
   <ul class="lista-anteriores">""")
     for a in ANTERIORES:
@@ -377,8 +393,9 @@ def pagina_web(lang):
 </section>
 """)
     # trayectoria
-    out.append(f"""<section id="trayectoria" class="envoltorio bloque">
-  <h2>{t('h_trayectoria', lang)}</h2>
+    out.append(f"""<section id="trayectoria" class="bloque">
+  {ROBOT}
+  {titulo_rotulador(t('h_trayectoria', lang))}
   <ol class="linea">""")
     for x in EXPERIENCIA:
         out.append(f"""

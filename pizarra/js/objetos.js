@@ -4,6 +4,7 @@ import * as T from './three.min.js';
 import { COLOR, LETRA, TINTA } from '../ajustes.js';
 import { mapaDeBits } from './adelanta.js';
 import { recurso } from './base.js';
+import { cajaRedonda } from './formas.js';
 import { conSol } from './luz.js';
 import { crearTinta, escribir, medir } from './tinta.js';
 
@@ -43,17 +44,7 @@ export function fundir(g) {
 }
 
 /* ---- formas ---- */
-export function cajaRedonda(w, h, d, r, bisel = 0.02) {
-  const s = new T.Shape(), a = w / 2 - bisel, b = h / 2 - bisel;
-  r = Math.min(r, a, b);
-  s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0);
-  s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2);
-  s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI);
-  s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5);
-  const g = new T.ExtrudeGeometry(s, { depth: Math.max(d - 2 * bisel, 0.001), bevelSize: bisel, bevelThickness: bisel, bevelSegments: 3, curveSegments: 6 });
-  g.translate(0, 0, bisel);
-  return g;
-}
+export { cajaRedonda };
 /* hoja de papel que se despega un poco: comba(x, y) da la altura de cada punto */
 function hoja(w, h, comba, nx = 8, ny = 10) {
   const g = new T.PlaneGeometry(w, h, nx, ny), p = g.attributes.position;

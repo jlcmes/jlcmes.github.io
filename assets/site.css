@@ -60,17 +60,6 @@ p { margin: 0 0 1em; }
 .idiomas a { padding: .45rem .6rem; color: var(--tinta-2); text-decoration: none; }
 .idiomas a[aria-current] { background: var(--tinta); color: var(--papel); }
 
-/* carrusel: fundido automático solo con CSS, 6 s por foto */
-.carrusel { --t: 6s; position: relative; height: clamp(220px, 40vw, 440px); overflow: hidden; background: #111; }
-.carrusel figure { position: absolute; inset: 0; margin: 0; opacity: 0;
-  animation: fundido calc(var(--t) * var(--n)) infinite; animation-delay: calc(var(--t) * var(--i) - 1s); }
-.carrusel img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); display: block; }
-@keyframes fundido { 0% { opacity: 0; } 4% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .carrusel figure { animation: none; }
-  .carrusel figure:first-child { opacity: 1; }
-}
-
 /* flecha de volver, a la derecha del todo */
 .volver { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; color: var(--acento);
   background: var(--papel-2); border: 2px solid var(--papel); box-shadow: 0 0 0 1px var(--linea); transition: background-color .2s, color .2s; }
@@ -79,14 +68,12 @@ p { margin: 0 0 1em; }
 .descarga-cv { margin-top: 1.5rem; margin-bottom: -.5rem; max-width: 52rem; }
 .descarga-cv .boton svg { width: 1.1em; height: 1.1em; }
 
-/* portada */
-.hero { padding-top: clamp(2.5rem, 6vw, 4.5rem); padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+/* cabecera de las páginas sueltas */
 .identidad { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
 .identidad .rol { margin: 0; }
 .foto { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover;
   border: 2px solid var(--papel); box-shadow: 0 0 0 1px var(--linea); }
 .rol { font: 500 .8rem/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--acento); margin-bottom: 1rem; }
-.hero h1 { font-size: clamp(2rem, 6.2vw, 4.6rem); font-weight: 300; letter-spacing: -.015em; white-space: nowrap; }
 .entradilla { font-size: clamp(1rem, 1.9vw, 1.15rem); color: var(--tinta-2); max-width: 40em; margin-top: 1.5rem; }
 .acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 .boton { display: inline-flex; align-items: center; gap: .5em; padding: .75em 1.25em; border-radius: 999px;
@@ -187,7 +174,6 @@ p { margin: 0 0 1em; }
 .pie .nota { font-size: .82rem; margin: 0; }
 
 @media (max-width: 640px) {
-  .hero h1 { white-space: normal; font-size: 2.1rem; }
   .menu a:not(.siempre) { display: none; }
   .barra-in { gap: .75rem; }
   .linea li { grid-template-columns: 1fr; gap: .25rem; }
@@ -242,6 +228,94 @@ pre { font: .82rem/1.6 var(--mono); background: var(--papel-2); border: 1px soli
       animation-range: entry 0% entry 70%;
     }
   }
+}
+
+/* ------------------------------------------------------------ versión 2D: una pizarra
+   Todo va dentro de una pizarra blanca con marco verde (de noche, una pizarra de tiza). Las secciones se unen con la
+   línea negra que sigue el robot: cada una dibuja la mitad de arriba, un lado y la mitad de abajo, y a la siguiente
+   le toca el otro lado. Así la línea baja haciendo eses y se adapta sola a lo que mida cada sección */
+.oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.clase-2d { --tablero: #f8f9f6; --brillo: #ffffff; --ficha: #ffffff; --marco: #2c463a; --canto: #1f332a; --cinta: #16181b; --recorrido: 7px;
+  --linea: #d9ddd6; --papel-2: #eef1ec; background: #ddd8cd; }
+.clase-2d main { position: relative; max-width: 74rem; margin: clamp(.5rem, 2vw, 1.75rem) auto; padding: 0 clamp(.9rem, 3.2vw, 2.75rem) 2.5rem;
+  background: linear-gradient(115deg, var(--tablero) 0 22%, var(--brillo) 22.3% 38%, var(--tablero) 38.3% 61%, var(--brillo) 61.3% 69%, var(--tablero) 69.3%);
+  border: clamp(7px, 1.3vw, 15px) solid var(--marco); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--canto), inset 0 3px 9px rgba(0,0,0,.16), 0 2px 3px rgba(0,0,0,.25), 0 18px 40px rgba(40,34,24,.24); }
+@media (min-width: 75.5rem) { .clase-2d main { width: calc(100% - 3rem); } }
+@media (max-width: 75.49rem) { .clase-2d main { margin-inline: clamp(.35rem, 1.5vw, 1.5rem); } }
+
+/* títulos a rotulador */
+.a-mano { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .27em; }
+.a-mano svg { width: auto; height: 1.16em; }
+.clase-2d h2.a-mano { font-size: clamp(2.1rem, 4.6vw, 2.9rem); width: fit-content; padding-bottom: .16em; border-bottom: 4px solid var(--acento); border-radius: 0 0 40% 12px / 0 0 6px 3px; }
+
+/* portada: nombre, foto y botones, todo en la primera pantalla */
+.portada { display: grid; grid-template: "foto nombre" auto "foto presenta" auto "foto botones" 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: 1.1rem clamp(1.75rem, 4vw, 3.5rem); align-items: start; padding: clamp(1.25rem, 3.4vw, 2.75rem) 0 clamp(2.5rem, 5vw, 3.75rem); }
+.portada h1 { grid-area: nombre; font-size: clamp(2.5rem, 5.6vw, 4.1rem); }
+.presenta { grid-area: presenta; }
+.presenta .rol { margin-bottom: .6rem; }
+.presenta .entradilla { margin: 0; font-weight: 400; }
+.botones { grid-area: botones; display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem 1.75rem; }
+.botones .a-pizarra, .botones .botonera { margin: 0; }
+.polaroid { grid-area: foto; position: relative; padding: .6rem .6rem 1.5rem; background: #fff; border-radius: 3px; transform: rotate(-1.6deg); box-shadow: 0 1px 2px rgba(0,0,0,.22), 0 10px 24px rgba(0,0,0,.2); }
+.polaroid::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -.55rem; width: 1.5rem; height: 1.5rem; margin-left: -.75rem; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #ff8a78, #d93a2b 45%, #a32318); box-shadow: 0 3px 5px rgba(0,0,0,.35); }
+.polaroid > div { --t: 6s; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #23282c; }
+.polaroid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); opacity: 0; animation: fundido calc(var(--t) * var(--n)) calc(var(--t) * var(--i) - 1s) infinite; }
+@keyframes fundido { 0% { opacity: 0; } 4% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .polaroid img { animation: none; } .polaroid img:first-child { opacity: 1; } }
+
+/* la línea y el robot */
+.clase-2d .bloque { position: relative; border: 0; padding: clamp(3.25rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 3.5rem); }
+.clase-2d .bloque::before { content: ""; position: absolute; inset: 0 0 calc(-1 * var(--recorrido)) 50%; pointer-events: none; border: var(--recorrido) solid var(--cinta); border-left: 0; border-radius: 0 2.5rem 2.5rem 0; }
+.clase-2d .bloque:nth-of-type(odd)::before { inset: 0 50% calc(-1 * var(--recorrido)) 0; border: var(--recorrido) solid var(--cinta); border-right: 0; border-radius: 2.5rem 0 0 2.5rem; }
+.clase-2d .bloque:nth-of-type(2)::after { content: ""; position: absolute; top: 0; left: 0; width: 50%; height: var(--recorrido); border-radius: 9px 0 0 9px; background: var(--cinta); }   /* donde empieza */
+.clase-2d .bloque:last-of-type::before { bottom: 1.5rem; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.robot { position: absolute; z-index: 1; top: calc(var(--recorrido) / 2); left: 24%; width: 58px; height: 40px; margin: -20px 0 0 -29px; filter: drop-shadow(0 4px 3px rgba(0,0,0,.35)); font-family: var(--sans); }
+.bloque:nth-of-type(odd) .robot { left: 70%; scale: -1 1; }
+.bloque:nth-of-type(odd) .robot text { scale: -1 1; transform-box: fill-box; transform-origin: center; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {       /* avanza con el scroll */
+  .robot { animation: pasea linear both; animation-timeline: view(); animation-range: entry 20% exit 60%; }
+  .bloque:nth-of-type(odd) .robot { animation-name: vuelve; }
+} }
+@keyframes pasea { from { left: 12%; } to { left: 84%; } }
+@keyframes vuelve { from { left: 88%; } to { left: 16%; } }
+
+/* fichas */
+.clase-2d .tarjeta { background: var(--ficha); border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 7px 16px rgba(0,0,0,.08); }
+.clase-2d .con-captura img { border-radius: 5px 5px 0 0; }
+.tarjetas.grandes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grandes .tarjeta h3 { font-size: 1.6rem; margin-top: 1.1rem; }
+.grandes .tarjeta p { font-size: 1.05rem; }
+.grandes .tarjeta:last-child { grid-column: 1 / -1; }
+.capturas > span { display: flex; justify-content: center; gap: 1.1rem; height: clamp(15rem, 27vw, 20rem); margin: -1.75rem -1.5rem 0; padding: 1.4rem 1rem 0; overflow: hidden; border-radius: 5px 5px 0 0; border-bottom: 1px solid var(--linea); background: #cfe0d8; }
+.capturas img { width: 47%; height: auto; align-self: flex-start; border-radius: 4px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 10px 20px rgba(0,0,0,.16); transition: transform .25s; }
+.capturas.burbujas img { width: 42%; transform: rotate(-3deg); }
+.capturas.burbujas img + img { width: 34%; border: 5px solid #15181c; border-radius: 16px; transform: rotate(2deg); }
+.capturas.anonimizador > span { background: #dcdcec; }
+.capturas.anonimizador img { transform: rotate(-1deg); } .capturas.anonimizador img + img { transform: translateY(1.2rem) rotate(1deg); }
+@media (prefers-reduced-motion: no-preference) { .capturas:hover img { transform: translateY(-.35rem); } }
+.clase-2d .icono { background: var(--papel-2); }
+.clase-2d .pie { margin-top: clamp(1rem, 3vw, 2.5rem); }
+
+@media (max-width: 720px) {
+  .portada { grid-template: "nombre" auto "foto" auto "botones" auto "presenta" auto / minmax(0, 1fr); gap: 1.15rem; }
+  .portada h1 { font-size: clamp(2.1rem, 10.4vw, 3.4rem); }
+  .polaroid { width: min(88%, 21rem); margin: 0 auto; }
+  .polaroid > div { aspect-ratio: 3 / 2; }
+  .botones { flex-direction: column; align-items: center; gap: 1rem; }
+  .botones .a-pizarra span { display: none; }
+  .botones .botonera { flex-wrap: nowrap; justify-content: center; }
+  .clase-2d .bloque { --recorrido: 6px; padding-inline: 1.15rem; }
+  .tarjetas.grandes { grid-template-columns: minmax(0, 1fr); }
+  .capturas > span { height: 12rem; }
+  .robot { width: 48px; height: 33px; margin: -16.5px 0 0 -24px; }
+}
+@media (prefers-color-scheme: dark) {
+  .clase-2d { --tablero: #1f3029; --brillo: #22352d; --ficha: #283c34; --marco: #5b4330; --canto: #3a2a1d; --cinta: #eef0ea;
+    --linea: #40564c; --papel-2: #2b4037; --tinta-2: #bccac1; background: #14130f; }
+  .clase-2d .tarjeta { box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .clase-2d .robot rect[fill="#3c4450"] { fill: #6a7584; }
+  .capturas > span { background: #35544a; } .capturas.anonimizador > span { background: #3d4460; }
+  .polaroid { background: #ece9e2; }
 }
 
 /* ------------------------------------------------------------ CV */

@@ -33,9 +33,9 @@ T = {
         "fr": "Professeur d'informatique · Ingénieur informaticien",
     },
     "hero": {
-        "es": "Enseño Informática en el IES Severo Ochoa de Elche. Antes, siete años como profesor bilingüe de Matemáticas, Ingeniería y Computación en California, y antes de eso, desarrollador web y móvil. Hoy creo herramientas libres para que el profesorado trabaje menos y mejor.",
-        "en": "I teach Computer Science at IES Severo Ochoa in Elche, Spain. Before that I spent seven years as a bilingual Math, Engineering and Computer Science teacher in California, and before that I was a web and mobile developer. Today I build free tools that help teachers save time.",
-        "fr": "J'enseigne l'informatique à l'IES Severo Ochoa d'Elche, en Espagne. Auparavant, j'ai été pendant sept ans professeur bilingue de mathématiques, d'ingénierie et d'informatique en Californie, et avant cela développeur web et mobile. Aujourd'hui, je crée des outils libres pour faire gagner du temps aux enseignants.",
+        "es": "Enseño Informática en el IES Severo Ochoa de Elche y creo herramientas libres para que el profesorado trabaje menos y mejor. Antes, siete años de profesor bilingüe en California y desarrollador web y móvil.",
+        "en": "I teach Computer Science at IES Severo Ochoa in Elche, Spain, and build free tools that help teachers save time. Before that, seven years as a bilingual teacher in California, and a web and mobile developer.",
+        "fr": "J'enseigne l'informatique à l'IES Severo Ochoa d'Elche, en Espagne, et je crée des outils libres pour faire gagner du temps aux enseignants. Auparavant, sept ans professeur bilingue en Californie et développeur web et mobile.",
     },
     "nav_proyectos": {"es": "Proyectos", "en": "Projects", "fr": "Projets"},
     "nav_trayectoria": {"es": "Trayectoria", "en": "Experience", "fr": "Parcours"},
@@ -281,15 +281,17 @@ IDIOMAS_CV = {
 }
 
 # ---------------------------------------------------------------- proyectos
+# capturas: dos imágenes de img/capturas/, con su ancho y alto en píxeles. Los que las llevan salen en grande
 DESTACADOS = [
     {
         "nombre": {"es": "Corrector Hoja de Burbujas", "en": "Bubble Sheet Grader", "fr": "Correcteur de feuilles QCM"},
         "icono": "burbujas",
+        "capturas": [("corrector-hoja.webp", 420, 602), ("corrector-movil.webp", 400, 814)],
         "etiquetas": ["JavaScript", "OMR", "Python"],
         "texto": {
-            "es": "Hojas de respuestas para exámenes tipo test y un corrector que las lee con la cámara del móvil y devuelve las notas en un Excel. Gratis, sin registro y sin enviar nada a internet: hasta 80 preguntas y 4 modelos de examen. También tiene versión de escritorio para Windows y LliureX.",
-            "en": "Answer sheets for multiple-choice exams and a grader that reads them with your phone camera and exports the grades to Excel. Free, no sign-up, and nothing leaves the phone: up to 80 questions and 4 exam versions. Desktop version for Windows and Linux too.",
-            "fr": "Des feuilles de réponses pour QCM et un correcteur qui les lit avec la caméra du téléphone et exporte les notes vers Excel. Gratuit, sans inscription et sans rien envoyer sur internet : jusqu'à 80 questions et 4 versions d'examen. Version de bureau pour Windows et Linux.",
+            "es": "Corrige exámenes tipo test con la cámara del móvil y te da las notas en un Excel. Gratis, sin registro y sin enviar nada a internet.",
+            "en": "Grades multiple-choice exams with your phone camera and gives you the marks in Excel. Free, no sign-up, and nothing leaves the phone.",
+            "fr": "Corrige les QCM avec la caméra du téléphone et donne les notes dans un Excel. Gratuit, sans inscription et sans rien envoyer sur internet.",
         },
         "enlaces": [
             ({"es": "Probar en el móvil", "en": "Try it on your phone", "fr": "Essayer sur mobile"}, "https://jlcmes.github.io/BubbleSheetGrader/"),
@@ -299,11 +301,12 @@ DESTACADOS = [
     {
         "nombre": {"es": "Anonimizador de Moodle", "en": "Moodle Anonymizer", "fr": "Anonymiseur pour Moodle"},
         "icono": "anonimizador",
+        "capturas": [("anonimizador-antes.webp", 600, 655), ("anonimizador-despues.webp", 600, 657)],
         "etiquetas": ["Python", "RGPD", "IA"],
         "texto": {
-            "es": "Anonimiza las entregas de Moodle (incluida Aules, el de la Conselleria) antes de pedir ayuda a una IA para corregir, y después devuelve los nombres a las notas. Funciona directamente en el navegador, sin instalar nada, y también en Windows y LliureX. Nada sale del ordenador del docente. Lee Word, PDF, hojas de cálculo, presentaciones, código e imágenes con OCR. En castellano, valenciano e inglés. Versión 1.3, en pruebas.",
-            "en": "Anonymizes student submissions from Moodle before asking an AI to help with grading, then puts the names back on the grades. It runs straight in the browser with nothing to install, and also on Windows and Linux. Nothing leaves the teacher's computer. Reads Word, PDF, spreadsheets, slides, code and images with OCR. In English, Spanish and Valencian. Version 1.3, in testing.",
-            "fr": "Anonymise les devoirs remis sur Moodle avant de demander à une IA d'aider à corriger, puis remet les noms sur les notes. Fonctionne directement dans le navigateur, sans rien installer, et aussi sous Windows et Linux. Rien ne quitte l'ordinateur de l'enseignant. Lit Word, PDF, tableurs, présentations, code et images avec OCR. En anglais, espagnol et valencien. Version 1.3, en test.",
+            "es": "Quita los nombres de las entregas de Moodle y Aules antes de corregir con una IA, y luego los devuelve a las notas. En el navegador, sin instalar nada. Versión 1.3, en pruebas.",
+            "en": "Removes names from Moodle submissions before an AI helps you grade, then puts them back on the marks. Runs in the browser, nothing to install. Version 1.3, in testing.",
+            "fr": "Retire les noms des devoirs Moodle avant de corriger avec une IA, puis les remet sur les notes. Dans le navigateur, sans rien installer. Version 1.3, en test.",
         },
         "enlaces": [
             ({"es": "Usar en el navegador", "en": "Use it in your browser", "fr": "Utiliser dans le navigateur"}, "https://jlcmes.github.io/MoodleAnonymizer/"),
