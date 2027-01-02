@@ -50,7 +50,7 @@ entra con el botón de la portada o con un enlace directo: `matchabot/?lang=es#t
 - El programa y la física van a la par, a paso fijo. Un ordenador lento lo ve más despacio, pero
   obtiene el mismo resultado.
 - El progreso y el programa de cada misión se guardan solo en ese navegador (`localStorage`,
-  clave `matchabot.entreno`). En un ordenador compartido, **Empezar de nuevo** lo borra todo.
+  clave `matchabot.entreno`). Si el navegador no deja guardar, la lista lo avisa. En un ordenador compartido, **Empezar de nuevo** lo borra todo.
 - El certificado es una imagen en A4. El nombre no se guarda ni se envía. Es un diploma para
   motivar, no una prueba: quien sepa tocar `localStorage` puede sacarlo sin hacer las misiones.
 

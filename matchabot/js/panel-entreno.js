@@ -14,7 +14,8 @@ const $ = (id) => document.getElementById(id);
 export function crearPanelEntreno(usa) {
   const { t, T, crea, guarda } = usa, leido = guarda.lee('entreno', {}) || {};
   const datos = { hechas: {}, programas: {}, modelo: 'coche', num: 0, ...leido };
-  const salva = () => guarda.pon('entreno', datos), cuantas = () => MISIONES.filter((m) => datos.hechas[m.id]).length, todas = () => cuantas() === MISIONES.length;
+  /* guarda y comprueba que se ha quedado guardado: hay navegadores que no dejan, y entonces se avisa */
+  const salva = () => { guarda.pon('entreno', datos); const ok = !!guarda.lee('entreno', null); $('e-sin').hidden = ok; $('e-guardado').hidden = !ok; }, cuantas = () => MISIONES.filter((m) => datos.hechas[m.id]).length, todas = () => cuantas() === MISIONES.length;
   const s = new Entreno(datos.modelo, {
     alPasar() { usa.arranca(); pintaEstado(); },
     alAcabar(bien, motivo) {
@@ -34,9 +35,9 @@ export function crearPanelEntreno(usa) {
     $('e-misiones').replaceChildren(...NIVELES.map((nivel, i) => {
       const d = crea('div'), ol = crea('ol'); d.append(crea('h3', nivel), ol);
       MISIONES.forEach((m, k) => {
-        if (m.nivel !== i) return; const hecha = datos.hechas[m.id], li = crea('li', undefined, hecha ? 'hecha' : ''), b = crea('button'), c = crea('i', hecha ? '✓' : k + 1), x = crea('span'); c.setAttribute('aria-hidden', 'true');
+        if (m.nivel !== i) return; const hecha = datos.hechas[m.id], li = crea('li', undefined, hecha ? 'hecha' : ''), b = crea('button'), c = crea('i', k + 1), x = crea('span'); c.setAttribute('aria-hidden', 'true');
         x.append(crea('b', m.nombre)); if (hecha) x.append(crea('small', ROBOTS[hecha.robot] ? t('eHechaCon', ROBOTS[hecha.robot].nombre) : T.eHecha));
-        if (k === s.num) b.setAttribute('aria-current', 'true'); b.append(c, x); b.onclick = () => elige(k); li.append(b); ol.append(li);
+        if (k === s.num) b.setAttribute('aria-current', 'true'); b.append(c, x); if (hecha) { const v = crea('em', '✓'); v.setAttribute('aria-hidden', 'true'); b.append(v); } b.onclick = () => elige(k); li.append(b); ol.append(li);
       });
       return d;
     }));
@@ -70,6 +71,8 @@ export function crearPanelEntreno(usa) {
   return {
     sesion: s, pintaEstado,
     entra() { prepara(MISIONES[datos.num] && !datos.hechas[MISIONES[datos.num].id] ? datos.num : siguiente()); },
+    /* de la lección a la lista, con la misión en la que estabas a la vista */
+    vuelve() { usa.frena(); resultado(); pinta(); pintaEstado(); $('e-misiones').querySelector('[aria-current]')?.scrollIntoView({ block: 'center' }); },
     sal() { usa.frena(); resultado(); pintaInicio(); },
     /* el programa de la misión que está puesta */
     get programa() { return datos.programas[s.mision.id] || null; },

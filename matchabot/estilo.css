@@ -155,13 +155,13 @@ dialog form { display: grid; gap: 1rem; } dialog input { min-height: 46px; paddi
 
 /* ---- el entrenamiento ---- */
 #a-entreno { width: 100%; } #i-progreso:not(:empty) { margin-top: .25rem; font-size: .9rem; font-weight: 700; color: #ffe45c; }
-#e-volver { padding-top: 0; } #e-progreso { font-weight: 700; } #e-falta { color: var(--suave); font-size: .95rem; } #e-cert { margin-top: .6rem; }
+#e-volver { padding-top: 0; } #e-progreso { font-weight: 700; } #e-falta, #e-guardado { color: var(--suave); font-size: .95rem; } #e-cert { margin-top: .6rem; }
 #e-barra { width: 100%; height: 14px; margin: .35rem 0; border: 0; border-radius: 99px; overflow: hidden; appearance: none; background: var(--raya); } #e-barra::-webkit-progress-bar { background: var(--raya); } #e-barra::-webkit-progress-value { background: var(--verde); } #e-barra::-moz-progress-bar { background: var(--verde); }
 .robots { margin-top: .4rem; }
 #e-misiones { display: grid; gap: 1rem; } #e-misiones ol { display: grid; gap: .45rem; margin: .4rem 0 0; padding: 0; list-style: none; }
-#e-misiones button { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: 0 .75rem; align-items: center; width: 100%; min-height: 52px; padding: .5rem .8rem .5rem .6rem; border: 1.5px solid var(--raya); border-radius: 12px; background: #fff; text-align: left; }
+#e-misiones button { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr) auto; gap: 0 .75rem; align-items: center; width: 100%; min-height: 52px; padding: .5rem .8rem .5rem .6rem; border: 1.5px solid var(--raya); border-radius: 12px; background: #fff; text-align: left; }
 #e-misiones button:hover { border-color: var(--tinta); } #e-misiones button[aria-current] { border-color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--tinta); }
-#e-misiones i { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1.5px solid var(--tinta); border-radius: 50%; font-style: normal; font-weight: 700; } #e-misiones .hecha i { border-color: var(--verde); background: var(--verde); color: #fff; }
+#e-misiones i { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1.5px solid var(--tinta); border-radius: 50%; font-style: normal; font-weight: 700; } #e-misiones .hecha button { border-color: var(--verde); background: #e3f1ea; } #e-misiones em { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--verde); color: #fff; font-size: 1.3rem; font-style: normal; font-weight: 800; }
 #e-misiones b, #e-misiones small { display: block; } #e-misiones small { color: var(--suave); font-size: .88rem; }
 #encargo { max-height: 11.5rem; overflow-y: auto; padding: .6rem .9rem; background: #ffe45c; } #m-objetivo { margin-top: .1rem; } #m-ayuda { margin-top: .15rem; font-size: .95rem; } #m-ayuda summary { padding: .25rem 0; cursor: pointer; font-weight: 500; }
 [data-vista="entreno"] :is(.mandos, #marcador, #ayuda, #b-codigo, #b-ajustes, #b-empezar, #mapa, #guardar, #abrir, #grito) { display: none; }
