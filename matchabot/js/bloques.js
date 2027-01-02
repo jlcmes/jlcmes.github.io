@@ -3,6 +3,7 @@
    interprete.js */
 import { idioma, tr, traducir } from './idioma.js';
 import { TEXTOS } from '../textos.js';
+import { NO_VALEN } from './entreno.js';
 const LIB = new URL('../lib/blockly/', import.meta.url).href;
 const carga = (f) => new Promise((si, no) => { const s = document.createElement('script'); s.src = LIB + f; s.onload = si; s.onerror = () => no(new Error('No se ha podido cargar ' + f)); document.head.append(s); });
 
@@ -69,12 +70,15 @@ const CAJA = { kind: 'categoryToolbox', contents: [
   cat(tr('Luz y sonido', 'Lights and sound', 'Lumière et son'), 'luces', [b('r_led'), b('r_nota')]),
 ] };
 
+/* en el entrenamiento, la misma caja sin los bloques que dan la respuesta hecha */
+const CAJA_ENTRENO = { ...CAJA, contents: CAJA.contents.map((c) => (c.contents ? { ...c, contents: c.contents.filter((x) => !NO_VALEN.has(x.type)) } : c)) };
+
 /* ---- programas de ejemplo, escritos en corto ---- */
 const n = (v) => ({ shadow: { type: 'math_number', fields: { NUM: v } } });
-const q = (type, inputs = {}, fields = {}) => ({ type, fields, inputs: Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, typeof v === 'number' ? n(v) : v.type ? { block: v } : v])) });
-const pila = (...l) => l.reduceRight((sig, x) => ({ ...x, ...(sig && { next: { block: sig } }) }), null);
-const prog = (...pilas) => ({ blocks: { languageVersion: 0, blocks: pilas.map((p, i) => ({ ...p, x: 24 + i * 40, y: 24 + i * 420 })) } });
-const menor = (a, v) => q('logic_compare', { A: a, B: v }, { OP: 'LT' }), hacia = (que, p) => q('r_hacia', { A: q('r_direccion', {}, { Q: que }), P: p });
+export const q = (type, inputs = {}, fields = {}) => ({ type, fields, inputs: Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, typeof v === 'number' ? n(v) : v.type ? { block: v } : v])) });
+export const pila = (...l) => l.reduceRight((sig, x) => ({ ...x, ...(sig && { next: { block: sig } }) }), null);
+export const prog = (...pilas) => ({ blocks: { languageVersion: 0, blocks: pilas.map((p, i) => ({ ...p, x: 24 + i * 40, y: 24 + i * 420 })) } });
+export const menor = (a, v) => q('logic_compare', { A: a, B: v }, { OP: 'LT' }), hacia = (que, p) => q('r_hacia', { A: q('r_direccion', {}, { Q: que }), P: p });
 const siempre = (...l) => q('r_siempre', { DO: { block: pila(...l) } });
 export const EJEMPLOS = {
   futbol: [
@@ -119,10 +123,12 @@ export async function crearEditor(caja, { pregunta, alCambiar }) {
   const ws = B.inject(caja, { toolbox: CAJA, theme, renderer: 'zelos', media: LIB + 'media/', horizontalLayout: abajo, toolboxPosition: abajo ? 'end' : 'start', trashcan: !abajo, sounds: false, zoom: { controls: !abajo, wheel: true, pinch: true, startScale: abajo ? 0.68 : 0.8, minScale: 0.35, maxScale: 1.6 }, move: { scrollbars: true, drag: true, wheel: false }, grid: { spacing: 32, length: 2, colour: '#d3d8d1', snap: false } });
   const lee = () => B.serialization.workspaces.save(ws);
   ws.addChangeListener((e) => { if (!e.isUiEvent && !ws.isDragging()) alCambiar(lee()); });
-  let brillan = new Set();
+  let brillan = new Set(), entreno = false;
   return {
     ws, lee,
-    pon(json) { try { B.serialization.workspaces.load(json, ws); } catch (e) { console.warn(e); B.serialization.workspaces.load(VACIO, ws); return false; } ws.scrollbar?.set(0, 0); ws.scroll?.(20, 20); return true; },
+    pon(json) { try { B.serialization.workspaces.load(json, ws); } catch (e) { console.warn(e); B.serialization.workspaces.load(VACIO, ws); return false; } const arriba = () => { ws.scrollbar?.set(0, 0); ws.scroll?.(20, 20); }; arriba(); requestAnimationFrame(arriba); return true; },
+    /* cambia la caja de bloques: la de las misiones o la de los partidos */
+    caja(si) { if (si === entreno) return; entreno = si; ws.updateToolbox(si ? CAJA_ENTRENO : CAJA); },
     ajusta() { B.svgResize(ws); },
     cierra() { B.hideChaff(); },
     brilla(ids) { if (ids.size && !brillan.size) B.getSelected?.()?.unselect?.(); const pon = (id, si) => ws.getBlockById(id)?.getSvgRoot().classList.toggle('corre', si); for (const id of brillan) if (!ids.has(id)) pon(id, false); for (const id of ids) pon(id, true); brillan = ids; },

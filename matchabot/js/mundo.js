@@ -62,6 +62,7 @@ export function enCircuito(e, f, lado = 0) {
 /* ---- prepara un escenario: calcula lo que hace falta una sola vez ---- */
 const hechos = {};
 export function prepara(juego, n) {
+  if (juego === 'mision') return prepara.mision(n);             // en el entrenamiento llega el campo ya hecho
   const l = ESCENARIOS[juego]; n = l[n] ? n : 0; const clave = juego + n; if (hechos[clave]) return hechos[clave];
   const o = l[n], e = { relieve: [], zonas: [], trastos: [], poderes: [], aspas: [], agujeros: [], saltos: [], vel: 1, por: 1.5, base: 'verde', linea: juego === 'carrera' ? 'negro' : 'blanco', ...o, juego, n, id: clave, BASE: o.W - 2.6 };
   e.zonas = [...e.zonas]; e.trastos = [...e.trastos]; e.poderes = [...e.poderes]; e.huecos = [];
@@ -77,6 +78,20 @@ export function prepara(juego, n) {
   e.plano = !e.relieve.length && !e.caida && !(o.nudos || []).some((q) => q[2]);
   return (hechos[clave] = e);
 }
+
+/* el campo de una misión (misiones.js): manchas de color, una línea, muros y latas */
+prepara.mision = (c) => {
+  const e = { W: 8, H: 5, base: 'blanco', linea: 'negro', manchas: [], muros: [], latas: [], vel: 1, por: 0, trastos: [], poderes: [], aspas: [], agujeros: [], saltos: [], huecos: [], zonas: [], suaves: [], ...c, juego: 'mision', BASE: 99 };
+  e.solidos = e.muros.map(([x, y, l, w]) => ({ t: 'libro', x, y, l, w, h: 0.7, color: '#2f6fd6' })); e.trazo = c.camino ? trazo(c.camino) : []; e.plano = !e.solidos.length;
+  return e;
+};
+/* una línea abierta que pasa, redondeada, por esos puntos */
+function trazo(n) {
+  const l = [], en = (i) => n[lim(i, 0, n.length - 1)];
+  for (let i = 0; i < n.length - 1; i++) for (let k = 0; k < 10; k++) { const t = k / 10; l.push([0, 1].map((e) => { const [A, B, C, D] = [-1, 0, 1, 2].map((j) => en(i + j)[e]); return 0.5 * (2 * B + (C - A) * t + (2 * A - 5 * B + 4 * C - D) * t * t + (3 * B - A - 3 * C + D) * t * t * t); })); }
+  return [...l, n.at(-1)];
+}
+const enTrazo = (l, x, y) => l.some((a, i) => { const b = l[i + 1]; if (!b) return false; const dx = b[0] - a[0], dy = b[1] - a[1], k = lim(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) < LINEA; });
 
 /* ---- el terreno: la altura del suelo en un punto, vista desde la altura z ---- */
 export function suave(e, x, y) {
@@ -112,6 +127,7 @@ const SUELO = {
   },
   sumo(e, x, y) { const d = Math.hypot(x, y); return d > e.R ? 'rojo' : d > e.R - 0.32 || e.agujeros.some((a) => Math.hypot(x - a.x, y - a.y) < a.r + 0.3) ? 'blanco' : 'negro'; },
   latas(e, x, y) { const ax = Math.abs(x); return casi(ax, e.BASE) ? 'blanco' : ax > e.BASE ? (x < 0 ? 'azul' : 'amarillo') : e.base; },
+  mision(e, x, y) { const m = e.manchas.findLast(([, a, b, w, h]) => (h === undefined ? Math.hypot(x - a, y - b) < w : Math.abs(x - a) < w / 2 && Math.abs(y - b) < h / 2)); return m ? m[0] : enTrazo(e.trazo, x, y) ? e.linea : e.base; },
   carrera(e, x, y, z) { const v = via(e, x, y, z); if (!v || v.d > e.ancho) return e.base; const m = Math.min(v.f, 1 - v.f) * e.circ.largo; return v.d < LINEA ? 'negro' : m < 0.29 ? 'rojo' : 'blanco'; },
 };
 export const suelo = (e, x, y, z) => SUELO[e.juego](e, x, y, z);
@@ -132,7 +148,7 @@ export function coloca(p) { p.robots.forEach((_, i) => colocaRobot(p, i)); p.cha
 function colocaCosas(p) {
   const e = p.e; p.atasco = 0;
   if (p.juego === 'futbol') p.cosas = [cosa(e, 0, (Math.random() - 0.5) * 0.6, 0)];
-  else if (p.juego === 'latas') p.cosas = e.latas ? e.latas.map(([x, y]) => cosa(e, x, y, 0)) : Array.from({ length: 12 }, (_, i) => cosa(e, ((i % 3) - 1) * 1.5, (((i / 3) | 0) - 1.5) * 2, 0));
+  else if (p.juego === 'latas' || p.juego === 'mision') p.cosas = e.latas ? e.latas.map(([x, y]) => cosa(e, x, y, 0)) : Array.from({ length: 12 }, (_, i) => cosa(e, ((i % 3) - 1) * 1.5, (((i / 3) | 0) - 1.5) * 2, 0));
   else p.cosas = [];
   for (const [t, x, y] of e.trastos) p.cosas.push(cosa(e, x, y, TRASTOS.findIndex((q) => q.nombre === t)));
 }
@@ -145,6 +161,7 @@ function colocaRobot(p, i) {
     if (p.saca >= 0 && p.saca !== eq && Math.abs(q.x) < e.W - 2) q.x += s * 1.7;                                  // saca quien ha encajado
   } else if (p.juego === 'sumo') { const g = y * 0.55, r = e.R * 0.67; q.x = s * r * Math.cos(g); q.y = r * Math.sin(g); q.a = Math.atan2(-q.y, -q.x); }
   else if (p.juego === 'latas') { q.x = s * (e.W - 1.4); q.y = y * 2; }
+  else if (p.juego === 'mision') { [q.x, q.y] = e.salida; q.a = e.salida[2] * RAD; }
   else { q.prog = -(0.8 + (k * 2 + eq) * 1.15) / e.circ.largo; const [x, yy, a] = enCircuito(e, q.prog); q.x = x; q.y = yy; q.a = a; q.f = q.prog + 1; }       // en fila sobre la línea, un equipo y el otro
   q.z = altura(e, q.x, q.y);
 }
@@ -286,7 +303,7 @@ export function fisica(p, dt) {
       for (const o of p.cosas) {
         const dx = o.x - q.x, dy = o.y - q.y; if (dx * dx + dy * dy > (0.7 * T + o.r) ** 2 + 0.2 || o.z > q.z + 0.62 * T || o.z < q.z - 0.62) continue;
         const lx = dx * c + dy * s, ly = -dx * s + dy * c, px = lim(lx, -L, L), py = lim(ly, -A, A);
-        if (p.juego === 'latas' && !o.t && lx > L && lx < L + o.r + 0.15 && Math.abs(ly) < 0.38 * T && q.pega <= 0 && q.vx * c + q.vy * s > -0.4) {   // la pala sujeta la lata, hasta que das marcha atrás
+        if ((p.juego === 'latas' || p.juego === 'mision') && !o.t && lx > L && lx < L + o.r + 0.15 && Math.abs(ly) < 0.38 * T && q.pega <= 0 && q.vx * c + q.vy * s > -0.4) {   // la pala sujeta la lata, hasta que das marcha atrás
           const f = 1 - Math.exp(-dt * 22), h = (L + o.r - lx) * 6, g = -ly * 6; o.vx += (q.vx - q.w * dy + c * h - s * g - o.vx) * f; o.vy += (q.vy + q.w * dx + s * h + c * g - o.vy) * f;
         }
         let ex = lx - px, ey = ly - py, d = Math.hypot(ex, ey), m;
@@ -360,7 +377,8 @@ function rayo(p, yo, x, y, a) {                                 // distancia has
   const bola = (o, r) => { const dx = o.x - x, dy = o.y - y, b = dx * c + dy * s, q = b * b - dx * dx - dy * dy + r * r; if (q >= 0 && b > 0) d = Math.min(d, Math.max(0, b - Math.sqrt(q))); };
   for (const q of p.robots) if (q !== yo && q.activo && !(q.fuera > 0)) bola(q, R * 0.95);
   for (const o of p.cosas) bola(o, o.r);
-  if (p.e.solidos.length) for (let k = 0.2; k < Math.min(d, 20); k += 0.2) if (altura(p.e, x + c * k, y + s * k, yo.z) > yo.z + 0.35) { d = k; break; }
+  const fino = p.juego === 'mision' ? 0.05 : 0.2;                // en las misiones, los muros se miden al centímetro
+  if (p.e.solidos.length) for (let k = fino; k < Math.min(d, 20); k += fino) if (altura(p.e, x + c * k, y + s * k, yo.z) > yo.z + 0.35) { d = k; break; }
   if (p.juego !== 'sumo') { const { W, H } = p.e;
     const pared = (nx, ny, k) => { const v = c * nx + s * ny; if (v < -1e-6) d = Math.min(d, Math.max(0, -(x * nx + y * ny + k) / v)); };
     pared(1, 0, W); pared(-1, 0, W); pared(0, 1, H); pared(0, -1, H);

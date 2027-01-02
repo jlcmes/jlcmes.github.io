@@ -28,7 +28,7 @@ function pintaSuelo(e, TX, TY) {
     const fondo = () => {
       if (e.tema === 'mesa' || e.tema === 'almacen') {           // un tapete de corte, con su cuadrícula
         caja(-TX / 2, -TY / 2, TX, TY, '#2c7a63'); x.save(); x.lineWidth = 0.035; x.strokeStyle = 'rgba(235,255,240,.32)'; for (let i = -Math.ceil(TX / 2); i < TX / 2; i++) { x.lineWidth = i % 5 ? 0.03 : 0.07; raya([i, -TY / 2], [i, TY / 2]); } for (let i = -Math.ceil(TY / 2); i < TY / 2; i++) { x.lineWidth = i % 5 ? 0.03 : 0.07; raya([-TX / 2, i], [TX / 2, i]); } x.restore();
-      } else { caja(-TX / 2, -TY / 2, TX, TY, COL[e.base]); for (let i = -Math.ceil(TX / 2 / 2) * 2; i < TX / 2; i += 2) caja(i, -TY / 2, 1, TY, e.base === 'blanco' ? 'rgba(120,170,210,.09)' : 'rgba(255,255,255,.055)'); }
+      } else { caja(-TX / 2, -TY / 2, TX, TY, COL[e.base]); if (e.juego !== 'mision') for (let i = -Math.ceil(TX / 2 / 2) * 2; i < TX / 2; i += 2) caja(i, -TY / 2, 1, TY, e.base === 'blanco' ? 'rgba(120,170,210,.09)' : 'rgba(255,255,255,.055)'); }
     };
     if (e.juego === 'futbol') {
       const a = W - 0.8, b = H - 0.8, c = W - 2.2, d = por + 0.8; fondo();
@@ -37,6 +37,9 @@ function pintaSuelo(e, TX, TY) {
       raya([0, -b], [0, b]); x.beginPath(); x.arc(0, 0, 1.4, 0, 7); x.stroke(); x.fillStyle = x.strokeStyle; x.beginPath(); x.arc(0, 0, 0.12, 0, 7); x.fill();
     } else if (e.juego === 'latas') {
       fondo(); caja(-TX / 2, -TY / 2, TX / 2 - e.BASE, TY, COL.azul); caja(e.BASE, -TY / 2, TX / 2 - e.BASE, TY, COL.amarillo); for (const s of [-1, 1]) raya([s * e.BASE, -TY / 2], [s * e.BASE, TY / 2]);
+    } else if (e.juego === 'mision') {                           // lo mismo que ven los sensores, con SUELO en mundo.js
+      fondo(); x.strokeStyle = COL[e.linea]; x.lineWidth = 2 * LINEA; x.lineJoin = x.lineCap = 'round'; if (e.trazo.length) raya(...e.trazo);
+      for (const [c, a, b, w, h] of e.manchas) { if (h !== undefined) caja(a - w / 2, b - h / 2, w, h, COL[c]); else { x.fillStyle = COL[c]; x.beginPath(); x.arc(a, b, w, 0, 7); x.fill(); } }
     } else if (e.juego === 'sumo') {
       x.fillStyle = '#23262a'; x.beginPath(); x.arc(0, 0, e.R + 0.02, 0, 7); x.fill();
       if (e.caida && e.suaves.length) { const g = x.createRadialGradient(0, 0, 0.4, 0, 0, 5); g.addColorStop(0, '#8e3b22'); g.addColorStop(0.5, '#4a2c26'); g.addColorStop(1, '#23262a'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 5, 0, 7); x.fill(); }
@@ -85,7 +88,7 @@ export function crearPista(e) {
     pon(new T.BoxGeometry(TX, TY, 0.31), std({ color: '#e9d2b0', roughness: 0.7 }), 0, 0, -0.158);
     const GR = 0.16, borde = e.suaves.find((r) => r.t === 'borde'), ALTO = 0.42 + (borde ? borde.h : 0);
     const muro = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), n = [dy / l, -dx / l]; pon(new T.BoxGeometry(l + GR, GR, ALTO), canto, (a[0] + b[0]) / 2 + n[0] * GR / 2, (a[1] + b[1]) / 2 + n[1] * GR / 2, ALTO / 2, Math.atan2(dy, dx)); };
-    const k = e.juego === 'carrera' ? 0 : CHAFLAN, P = k ? [[-W + k, -H], [W - k, -H], [W, -H + k], [W, H - k], [W - k, H], [-W + k, H], [-W, H - k], [-W, -H + k]] : [[-W, -H], [W, -H], [W, H], [-W, H]];
+    const k = e.juego === 'carrera' || e.juego === 'mision' ? 0 : CHAFLAN, P = k ? [[-W + k, -H], [W - k, -H], [W, -H + k], [W, H - k], [W - k, H], [-W + k, H], [-W, H - k], [-W, -H + k]] : [[-W, -H], [W, -H], [W, H], [-W, H]];
     P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if (e.juego === 'futbol' && Math.abs(a[0]) === W && a[0] === b[0]) { const s = Math.sign(b[1] - a[1]); muro(a, [a[0], -s * e.por]); muro([a[0], s * e.por], b); } else muro(a, b); });
   }
   if (e.juego === 'futbol') for (const s of [-1, 1]) {

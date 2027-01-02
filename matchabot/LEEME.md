@@ -15,6 +15,10 @@ táctil, en partidas de 1 contra 1 a 4 contra 4. La página es https://jlcmes.gi
 | Reglas, física y sensores | `js/mundo.js` |
 | Cómo juegan los bots, también en la sala de espera | `js/bots.js`; `FUERZA` es su nivel, de 0 a 100 |
 | El modo práctica: sin bots, sin reloj y sin final | `prac` en `js/sala.js` y `libre` en `js/mundo.js` |
+| Las misiones del entrenamiento: textos, campo y objetivo; y qué robots salen | `misiones.js` |
+| Cómo se vigila una misión (cumplida, fallada, rondas) y qué bloques no valen | `js/entreno.js` |
+| La pantalla del entrenamiento, el progreso y el aviso de resultado | `js/panel-entreno.js` |
+| El certificado | `js/certificado.js` |
 | Los bloques y los programas de ejemplo | `js/bloques.js`, y lo que hace cada uno en `js/interprete.js` |
 | El dibujo de la pista, los trastos y la clase del fondo | `js/decorado.js` |
 | Las cámaras, la luz y los efectos | `js/escena.js` |
@@ -33,6 +37,27 @@ partida 15 veces por segundo. Si se va, le releva otro jugador y el partido sigu
 - No se piden nombres ni hay chat: solo viajan apodos hechos con dos palabras y un número, el
   modelo de robot y las posiciones. Aun así, cualquiera que conozca el código puede entrar.
 - El programa de cada uno se queda en su navegador. Con **Guardar** se descarga en un archivo.
+
+## El modo entrenamiento
+
+Diez misiones para un solo robot, de tres niveles, sin rivales, sin red y sin reloj a la vista. Se
+entra con el botón de la portada o con un enlace directo: `matchabot/?lang=es#training`.
+
+- Solo cuenta el programa: no se puede conducir, y no salen los bloques que dan la respuesta
+  hecha (`NO_VALEN`), como «dirección hacia la lata».
+- En las misiones de sensores el campo cambia en cada ronda y el mismo programa tiene que
+  superar varias seguidas, así que no basta con medir a ojo.
+- El programa y la física van a la par, a paso fijo. Un ordenador lento lo ve más despacio, pero
+  obtiene el mismo resultado.
+- El progreso y el programa de cada misión se guardan solo en ese navegador (`localStorage`,
+  clave `matchabot.entreno`). En un ordenador compartido, **Empezar de nuevo** lo borra todo.
+- El certificado es una imagen en A4. El nombre no se guarda ni se envía. Es un diploma para
+  motivar, no una prueba: quien sepa tocar `localStorage` puede sacarlo sin hacer las misiones.
+
+Para añadir una misión, copia un bloque de `misiones.js`, donde está explicado cada campo. Ponle
+una solución en `_build/matchabot/prueba-misiones.mjs` y ejecuta
+`node _build/matchabot/prueba-misiones.mjs`: comprueba en segundos que se puede resolver con los
+cuatro robots. Ese archivo sirve de solucionario y está a la vista en el repositorio.
 
 ## Los idiomas
 

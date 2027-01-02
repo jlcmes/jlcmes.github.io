@@ -12,6 +12,7 @@ import { aRumbo, color, crearPartida, direccion, distancia, empieza, equipoDe, f
 import { despierta, musica, otra, queSuena, silencia } from './ambiente.js';
 import { idioma, IDIOMAS, traducir } from './idioma.js';
 import { TEXTOS } from '../textos.js';
+import { crearPanelEntreno } from './panel-entreno.js';
 import { conecta, limpiaCodigo } from './red.js';
 import { apodo, nuevoApodo, Sala } from './sala.js';
 
@@ -106,19 +107,19 @@ const nueva = (pub, solo) => abreSala(null, { juego, esc: esce, n: PARTIDA.porEq
 const entra = (c) => abreSala(c, null);
 $('crea-codigo').onclick = () => nueva(false); $('crea-lista').onclick = () => nueva(true); $('solo').onclick = () => nueva(false, true);
 $('entrar').onsubmit = (e) => { e.preventDefault(); const c = limpiaCodigo($('pon-codigo').value); if (c) entra(c); else avisa(T.malCodigo); };
-function sal() { if (!sala) return; sala.cierra(); sala = null; para(); silencia(); vista('inicio'); nuevaDemo(); pintaLista(); }
+function sal() { if (!sala) return; const entrenaba = sala.entreno; if (entrenaba) panelE.sal(); sala.cierra(); sala = null; para(); if (entrenaba) { cargaPrograma(programa); if (editor) { editor.caja(false); editor.pon(programaDe()); } } silencia(); vista('inicio'); nuevaDemo(); pintaLista(); }
 
 /* ---- la sala ---- */
 /* con el móvil en horizontal, la sala se abre a pantalla completa y el panel sale con el botón de ajustes */
 const apaisado = matchMedia('(max-height: 480px) and (orientation: landscape)'); let plegado = null;
 const panelDe = (v) => (v === 'partido' || (v === 'sala' && (plegado ?? apaisado.matches)) ? 'nada' : v);
 function ponPanel(q) { cuerpo.dataset.panel = q; $('b-bloques').setAttribute('aria-pressed', q === 'bloques'); $('b-ajustes').setAttribute('aria-pressed', q === 'sala'); }
-function vista(v) { cuerpo.dataset.vista = v; $('inicio').hidden = v !== 'inicio'; $('sala').hidden = v === 'inicio'; if (v === 'inicio') plegado = null; if (cuerpo.dataset.panel !== 'bloques' || v === 'inicio') ponPanel(panelDe(v)); }
+function vista(v) { cuerpo.dataset.vista = v; $('inicio').hidden = v !== 'inicio'; $('entreno').hidden = $('encargo').hidden = v !== 'entreno'; $('sala').hidden = v === 'inicio' || v === 'entreno'; if (v === 'inicio') plegado = null; if (cuerpo.dataset.panel !== 'bloques' || v === 'inicio') ponPanel(panelDe(v)); }
 apaisado.addEventListener('change', () => { if (cuerpo.dataset.vista === 'sala' && cuerpo.dataset.panel !== 'bloques') ponPanel(panelDe('sala')); });
 $('b-ajustes').onclick = () => { if (cuerpo.dataset.panel === 'bloques') editor?.cierra(); if (cuerpo.dataset.vista === 'partido') { plegado = false; sala.reune(); ponPanel('sala'); return; } plegado = cuerpo.dataset.panel === 'sala'; ponPanel(panelDe('sala')); };
 let faseVista = '';
 function pintaSala() {
-  if (!sala?.p) return;
+  if (!sala?.p || sala.entreno) return;
   const { conf, plazas, p, manda } = sala, J = JUEGOS[conf.juego], fase = p.fase;
   $('ayuda').hidden = fase === 'juega' || fase === 'pausa' || fase === 'fin';
   if (fase !== faseVista) {
@@ -157,7 +158,7 @@ $('a-musica').checked = conMusica; $('a-musica').onchange = (e) => { conMusica =
 for (const q of ['pointerdown', 'pointerup', 'keydown']) addEventListener(q, despierta, true);
 /* los idiomas: recarga la página en el elegido, sin perder el código de la sala */
 $('idiomas').append(...Object.entries(IDIOMAS).map(([k, n]) => { const a = crea('a', k.toUpperCase()); a.href = `?lang=${k}`; a.title = n; a.lang = k; a.setAttribute('aria-label', n); if (k === idioma) a.setAttribute('aria-current', 'true'); a.onclick = (e) => { e.preventDefault(); try { localStorage.setItem('matchabot.idioma', k); } catch { /* va en la dirección */ } if (window.claude) { location.reload(); return; } const u = new URL(location.href); u.searchParams.set('lang', k); location.replace(u); }; return a; }));
-$('b-salir').onclick = async () => { if (sala?.p.fase === 'espera' || await pregunta(T.seguroSalir, false)) sal(); };
+$('b-salir').onclick = async () => { if (sala?.entreno || sala?.p.fase === 'espera' || await pregunta(T.seguroSalir, false)) sal(); };
 $('copiar').onclick = $('b-codigo').onclick = async () => { const c = $('b-codigo'), dice = (s) => { $('copiar').textContent = c.textContent = s; c.classList.add('hecho'); }, enlace = !window.claude && /^https?:/.test(location.protocol) ? `${location.origin}${location.pathname}#room-${sala.codigo}` : sala.codigo; try { await navigator.clipboard.writeText(enlace); dice(enlace === sala.codigo ? T.copiado : T.enlaceCopiado); } catch { dice(T.noCopia); } setTimeout(() => { $('copiar').textContent = T.copiar; c.classList.remove('hecho'); if (sala) c.textContent = sala.codigo; }, 1800); };
 for (const b of [$('b-sonido'), $('i-sonido')]) { b.onclick = () => { mudo = !mudo; guarda.pon('mudo', mudo); for (const o of [$('b-sonido'), $('i-sonido')]) o.setAttribute('aria-pressed', !mudo); }; b.setAttribute('aria-pressed', !mudo); }
 
@@ -174,6 +175,7 @@ const teclas = new Set(), FL = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', A
 const escribe = (e) => e.target.closest?.('input, select, textarea, dialog, .blocklyWidgetDiv, .blocklyDropDownDiv');
 addEventListener('keydown', (e) => {
   if (!sala || escribe(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (sala.entreno && !/^(Digit|Numpad)[12]$|^KeyC$/.test(e.code)) return;      // en el entrenamiento no se conduce
   if (FL[e.code]) { teclas.add(FL[e.code]); e.preventDefault(); e.stopPropagation(); }
   else if (e.code === 'Space') { if (!e.repeat && cuerpo.dataset.panel !== 'sala') acciona(); if (cuerpo.dataset.panel !== 'sala') { e.preventDefault(); e.stopPropagation(); } }
   else if (e.code === 'KeyE' && !e.repeat) usa(); else if (e.code === 'KeyC' && !e.repeat) otraCamara();
@@ -201,7 +203,7 @@ $('juego').addEventListener('contextmenu', (e) => e.preventDefault());
 /* lo que piden las manos: [izquierda, derecha] o null si no tocan nada */
 function manos() {
   let x = px, y = py; if (teclas.size) { x = (teclas.has('d') ? 1 : 0) - (teclas.has('a') ? 1 : 0); y = (teclas.has('w') ? 1 : 0) - (teclas.has('s') ? 1 : 0); }
-  const m = Math.min(1, Math.hypot(x, y)); if (m < 0.14 || !sala.mio) return null;
+  const m = Math.min(1, Math.hypot(x, y)); if (m < 0.14 || !sala.mio || sala.entreno) return null;
   if (mando === 'tanque' || camaraAhora() !== 'pista') { const c = (v) => Math.round(Math.max(-100, Math.min(100, v * 100))); return [c(y + x * 0.7), c(y - x * 0.7)]; }
   return aRumbo(sala.mio, escena.arriba - Math.atan2(x, y), 100 * m);
 }
@@ -215,37 +217,51 @@ const inter = new Interprete({
   rumbo: () => si((p, i) => Math.round(-gira(p.robots[i].a - (equipoDe(p, i) ? Math.PI : 0)) * 180 / Math.PI) || 0, 0), tiempo: () => Math.ceil(P()?.t || 0),
 });
 function cargaPrograma(json) { inter.carga(json); for (const n of ['1', '2']) $('b' + n).hidden = !inter.pilas.some((b) => b.type === 'r_al_boton' && b.fields.N === n); }
-function para() { corriendo = false; inter.para(); motor = [0, 0]; if (sala) sala.led = 0; pintaCorre(); }
+function para() { corriendo = false; if (sala?.entreno) sala.para(); inter.para(); motor = [0, 0]; if (sala) sala.led = 0; pintaCorre(); }
 function pintaCorre() { $('correr').setAttribute('aria-pressed', corriendo); $('correr').textContent = corriendo ? T.parar : T.ejecutar; }
-$('correr').onclick = () => { sonido(); if (corriendo) para(); else { corriendo = true; inter.empieza(); pintaCorre(); } };
+$('correr').onclick = () => { sonido(); if (corriendo) { para(); if (sala?.entreno) panelE.pintaEstado(); } else if (!sala?.entreno || (editor && panelE.intenta(editor.lee()))) { corriendo = true; inter.empieza(); pintaCorre(); } };
 async function abreBloques() {
   ponPanel('bloques');
   if (editor) { requestAnimationFrame(() => editor.ajusta()); return; }
   if (abreBloques.va) return; abreBloques.va = true;
   try {
     const m = await import('./bloques.js'); EJ = m; ponEjemplos();
-    editor = await m.crearEditor($('blockly'), { pregunta, alCambiar(j) { programa = j; guarda.pon('programa', j); cargaPrograma(j); if (corriendo) inter.empieza(); } });
-    editor.pon(programa || m.EJEMPLOS[sala?.conf.juego || 'futbol'][0][1]); cargaPrograma(editor.lee());
+    editor = await m.crearEditor($('blockly'), { pregunta, alCambiar(j) { if (sala?.entreno) { panelE.apunta(j); cargaPrograma(j); if (corriendo) { para(); panelE.pintaEstado(); } return; } programa = j; guarda.pon('programa', j); cargaPrograma(j); if (corriendo) inter.empieza(); } });
+    editor.caja(!!sala?.entreno); editor.pon(programaDe()); cargaPrograma(editor.lee());
     new ResizeObserver(() => editor.ajusta()).observe($('taller'));
   } catch (e) { console.error(e); $('blockly').textContent = T.sinBloques; abreBloques.va = false; }
 }
 let EJ = null;
+/* lo que toca enseñar en el editor: lo de la misión, lo último que se hizo o un ejemplo */
+const programaDe = () => (sala?.entreno ? panelE.programa || EJ.VACIO : programa || EJ.EJEMPLOS[sala && !sala.entreno ? sala.conf.juego : 'futbol'][0][1]);
 function ponEjemplos() {
   if (!EJ || !sala) return; const j = sala.conf.juego; if (ponEjemplos.j === j) return; ponEjemplos.j = j;
   const g = (rotulo, l, k) => { const o = document.createElement('optgroup'); o.label = rotulo; o.append(...l.map((n, i) => new Option(n, `${k}:${i}`))); return o; };
-  $('ejemplos').replaceChildren(new Option(T.programas, ''), new Option(T.deCero, 'cero'), g(t('ejemplosDe', JUEGOS[j].nombre), EJ.EJEMPLOS[j].map((e) => e[0]), j));
+  $('ejemplos').replaceChildren(new Option(T.programas, ''), new Option(T.deCero, 'cero'), ...(EJ.EJEMPLOS[j] ? [g(t('ejemplosDe', JUEGOS[j].nombre), EJ.EJEMPLOS[j].map((e) => e[0]), j)] : []));
 }
 $('ejemplos').onchange = async (e) => { const v = e.target.value; e.target.value = ''; if (!v || !editor) return; if (editor.ws.getAllBlocks(false).length > 1 && !await pregunta(T.seBorra, false)) return; const [j, i] = v.split(':'); editor.pon(v === 'cero' ? EJ.VACIO : EJ.EJEMPLOS[j][+i][1]); };
 const cierraBloques = () => { editor?.cierra(); ponPanel(panelDe(cuerpo.dataset.vista)); };
 $('programar').onclick = abreBloques; $('cerrar').onclick = cierraBloques; $('b-bloques').onclick = () => (cuerpo.dataset.panel === 'bloques' ? cierraBloques() : abreBloques());
 /* guardar y abrir el programa en un archivo, para entregarlo o llevarlo a otro ordenador */
-$('guardar').onclick = async () => {
-  if (!editor) return; const datos = JSON.stringify({ matchabot: 1, programa: editor.lee() });
-  if (window.claude?.use) { const d = await window.claude.use('downloads'); if (!d) { pregunta(T.noGuarda, null); return; } d.save({ filename: T.archivo, data: datos }).catch(() => {}); return; }
-  const a = crea('a'); a.href = URL.createObjectURL(new Blob([datos], { type: 'application/json' })); a.download = T.archivo; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+$('guardar').onclick = () => {
+  if (editor) descarga(T.archivo, new Blob([JSON.stringify({ matchabot: 1, programa: editor.lee() })], { type: 'application/json' }));
 };
+async function descarga(nombre, blob) {
+  if (window.claude?.use) { const d = await window.claude.use('downloads'); if (!d) { pregunta(T.noGuarda, null); return; } d.save({ filename: nombre, data: blob }).catch(() => {}); return; }
+  const a = crea('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 $('abrir').onclick = () => $('fichero').click();
 $('fichero').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f || !editor) return; const antes = editor.lee(); try { if (f.size > 5e5) throw 0; const j = JSON.parse(await f.text()); if (!j.matchabot || !j.programa || !editor.pon(j.programa)) throw 0; } catch { editor.pon(antes); pregunta(T.noPrograma, null); } };
+
+/* ---- el entrenamiento: misiones con un solo robot, que solo se mueve con el programa ---- */
+const panelE = crearPanelEntreno({
+  t, T, crea, guarda, pregunta, descarga, sal, abreBloques, frena: para, suena: canta,
+  arranca() { motor = [0, 0]; inter.empieza(); },
+  cargaMision() { if (editor) { editor.caja(true); editor.pon(programaDe()); cargaPrograma(editor.lee()); } },
+  celebra(q) { canta('gol'); if (!quieto) escena.fiesta(q.x, q.y, 0); },
+});
+function entrena() { avisa(''); sala = panelE.sesion; cuerpo.removeAttribute('data-practica'); vista('entreno'); panelE.entra(); ponEjemplos(); pintaCamara(); $('panel').scrollTop = 0; }
+$('a-entreno').onclick = entrena;
 
 /* ---- el plano, cuando la cámara va con el robot ---- */
 let mapa = null;
@@ -312,6 +328,12 @@ function cuadro(ahora) {
     if (!quieto || !cuadro.ya) { cuadro.ya = 1; escena.dibuja(dt, demo, -1, [], quieto ? 'pista' : 'demo'); } return;
   }
   const p = sala.p; if (!p) return;
+  if (sala.entreno) {
+    /* programa y física van a la par, a paso fijo: en un ordenador lento todo va más despacio, pero el resultado es el mismo */
+    acum = Math.min(acum + dt, 0.2);
+    for (; acum >= 1 / 60; acum -= 1 / 60) { if (corriendo && (cuadro.e = !cuadro.e)) inter.paso(1 / 30); [sala.l, sala.r] = corriendo ? motor : [0, 0]; sala.avanza(1 / 60, inter.corre); }
+    panelE.pintaEstado(); musica(conMusica && !mudo && 'inicio'); escena.dibuja(dt, sala.p, 0, [''], camaraAhora()); lee(sala.p); return;
+  }
   lento += dt; if (corriendo && lento >= 1 / 30) { inter.paso(lento); lento = 0; } else if (!corriendo) lento = 0;
   const m = manos() || (corriendo ? motor : [0, 0]); sala.l = m[0]; sala.r = m[1];
   sala.avanza(dt); novedades(sala.p);
@@ -323,6 +345,11 @@ function cuadro(ahora) {
   const vivo = me && p.fase !== 'espera', est = !vivo ? '' : [p.juego === 'carrera' ? `${T.puesto[puesto(p, sala.plaza) - 1]} · ${p.libre ? t('vueltaLibre', Math.max(1, Math.floor(me.prog) + 1)) : t('vuelta', Math.min(VUELTAS, Math.max(1, Math.floor(me.prog) + 1)), VUELTAS)}` : '', camaraAhora() === 'primera' ? `${T.ultrasonido} ${ultrasonido(p, sala.plaza)} cm` : ''].filter(Boolean).join(' · '); pon('estado', est); $('estado').hidden = !est;
   dibujaMapa(p);
   pon('p0', p.puntos[0]); pon('p1', p.puntos[1]); pon('reloj', p.libre ? '∞' : reloj(p.t));
+  lee(p);
+}
+/* lo que marcan los sensores, debajo de los bloques, y el bloque que manda */
+function lee(p) {
+  const me = sala.mio;
   if (cuerpo.dataset.panel === 'bloques') { cuadro.k = (cuadro.k || 0) + 1; if (cuadro.k % 6 === 0) { casillas.forEach((e, i) => pon(e, me ? LECT[i][1](p, sala.plaza) : '–')); if (editor) editor.brilla(corriendo ? inter.recientes() : new Set()); } }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { teclas.clear(); silencia(); if (sala) { sala.l = sala.r = 0; sala.seEsconde(); } } });
@@ -337,5 +364,5 @@ document.title = TITULO; $('titulo').setAttribute('aria-label', TITULO);
 pintaJuegos(); pintaModo(); nuevaDemo(); pintaLista(); if (programa) cargaPrograma(programa);
 requestAnimationFrame(cuadro);
 /* un enlace con #room-1KRTB entra directamente */
-{ const c = limpiaCodigo(location.hash.replace(/^#(room|sala)-/, '')); if (c && /^#(room|sala)-/.test(location.hash)) entra(c); }
+{ const c = limpiaCodigo(location.hash.replace(/^#(room|sala)-/, '')); if (c && /^#(room|sala)-/.test(location.hash)) entra(c); else if (/^#(training|entrenamiento)$/.test(location.hash)) entrena(); }      // y con #training, el entrenamiento
 if (new URLSearchParams(location.search).has('prueba')) window.MB = { get sala() { return sala; }, get editor() { return editor; }, inter, escena, queSuena };   // para las pruebas

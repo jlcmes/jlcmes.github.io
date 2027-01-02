@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <title>MatchABot</title>
-<meta name="claude:search" content="Multiplayer 3D simulator of educational robots, in English, Spanish and French. Players code their robot with Scratch-like blocks or drive it with keys or a touch stick, and join matches by code or from a list: mini soccer, sumo, cans and racing, in flat and hilly arenas with power-ups, music, and first- or third-person cameras.">
-<meta name="description" content="Multiplayer educational robot simulator: code with blocks or drive your robot and compete in mini soccer, sumo, cans and races.">
+<meta name="claude:search" content="Multiplayer 3D simulator of educational robots, in English, Spanish and French. Players code their robot with Scratch-like blocks or drive it with keys or a touch stick, and join matches by code or from a list: mini soccer, sumo, cans and racing, in flat and hilly arenas with power-ups, music, and first- or third-person cameras. A training mode has ten coding missions for Arduino and micro:bit style robots, with saved progress and a certificate.">
+<meta name="description" content="Multiplayer educational robot simulator: code with blocks or drive your robot and compete in mini soccer, sumo, cans and races, or train with coding missions.">
 <link rel="canonical" href="https://jlcmes.github.io/matchabot/">
 <link rel="alternate" hreflang="en" href="https://jlcmes.github.io/matchabot/">
 <link rel="alternate" hreflang="es" href="https://jlcmes.github.io/matchabot/?lang=es">
@@ -20,6 +20,7 @@
 <main id="panel">
   <div class="hoja" id="inicio">
     <header><button class="redondo" id="i-sonido" data-a="sonido" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg></button><nav id="idiomas" aria-label="Language"></nav><h1 id="titulo" aria-label="MatchABot">MatchABot</h1><p id="lema" data-t="lema">Code or drive your robot against others.</p></header>
+    <button class="crear" id="a-entreno"><b data-t="entreno">Training</b><small data-t="entrenoNota">Missions to learn to code, with no rivals and no clock</small><span id="i-progreso"></span></button>
     <section><h2 data-t="queJugamos">What shall we play?</h2><div id="juegos" style="margin-top:.7rem"></div><h3 id="donde" data-t="escenario">Arena</h3><div id="escenarios" role="group" aria-labelledby="donde"></div><p id="esc-nota"></p><h3 id="que-modo" data-t="modo" style="margin-top:.8rem">Mode</h3><div id="modos" role="group" aria-labelledby="que-modo"></div><p id="modo-nota"></p></section>
     <section><h2 data-t="crear">Create a match</h2>
       <div class="dos" style="margin-top:.6rem">
@@ -35,11 +36,19 @@
     <p class="aviso" id="aviso" role="status" hidden></p>
   </div>
 
+  <div class="hoja" id="entreno" hidden>
+    <header><button class="enlace" id="e-volver" data-t="eVolver">Back to the start page</button><h2 data-t="entreno">Training</h2><p data-t="eLema">Code the robot to complete each mission.</p></header>
+    <section><p id="e-progreso"></p><progress id="e-barra" aria-labelledby="e-progreso"></progress><p id="e-falta"></p><button class="boton lleno" id="e-cert" data-t="certVer" hidden>See my certificate</button></section>
+    <section><h3 data-t="eRobot">Choose your robot</h3><div class="robots" id="e-robots"></div></section>
+    <section id="e-misiones"></section>
+    <button class="enlace" id="e-borrar" data-t="eBorrar">Start over</button>
+  </div>
+
   <div class="hoja" id="sala" hidden>
     <div class="fila entre"><div><p id="que-codigo" data-t="codigo">Match code</p><p id="codigo"></p></div><button class="boton" id="copiar" data-t="copiar">Copy</button></div>
     <div><h2 id="sala-juego"></h2><p id="sala-lema"></p></div>
     <div class="equipos" id="equipos"></div>
-    <section><h3 data-t="tuRobot">Your robot</h3><div class="fila entre"><span id="mi-apodo"></span><button class="enlace" id="otro-apodo" data-t="otroApodo">Change nickname</button></div><div id="robots"></div></section>
+    <section><h3 data-t="tuRobot">Your robot</h3><div class="fila entre"><span id="mi-apodo"></span><button class="enlace" id="otro-apodo" data-t="otroApodo">Change nickname</button></div><div class="robots" id="robots"></div></section>
     <section id="ajustes"><h3 data-t="partida">Match</h3>
       <label class="ajuste"><span data-t="juego">Game</span> <select id="a-juego"></select></label>
       <label class="ajuste"><span data-t="modo">Mode</span> <select id="a-modo"><option value="0" data-t="modoPartida">Match</option><option value="1" data-t="practica">Practice</option></select></label>
@@ -56,6 +65,7 @@
 </main>
 
 <section id="editor" data-a="programar" aria-label="Code">
+  <div id="encargo" hidden><h3 id="m-nombre"></h3><p id="m-objetivo"></p><details id="m-ayuda"><summary data-t="ePista">Show a hint</summary><p id="m-pista"></p></details></div>
   <div class="barra">
     <button class="boton lleno" id="correr" aria-pressed="false" data-t="ejecutar">Run</button>
     <select id="ejemplos" data-a="programas" aria-label="Programs"></select>
@@ -76,11 +86,13 @@
   </div>
   <p id="estado" hidden></p><canvas id="mapa" hidden></canvas><p id="rotulo" aria-live="polite"></p>
   <div id="grito" aria-live="polite"><b></b><p></p></div>
+  <div id="resultado" role="status" hidden><b id="r-titulo"></b><p id="r-texto"></p><div class="fila"><button class="boton lleno" id="r-sigue" data-t="eSiguiente">Next mission</button><button class="boton lleno" id="r-cert" data-t="certVer">See my certificate</button><button class="boton" id="r-cierra" data-t="eSeguir">Keep coding</button></div></div>
   <p id="ayuda"><kbd data-t="teclas">WASD</kbd> <span data-t="ayMover">move</span>, <kbd data-t="espacio">Space</kbd> <span id="ayuda-accion">kick</span>, <kbd>E</kbd> <span data-t="ayPoder">power-up</span>, <kbd>C</kbd> <span data-t="ayCamara">camera</span></p>
   <div class="mandos"><div id="palanca"><i></i></div><div class="botonera"><button class="mini" id="b1" hidden>1</button><button class="mini" id="b2" hidden>2</button><div class="torre"><button id="b-poder" hidden></button><button id="accion">Kick</button></div></div></div>
 </section>
 
 <dialog id="dialogo"><form method="dialog"><p id="d-texto"></p><input id="d-valor" autocomplete="off"><div class="fila" style="justify-content:flex-end"><button class="boton" value="no" formnovalidate data-t="cancelar">Cancel</button><button class="boton lleno" value="si" data-t="aceptar">OK</button></div></form></dialog>
+<dialog id="certificado" aria-labelledby="c-titulo"><form method="dialog"><h2 id="c-titulo" data-t="cert">Certificate</h2><canvas id="c-dibujo" width="1684" height="1190"></canvas><label><span data-t="certNombre">Name for the certificate</span><input id="c-nombre" maxlength="40" autocomplete="off"><small data-t="certNombreNota">It is not saved or sent.</small></label><div class="fila"><button class="boton lleno" type="button" id="c-baja" data-t="certBaja">Download</button><button class="boton" value="no" data-t="cerrar">Close</button></div></form></dialog>
 <script type="module" src="js/principal.js"></script>
 </body>
 </html>
